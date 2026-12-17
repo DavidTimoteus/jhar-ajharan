@@ -1,6 +1,6 @@
 {
   "id": "ds-ml-engineering",
-  "title": "ML Engineering & Data Engineering",
+  "title": "Rekayasa Pembelajaran Mesin dan Rekayasa Data",
   "subtitle": "Dari training loop PyTorch sampai pipeline data dan MLOps yang bisa dioperasikan",
   "desc": "Praktik engineering di balik model yang benar-benar jalan: autograd dan pelatihan terdistribusi di PyTorch, pipeline data dbt-Airflow-Spark yang idempoten dan teruji, serta MLOps pipeline dengan tracking, feature store, dan serving yang aman.",
   "icon": "🛠️",

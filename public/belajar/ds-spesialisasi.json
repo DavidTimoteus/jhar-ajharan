@@ -1,6 +1,6 @@
 {
   "id": "ds-spesialisasi",
-  "title": "Causal, MLOps, BI & Healthcare",
+  "title": "Inferensi Kausal, MLOps, dan Analitik Terapan",
   "subtitle": "Spesialisasi data science: efek sebab-akibat, model di produksi, dashboard, dan ML klinis",
   "desc": "Empat spesialisasi yang menentukan dampak nyata data science: mengestimasi efek kausal dengan asumsi yang jujur, menjaga model tetap benar di produksi, menyajikan metrik bisnis yang konsisten, dan membangun ML healthcare yang aman serta adil.",
   "icon": "🎯",

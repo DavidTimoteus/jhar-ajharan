@@ -41,11 +41,21 @@ function screenFromHash(): Screen {
   if (h === 'materi' || h === 'kisi' || h === 'belajar') return { name: 'belajar' };
   if (h.startsWith('belajar/')) {
     const parts = h.slice('belajar/'.length).split('/').filter(Boolean);
-    return {
-      name: 'belajar',
-      subjectId: parts[0] ? decodeURIComponent(parts[0]) : undefined,
-      lessonId: parts[1] ? decodeURIComponent(parts[1]) : undefined,
-    };
+    let subjectId = parts[0] ? decodeURIComponent(parts[0]) : undefined;
+    let lessonId = parts[1] ? decodeURIComponent(parts[1]) : undefined;
+    // "LLM & Generative AI" + "AI hingga AI Agent" digabung jadi satu mata
+    // pelajaran "Kecerdasan Buatan"; rute lama diarahkan ke gabungannya.
+    if (subjectId === 'llm-genai' || subjectId === 'ai-agent') {
+      subjectId = 'kecerdasan-buatan';
+      const mergedLessons: Record<string, string> = {
+        'ai-transformer': 'llm-transformer-attention',
+        'ai-pretraining-scaling': 'llm-pretraining-scaling',
+        'ai-alignment': 'llm-sft-rlhf',
+        'ai-rag': 'llm-rag',
+      };
+      if (lessonId && mergedLessons[lessonId]) lessonId = mergedLessons[lessonId];
+    }
+    return { name: 'belajar', subjectId, lessonId };
   }
   if (h === 'pengaturan' || h === 'settings') return { name: 'settings' };
   return { name: 'home' };

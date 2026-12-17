@@ -1,6 +1,6 @@
 {
   "id": "ds-big-data",
-  "title": "Big Data, Spark & Cloud",
+  "title": "Big Data dan Komputasi Awan",
   "subtitle": "Mesin data terdistribusi dan fondasinya",
   "desc": "Kenapa Spark lahir dari kelemahan MapReduce, cara RDD dan DataFrame memproses data raksasa, fondasi cloud yang aman dan hemat, serta SQL untuk menggabung dan meranking data.",
   "icon": "☁️",

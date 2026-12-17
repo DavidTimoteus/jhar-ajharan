@@ -1,6 +1,6 @@
 {
   "id": "ds-ml-klasik",
-  "title": "ML Klasik & Strategi",
+  "title": "Pembelajaran Mesin Klasik dan Strategi Model",
   "subtitle": "Model tabular klasik dan cara memutuskan langkah berikutnya",
   "desc": "Keluarga model machine learning klasik — regresi, pohon dan ensemble, kNN/SVM/Naive Bayes, clustering dan PCA — beserta evaluasi jujur, validasi anti-bocor, dan strategi proyek: metrik tunggal, error analysis, dan diagnosis sebelum obat.",
   "icon": "🌲",

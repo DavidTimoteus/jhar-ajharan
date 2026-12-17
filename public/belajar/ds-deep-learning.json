@@ -1,6 +1,6 @@
 {
   "id": "ds-deep-learning",
-  "title": "Deep Learning & Computer Vision",
+  "title": "Pembelajaran Mendalam dan Visi Komputer",
   "subtitle": "Dari neuron sampai pemahaman scene",
   "desc": "Cara jaringan saraf belajar lewat gradien, arsitektur attention dan model generatif, lalu penerapannya pada gambar: konvolusi, deteksi, segmentasi, dan tantangan dunia nyata.",
   "icon": "🧠",

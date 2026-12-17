@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "subjects": [
     {
       "id": "kisi-cpns",
@@ -27,7 +27,7 @@
     },
     {
       "id": "ds-fondasi",
-      "group": "Data Science",
+      "group": "Sains Data",
       "title": "Fondasi Python & Statistika",
       "subtitle": "Python, pandas, dan statistika dari nol",
       "desc": "Pelajaran dari paket Fondasi: pemrograman Python/pandas dan statistika-probabilitas, dengan bank soal paketnya.",
@@ -40,9 +40,9 @@
     },
     {
       "id": "ds-ml-klasik",
-      "group": "Data Science",
-      "title": "ML Klasik & Strategi",
-      "subtitle": "Model klasik dan strategi proyek ML",
+      "group": "Sains Data",
+      "title": "Pembelajaran Mesin Klasik dan Strategi Model",
+      "subtitle": "Model klasik dan strategi proyek pembelajaran mesin",
       "desc": "Pelajaran dari paket ML Klasik: algoritma, evaluasi, dan strategi pengembangan model.",
       "icon": "🌲",
       "color": "#1f9d63",
@@ -53,8 +53,8 @@
     },
     {
       "id": "ds-deep-learning",
-      "group": "Data Science",
-      "title": "Deep Learning & Computer Vision",
+      "group": "Sains Data",
+      "title": "Pembelajaran Mendalam dan Visi Komputer",
       "subtitle": "Jaringan saraf dan penglihatan komputer",
       "desc": "Pelajaran dari paket Deep Learning & CV: arsitektur, pelatihan, deteksi, dan segmentasi.",
       "icon": "🧠",
@@ -66,9 +66,9 @@
     },
     {
       "id": "ds-big-data",
-      "group": "Data Science",
-      "title": "Big Data, Spark & Cloud",
-      "subtitle": "Spark, cloud, dan SQL skala besar",
+      "group": "Sains Data",
+      "title": "Big Data dan Komputasi Awan",
+      "subtitle": "Spark, komputasi awan, dan SQL skala besar",
       "desc": "Pelajaran dari paket Big Data: pemrosesan terdistribusi, layanan cloud, dan SQL analitik.",
       "icon": "☁️",
       "color": "#2d7ff9",
@@ -79,9 +79,9 @@
     },
     {
       "id": "ds-spesialisasi",
-      "group": "Data Science",
-      "title": "Causal, MLOps, BI & Healthcare",
-      "subtitle": "Empat spesialisasi data science",
+      "group": "Sains Data",
+      "title": "Inferensi Kausal, MLOps, dan Analitik Terapan",
+      "subtitle": "Empat spesialisasi sains data",
       "desc": "Pelajaran dari paket Spesialisasi: inferensi kausal, MLOps, business intelligence, dan ML kesehatan.",
       "icon": "🎯",
       "color": "#e5484d",
@@ -91,22 +91,9 @@
       "bankCount": 98
     },
     {
-      "id": "llm-genai",
-      "group": "Data Science",
-      "title": "LLM & Generative AI",
-      "subtitle": "Dari token sampai alignment, berbasis paper aslinya",
-      "desc": "Cara model bahasa besar bekerja, dipelajari dari paper landmark, dokumentasi resmi, dan video peneliti.",
-      "icon": "✦",
-      "color": "#2d7ff9",
-      "kind": "json",
-      "file": "llm-genai.json",
-      "lessonCount": 7,
-      "bankCount": 108
-    },
-    {
       "id": "ds-ml-engineering",
-      "group": "Data Science",
-      "title": "ML Engineering & Data Engineering",
+      "group": "Sains Data",
+      "title": "Rekayasa Pembelajaran Mesin dan Rekayasa Data",
       "subtitle": "PyTorch, pipeline data, dan MLOps praktik",
       "desc": "Pelajaran dari paket ML Engineering: PyTorch, rekayasa data, dan operasi ML.",
       "icon": "🛠️",
@@ -118,7 +105,7 @@
     },
     {
       "id": "ds-eksperimentasi",
-      "group": "Data Science",
+      "group": "Sains Data",
       "title": "Eksperimentasi & Analitik Produk",
       "subtitle": "A/B testing yang bisa dipercaya",
       "desc": "Pelajaran dari paket Eksperimentasi: desain eksperimen online dan metrik produk.",
@@ -130,17 +117,17 @@
       "bankCount": 74
     },
     {
-      "id": "ai-agent",
+      "id": "kecerdasan-buatan",
       "group": "Kecerdasan Buatan",
-      "title": "AI hingga AI Agent",
-      "subtitle": "Dari agen rasional sampai agent modern",
-      "desc": "Jalur utuh kecerdasan buatan: fondasi AI dan machine learning, deep learning, transformer, LLM dan alignment, prompting, RAG, tool use, agent ReAct, multi-agent, sampai evaluasi dan keamanan. Materi disusun dari paper, buku, jurnal, dan kuliah terbuka Harvard, MIT, Stanford, dan Berkeley.",
+      "title": "Kecerdasan Buatan",
+      "subtitle": "Dari fondasi AI sampai agen cerdas",
+      "desc": "Satu jalur utuh kecerdasan buatan: fondasi dan peta bidangnya, pembelajaran mesin dan pembelajaran mendalam, model bahasa besar dan AI generatif (tokenisasi, Transformer, pretraining, penyelarasan, prompting, RAG, inferensi), sampai agen cerdas (tool use, ReAct, multi-agen, evaluasi dan keamanan). Materi disusun dari paper, buku, dan jurnal kredibel serta kuliah terbuka Harvard, MIT, Stanford, dan Berkeley.",
       "icon": "🤖",
       "color": "#7c5cfc",
       "kind": "json",
-      "file": "ai-agent.json",
-      "lessonCount": 12,
-      "bankCount": 180
+      "file": "kecerdasan-buatan.json",
+      "lessonCount": 15,
+      "bankCount": 288
     },
     {
       "id": "bahasa-indonesia",
