@@ -1,0 +1,2070 @@
+{
+  "id": "ds-deep-learning-cv",
+  "name": "Data Science · Deep Learning & Computer Vision",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original deep learning dan computer vision: aktivasi, backpropagation, optimizer, transformer, GAN, diffusion, CNN, deteksi, segmentasi, dan etika biometrik.",
+  "source": "Soal original disusun dari materi deep learning dan computer vision (CNN, deteksi, segmentasi, transformer, model generatif) hasil studi koleksi The Data Scientist's Toolbox; bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "dl",
+        "name": "Deep Learning",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 90
+      },
+      {
+        "id": "cv",
+        "name": "Computer Vision",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 90
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-dlc-001",
+      "subtest": "dl",
+      "topic": "aktivasi-perceptron",
+      "stem": "Sebuah jaringan saraf tanpa fungsi aktivasi nonlinier, sedalam apa pun lapisannya, pada dasarnya hanya mampu mempelajari pola yang bagaimana?",
+      "options": [
+        "Pola melengkung yang rumit di semua arah",
+        "Pola yang selalu berubah setiap epoch",
+        "Hubungan lurus (linier) antara masukan dan keluaran",
+        "Pola yang hanya bergantung pada data terbesar",
+        "Hubungan acak yang tidak bisa diprediksi"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tumpukan operasi lurus yang digabung tetap menghasilkan operasi lurus; fungsi seperti ReLU yang menekuk nilai negatif menjadi nol itulah yang memberi kemampuan membentuk batas melengkung."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan yang menyebut acak atau bergantung pada satu data terbesar; jaringan tetap belajar dari semua data, hanya bentuk polanya yang terbatas."
+        },
+        {
+          "lens": "logika",
+          "text": "Perceptron menghitung jumlah berbobot lalu melewatkannya ke aktivasi. Tanpa tekukan nonlinier, banyak lapisan runtuh menjadi satu persamaan lurus."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menambah lapisan terasa seperti menambah kecerdasan, padahal tanpa aktivasi nonlinier kedalaman tidak menambah kemampuan pola."
+        }
+      ],
+      "explain": "Komposisi fungsi linier tetap linier, jadi jaringan dalam tanpa aktivasi nonlinier setara satu lapisan lurus dan gagal memisahkan pola melengkung. Aktivasi seperti ReLU, sigmoid, atau tanh memberi tekukan yang memungkinkan batas keputusan rumit. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-002",
+      "subtest": "dl",
+      "topic": "softmax",
+      "stem": "Tiga skor mentah (logit) dari lapisan terakhir sebuah model klasifikasi adalah 0, 0, dan 0. Setelah melewati softmax, probabilitas tiap kelas adalah ...",
+      "options": [
+        "1/3 untuk tiap kelas",
+        "0 untuk tiap kelas",
+        "1 untuk tiap kelas",
+        "1/2, 1/4, dan 1/4",
+        "Tidak dapat ditentukan tanpa label"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Softmax mengubah tiap skor menjadi e pangkat skor dibagi jumlah e pangkat semua skor; skor yang sama menghasilkan bagian yang sama besar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Jumlah semua probabilitas wajib satu, jadi pilihan yang totalnya nol atau tiga langsung gugur."
+        },
+        {
+          "lens": "logika",
+          "text": "Softmax adalah cara mengubah skor bebas menjadi peluang yang berjumlah satu, dengan skor lebih besar mendapat porsi lebih besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skor nol bukan berarti peluang nol; yang dibandingkan softmax adalah selisih antarskor, bukan nilai mutlaknya."
+        }
+      ],
+      "explain": "e pangkat 0 sama dengan 1 untuk tiap kelas dan jumlahnya 3, sehingga tiap kelas mendapat 1/3. Softmax selalu menghasilkan probabilitas positif yang totalnya satu. Jawaban A.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-003",
+      "subtest": "dl",
+      "topic": "backpropagation",
+      "stem": "Saat melatih jaringan saraf, backpropagation bertugas menghitung apa untuk setiap bobot?",
+      "options": [
+        "Nilai piksel rata-rata data latih",
+        "Jumlah lapisan yang paling optimal",
+        "Urutan data yang harus dibaca ulang",
+        "Seberapa besar perubahan bobot memengaruhi kesalahan akhir",
+        "Nama kelas yang paling sering muncul"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan rantai sebab-akibat: kesalahan akhir ditelusuri mundur lapis demi lapis memakai aturan rantai turunan untuk tahu sumbangan tiap bobot."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan tentang urutan data dan nama kelas adalah urusan penyiapan data, bukan perhitungan gradien."
+        },
+        {
+          "lens": "logika",
+          "text": "Gradien adalah turunan fungsi kesalahan terhadap bobot; tanda dan besarnya menunjukkan arah perbaikan bobot."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Backpropagation tidak langsung mengubah bobot; ia hanya menghitung gradien, sedangkan optimizer yang memutuskan langkah perubahannya."
+        }
+      ],
+      "explain": "Backpropagation menghitung gradien kesalahan terhadap tiap bobot dengan aturan rantai, mengalir dari lapisan keluaran kembali ke lapisan awal. Gradien inilah yang dipakai optimizer untuk memperbarui bobot. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-004",
+      "subtest": "dl",
+      "topic": "loss-cross-entropy",
+      "stem": "Untuk klasifikasi banyak kelas dengan keluaran softmax, fungsi kerugian yang paling lazim dipakai adalah cross-entropy karena ...",
+      "options": [
+        "Selalu menghasilkan nilai nol di awal pelatihan",
+        "Menghukum keyakinan salah secara kuat dan gradiennya sehat",
+        "Tidak membutuhkan label sama sekali",
+        "Membuat semua probabilitas kelas menjadi sama",
+        "Hanya bekerja pada data berupa gambar"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kerugian ini membandingkan distribusi peluang prediksi dengan label benar; makin yakin model pada kelas yang salah, makin besar hukumannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan yang menyebut tanpa label atau khusus gambar keliru, karena kerugian ini justru butuh label dan dipakai di banyak jenis data."
+        },
+        {
+          "lens": "logika",
+          "text": "Dipadukan dengan softmax, turunan cross-entropy berbentuk sederhana, yaitu selisih peluang prediksi dan label, sehingga sinyal belajar tetap kuat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "MSE terlihat wajar untuk klasifikasi, tetapi gradiennya melemah saat softmax jenuh sehingga model yang sangat salah justru belajar lambat."
+        }
+      ],
+      "explain": "Cross-entropy menghukum prediksi yang yakin tetapi salah secara kuat, dan gradiennya bersama softmax berbentuk selisih peluang prediksi dan label. Karena itu sinyal belajar tetap sehat bahkan saat model masih jauh dari benar. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-005",
+      "subtest": "dl",
+      "topic": "optimizer-momentum",
+      "stem": "Momentum pada SGD membantu pelatihan terutama dengan cara ...",
+      "options": [
+        "Menghapus kebutuhan data validasi",
+        "Mengganti semua bobot menjadi nol secara berkala",
+        "Menambah jumlah kelas keluaran model",
+        "Memperkecil ukuran model agar muat di memori",
+        "Mengakumulasi arah gradien sebelumnya agar langkah lebih stabil dan cepat melewati lembah sempit"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ibarat bola menggelinding, langkah saat ini ditambah sebagian kecepatan langkah sebelumnya sehingga arah yang konsisten diperkuat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Momentum tidak mengubah ukuran model atau jumlah kelas; ia hanya mengubah cara bobot diperbarui."
+        },
+        {
+          "lens": "logika",
+          "text": "Gradien yang berosilasi antar-batch saling meniadakan, sedangkan arah yang konsisten menumpuk menjadi langkah besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Momentum bukan berarti learning rate boleh sembarangan besar; terlalu besar membuat langkah melampaui titik optimum dan berosilasi liar."
+        }
+      ],
+      "explain": "Momentum mengakumulasi kecepatan dari gradien sebelumnya, sehingga osilasi antar-batch diredam dan arah yang konsisten dipercepat. Hasilnya pelatihan lebih stabil dan lebih cepat melewati lembah sempit. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-006",
+      "subtest": "dl",
+      "topic": "optimizer-adam",
+      "stem": "Keunggulan utama Adam dibanding SGD biasa adalah ...",
+      "options": [
+        "Tidak memerlukan gradien sama sekali",
+        "Menjamin menemukan optimum global",
+        "Menyesuaikan besar langkah tiap parameter berdasarkan riwayat gradiennya",
+        "Menghilangkan kebutuhan fungsi kerugian",
+        "Selalu lebih baik untuk semua masalah tanpa kecuali"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Adam menyimpan rata-rata gradien dan rata-rata kuadrat gradien, lalu memakai keduanya untuk mengatur langkah tiap bobot secara terpisah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Tidak ada optimizer yang menjamin optimum global pada jaringan dalam; pilihan mutlak seperti itu patut dicurigai."
+        },
+        {
+          "lens": "logika",
+          "text": "Parameter yang gradiennya besar-besar mendapat langkah relatif lebih kecil, sedangkan yang jarang berubah bisa melangkah lebih berani."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Adam sering cepat di awal, tetapi untuk sebagian tugas visi SGD dengan momentum dan jadwal learning rate yang baik bisa menyamai atau melewatinya di akhir."
+        }
+      ],
+      "explain": "Adam menyesuaikan besar langkah tiap parameter dari riwayat gradiennya, menggabungkan ide momentum dan laju belajar adaptif. Karena itu ia biasanya cepat konvergen dan tidak terlalu sensitif terhadap pilihan learning rate awal. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-007",
+      "subtest": "dl",
+      "topic": "dropout",
+      "stem": "Dropout melatih jaringan dengan cara mematikan sebagian neuron secara acak saat pelatihan. Manfaat utamanya adalah ...",
+      "options": [
+        "Mempercepat pembacaan data dari disk",
+        "Menambah resolusi gambar masukan",
+        "Mengganti kebutuhan label pada data latih",
+        "Membuat model tidak lagi membutuhkan aktivasi",
+        "Mengurangi ketergantungan berlebihan antarneuron sehingga model lebih tahan terhadap data baru"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Karena neuron tidak bisa mengandalkan pasangan tetapnya, jaringan belajar banyak jalur cadangan untuk mengenali pola yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Dropout tidak menyentuh resolusi gambar atau label; ia hanya mengubah jaringan selama pelatihan."
+        },
+        {
+          "lens": "logika",
+          "text": "Mematikan neuron acak setara melatih banyak sub-jaringan berbeda lalu merata-ratakannya saat model dipakai."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Saat model dipakai untuk prediksi, dropout dimatikan dan semua neuron aktif; lupa membedakan mode latih dan mode uji membuat hasil kacau."
+        }
+      ],
+      "explain": "Dropout mencegah neuron saling bergantung berlebihan dengan mematikan sebagian secara acak saat pelatihan, setara melatih banyak sub-jaringan. Hasilnya model lebih tahan terhadap data baru dan tidak mudah overfitting. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-008",
+      "subtest": "dl",
+      "topic": "batch-normalization",
+      "stem": "Batch normalization menormalkan aktivasi tiap saluran berdasarkan statistik mini-batch. Masalah yang muncul bila ukuran mini-batch sangat kecil adalah ...",
+      "options": [
+        "Statistik rata-rata dan varians menjadi tidak stabil sehingga pelatihan terganggu",
+        "Model otomatis menjadi lebih akurat",
+        "Jumlah parameter menjadi nol",
+        "Gradien selalu bernilai tepat satu",
+        "Data latih berubah menjadi data uji"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rata-rata dari segelintir contoh mudah goyang; normalisasi yang goyang membuat lapisan berikutnya menerima masukan yang berubah-ubah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan yang menjanjikan akurasi otomatis atau gradien selalu satu tidak sesuai cara kerja normalisasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Normalisasi menjaga sebaran aktivasi tetap terkendali, lalu skala dan geser yang dipelajari mengembalikan fleksibilitas representasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Saat prediksi dipakai statistik berjalan dari pelatihan, bukan statistik batch uji; mencampur keduanya membuat hasil bergantung pada contoh lain dalam batch."
+        }
+      ],
+      "explain": "Batch normalization mengandalkan rata-rata dan varians mini-batch; bila batch sangat kecil, statistik itu tidak stabil dan pelatihan terganggu. Untuk batch kecil, alternatif seperti group normalization sering lebih aman. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-009",
+      "subtest": "dl",
+      "topic": "weight-decay",
+      "stem": "Weight decay (regularisasi L2) mencegah overfitting dengan cara ...",
+      "options": [
+        "Menambah jumlah data latih secara diam-diam",
+        "Menghapus lapisan terakhir jaringan",
+        "Memaksa semua bobot bernilai sama persis",
+        "Memberi hukuman pada bobot besar sehingga model cenderung memakai pola yang lebih sederhana",
+        "Mengacak urutan label pada data latih"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fungsi kerugian ditambah hukuman sebanding kuadrat bobot, jadi bobot hanya membesar bila benar-benar menurunkan kesalahan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Regularisasi tidak menambah data dan tidak mengacak label; ia hanya mengubah tujuan optimisasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Bobot kecil membuat fungsi yang dipelajari lebih halus dan kurang sensitif terhadap derau pada data latih."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Hukuman terlalu kuat membuat model terlalu sederhana dan underfitting; kekuatannya perlu dituning, bukan dimaksimalkan."
+        }
+      ],
+      "explain": "Weight decay menambahkan hukuman pada kuadrat bobot ke fungsi kerugian, mendorong bobot tetap kecil dan pola yang dipelajari lebih sederhana. Kekuatan hukumannya perlu dituning agar tidak underfitting. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-010",
+      "subtest": "dl",
+      "topic": "inisialisasi-bobot",
+      "stem": "Inisialisasi Xavier dan Kaiming dirancang untuk menjaga agar selama awal pelatihan ...",
+      "options": [
+        "Semua bobot bernilai persis sama",
+        "Varians aktivasi dan gradien antarlapisan tetap sebanding",
+        "Learning rate tidak perlu diatur",
+        "Data latih terurut dari yang termudah",
+        "Keluaran model selalu berupa bilangan bulat"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Skala bobot awal disesuaikan dengan jumlah masukan dan keluaran lapisan; khusus Kaiming, perhitungan itu memperhitungkan aktivasi ReLU."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Inisialisasi tidak mengurutkan data dan tidak menghapus kebutuhan mengatur learning rate."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila varians menyusut atau membengkak tiap lapisan, sinyal dan gradien hilang atau meledak sebelum sempat belajar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menginisialisasi semua bobot dengan nilai sama membuat neuron-neuron belajar hal yang identik dan tidak pernah terdiferensiasi."
+        }
+      ],
+      "explain": "Xavier dan Kaiming memilih skala bobot awal berdasarkan lebar lapisan agar varians aktivasi dan gradien antarlapisan tetap sebanding. Dengan begitu sinyal tidak hilang atau meledak di awal pelatihan. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-011",
+      "subtest": "dl",
+      "topic": "vanishing-gradient",
+      "stem": "Masalah vanishing gradient paling sering terjadi ketika ...",
+      "options": [
+        "Data latih terlalu sedikit jumlahnya",
+        "Model memakai terlalu banyak kelas keluaran",
+        "Gambar masukan berwarna",
+        "Batch size lebih besar dari jumlah data",
+        "Gradien dikalikan berulang kali oleh turunan aktivasi jenuh seperti sigmoid di jaringan yang dalam"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Turunan sigmoid paling besar hanya 0,25; dikalikan berkali-kali antarlapisan, gradien lapisan awal menyusut mendekati nol."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Warna gambar dan jumlah kelas bukan penyebab menyusutnya gradien antarlapisan."
+        },
+        {
+          "lens": "logika",
+          "text": "Lapisan awal hampir tidak menerima sinyal perbaikan, sehingga fitur dasar berhenti belajar sementara lapisan akhir terus berubah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kebalikannya, exploding gradient, membuat gradien membengkak; keduanya soal skala gradien, tetapi arah masalahnya berlawanan."
+        }
+      ],
+      "explain": "Turunan sigmoid yang jenuh bernilai sangat kecil, dan perkalian berulang antarlapisan membuat gradien lapisan awal mendekati nol. ReLU, inisialisasi yang baik, batch normalization, dan koneksi residual membantu mengatasinya. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-012",
+      "subtest": "dl",
+      "topic": "autoencoder-vae",
+      "stem": "Perbedaan pokok VAE dibanding autoencoder biasa adalah ...",
+      "options": [
+        "VAE tidak memiliki decoder sama sekali",
+        "VAE hanya bisa memproses teks",
+        "Encoder VAE mengeluarkan distribusi laten dan pelatihannya menyeimbangkan rekonstruksi dengan kedekatan ke distribusi prior",
+        "Autoencoder biasa selalu menghasilkan gambar lebih tajam",
+        "VAE tidak memerlukan data latih"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Alih-alih satu titik kode, encoder menghasilkan rata-rata dan sebaran; sampel dari distribusi itu yang diteruskan ke decoder."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya punya encoder dan decoder serta butuh data latih; bedanya ada pada sifat kode latennya."
+        },
+        {
+          "lens": "logika",
+          "text": "Hukuman KL menjaga ruang laten rapi dan kontinu, sehingga titik acak dari prior dapat diterjemahkan menjadi contoh baru yang masuk akal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Trik reparameterisasi menulis sampel sebagai rata-rata ditambah simpangan baku kali derau eksternal agar gradien tetap bisa mengalir."
+        }
+      ],
+      "explain": "VAE mengkodekan masukan sebagai distribusi laten dan menyeimbangkan rekonstruksi dengan hukuman KL menuju prior, sehingga ruang latennya kontinu dan bisa disampling untuk membuat contoh baru. Autoencoder biasa hanya belajar satu titik kode untuk rekonstruksi. Jawaban C.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-013",
+      "subtest": "dl",
+      "topic": "gan",
+      "stem": "Pada GAN, generator dan diskriminator dilatih dengan tujuan yang berlawanan, yaitu ...",
+      "options": [
+        "Keduanya berlomba memperkecil ukuran model",
+        "Generator membuat contoh palsu yang meyakinkan sedangkan diskriminator membedakan contoh asli dan palsu",
+        "Generator memberi label sedangkan diskriminator menghapus label",
+        "Keduanya menghafal data latih kata demi kata",
+        "Diskriminator membuat gambar sedangkan generator menilainya"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ibarat pemalsu dan pemeriksa: yang satu berusaha menipu, yang lain berusaha menangkap, dan keduanya membaik karena lawannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Peran membuat contoh ada di generator, bukan diskriminator; pilihan yang menukar peran keduanya gugur."
+        },
+        {
+          "lens": "logika",
+          "text": "Permainan minimax ini mendorong distribusi contoh buatan mendekati distribusi data asli sampai pemeriksa kesulitan membedakan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mode collapse terjadi bila generator hanya menghasilkan sedikit variasi yang cukup menipu; gambar tajam belum berarti distribusinya benar."
+        }
+      ],
+      "explain": "Generator berusaha membuat contoh palsu yang meyakinkan, diskriminator berusaha membedakan contoh asli dan palsu. Permainan minimax ini mendorong distribusi buatan mendekati distribusi data asli. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-014",
+      "subtest": "dl",
+      "topic": "attention-qkv",
+      "stem": "Dalam self-attention, peran query, key, dan value secara berurutan adalah ...",
+      "options": [
+        "Apa yang dicari token, apa yang ditawarkan token lain, dan isi yang diambil bila token itu dipilih",
+        "Nama berkas, kata sandi, dan nilai akhir model",
+        "Urutan data, ukuran batch, dan jumlah epoch",
+        "Label benar, label prediksi, dan selisih keduanya",
+        "Bobot awal, bobot akhir, dan rata-ratanya"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kecocokan antara pencarian dan tawaran menentukan bobot perhatian, lalu isi dari token terpilih digabung menurut bobot itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Istilah ini soal mekanisme perhatian antar-token, bukan soal berkas, epoch, atau label."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap token menimbang token lain berdasarkan relevansi, sehingga konteks jauh bisa langsung memengaruhi representasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Attention sendiri tidak tahu urutan posisi; tanpa penanda posisi, mengacak token tidak mengubah hasil himpunannya."
+        }
+      ],
+      "explain": "Query menyatakan apa yang dicari token, key menyatakan apa yang ditawarkan token lain, dan value adalah isi yang diambil sesuai bobot perhatian. Skor query-key yang dinormalkan menentukan seberapa besar tiap value ikut digabung. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-015",
+      "subtest": "dl",
+      "topic": "transformer-multihead",
+      "stem": "Multi-head attention memberi keuntungan karena ...",
+      "options": [
+        "Menghapus kebutuhan data latih berlabel",
+        "Membuat model berjalan tanpa listrik GPU",
+        "Mengganti semua lapisan menjadi satu neuron",
+        "Beberapa kepala perhatian dapat mempelajari pola relasi berbeda secara paralel",
+        "Menjamin keluaran selalu benar secara faktual"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu kepala bisa fokus pada bentuk, kepala lain pada konteks atau posisi; hasilnya digabung menjadi representasi yang lebih kaya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Mekanisme ini tidak menghapus kebutuhan data dan tidak menjamin kebenaran faktual keluaran."
+        },
+        {
+          "lens": "logika",
+          "text": "Relasi antar-token tidak tunggal; memecah perhatian ke beberapa subruang membuat model menangkap beberapa jenis hubungan sekaligus."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menambah kepala tanpa batas tidak selalu membantu; biaya komputasi dan risiko overfitting ikut naik."
+        }
+      ],
+      "explain": "Multi-head attention menjalankan beberapa pola perhatian paralel di subruang berbeda, sehingga model menangkap beberapa jenis relasi antar-token sekaligus lalu menggabungkan hasilnya. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-016",
+      "subtest": "dl",
+      "topic": "vit-swin",
+      "stem": "Swin Transformer lebih cocok menjadi backbone deteksi dan segmentasi dibanding ViT polos terutama karena ...",
+      "options": [
+        "Tidak memakai attention sama sekali",
+        "Hanya bekerja pada gambar hitam putih",
+        "Menghapus kebutuhan pretraining",
+        "Ukuran patch-nya selalu satu piksel",
+        "Attention dibatasi dalam jendela lokal yang digeser dan resolusi dibuat hierarkis bertingkat"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jendela lokal menjaga biaya tetap ringan, geseran jendela membuat informasi menyeberang batas, dan penggabungan patch membentuk piramida fitur."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Swin tetap memakai attention dan tetap diuntungkan pretraining; bedanya ada pada struktur jendela dan hierarkinya."
+        },
+        {
+          "lens": "logika",
+          "text": "Tugas padat seperti segmentasi butuh fitur multi-skala: detail halus untuk batas objek dan konteks kasar untuk makna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "ViT polos lemah di data kecil karena tidak punya bias lokalitas bawaan seperti CNN; kekuatannya muncul setelah pretraining besar."
+        }
+      ],
+      "explain": "Swin membatasi attention dalam jendela lokal yang digeser antarlapisan dan membangun hierarki resolusi lewat penggabungan patch. Struktur multi-skala ini cocok untuk deteksi dan segmentasi, tidak seperti ViT polos yang resolusinya datar. Jawaban E.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-017",
+      "subtest": "dl",
+      "topic": "self-supervised-learning",
+      "stem": "Self-supervised learning seperti SimCLR dan MAE melatih representasi tanpa label manual dengan cara ...",
+      "options": [
+        "Menebak label dari nama berkas gambar",
+        "Membuat tugas semu dari data itu sendiri, misalnya mencocokkan augmentasi gambar yang sama atau merekonstruksi patch yang disembunyikan",
+        "Meminta manusia memberi label diam-diam",
+        "Menghapus separuh data latih",
+        "Menyalin bobot model lain tanpa pelatihan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Sinyal belajarnya datang dari struktur data: dua tampilan gambar yang sama harus dekat representasinya, atau bagian hilang harus ditebak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Metode ini justru dirancang untuk mengurangi ketergantungan pada label manual, bukan menyembunyikannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Representasi yang baik dari tugas semu biasanya berpindah dengan baik ke tugas nyata yang labelnya sedikit."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa pencegahan, model bisa runtuh memberi representasi sama untuk semua gambar; trik seperti pasangan negatif atau stop-gradient mencegahnya."
+        }
+      ],
+      "explain": "Self-supervised learning membuat tugas semu dari data itu sendiri, misalnya mencocokkan dua augmentasi gambar yang sama atau merekonstruksi patch yang disembunyikan. Representasi hasilnya berpindah baik ke tugas nyata berlabel sedikit. Jawaban B.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-018",
+      "subtest": "dl",
+      "topic": "pruning",
+      "stem": "Pruning terstruktur (membuang filter atau saluran utuh) lebih disukai untuk mempercepat model di perangkat nyata dibanding membuang bobot satu-satu karena ...",
+      "options": [
+        "Bobot kecil selalu tidak berguna",
+        "Model hasil pruning selalu lebih akurat",
+        "Tidak perlu pelatihan ulang sama sekali",
+        "Bentuk tensor yang lebih kecil benar-benar mengurangi komputasi, sedangkan sparsity acak sering tidak dipercepat perangkat keras biasa",
+        "Pruning menghapus kebutuhan memori sepenuhnya"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Membuang satu saluran utuh mengecilkan matriks yang dihitung; lubang acak di matriks besar tetap dihitung sebagai nol oleh GPU biasa."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pruning biasanya tetap butuh fine-tuning untuk memulihkan akurasi, jadi pilihan tanpa pelatihan ulang patut dicurigai."
+        },
+        {
+          "lens": "logika",
+          "text": "Kecepatan nyata ditentukan bentuk komputasi yang dijalankan perangkat, bukan sekadar jumlah bobot bukan nol."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membuang bobot berdasarkan besarnya saja bisa membuang bobot kecil yang penting; urutan pruning dan fine-tuning menentukan hasil akhir."
+        }
+      ],
+      "explain": "Pruning terstruktur membuang filter atau saluran utuh sehingga tensor yang dihitung benar-benar mengecil dan perangkat keras menjalankannya lebih cepat. Sparsity acak per bobot sering tidak memberi percepatan nyata di GPU biasa. Jawaban D.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-019",
+      "subtest": "dl",
+      "topic": "knowledge-distillation",
+      "stem": "Pada knowledge distillation, model kecil (student) belajar dari model besar (teacher) terutama melalui ...",
+      "options": [
+        "Probabilitas lunak teacher yang menunjukkan kemiripan antarkelas",
+        "Label keras satu-satunya tanpa informasi tambahan",
+        "Ukuran berkas teacher",
+        "Nama lapisan teacher",
+        "Data uji yang dibocorkan ke student"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Peluang teacher untuk kelas yang salah pun memberi petunjuk, misalnya kucing lebih mirip anjing daripada truk."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Informasi yang dipindahkan adalah perilaku keluaran teacher, bukan nama lapisan atau ukuran berkasnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Target lunak membawa struktur kemiripan kelas yang hilang pada label one-hot, sehingga student belajar lebih efisien."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Distillation bukan menyalin bobot; arsitektur student boleh berbeda jauh dari teacher selama perilakunya ditiru."
+        }
+      ],
+      "explain": "Student belajar dari probabilitas lunak teacher yang menunjukkan kemiripan antarkelas, informasi yang hilang pada label one-hot. Dengan target sekaya itu, model kecil bisa mendekati perilaku model besar. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-020",
+      "subtest": "dl",
+      "topic": "transfer-learning",
+      "stem": "Sebuah dinas punya 800 foto berlabel kerusakan jalan dan ingin model klasifikasi. Strategi paling masuk akal adalah ...",
+      "options": [
+        "Melatih CNN besar dari nol hanya dengan 800 foto",
+        "Menambah epoch sampai akurasi latih 100 persen",
+        "Memakai backbone pretrained dari dataset besar lalu melatih kepala klasifikasi dan fine-tuning sebagian",
+        "Menghapus augmentasi agar model menghafal",
+        "Memakai model tanpa validasi sama sekali"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fitur tepi, tekstur, dan bentuk dari pretraining besar sudah umum; data kecil cukup dipakai menyesuaikan bagian akhir."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Melatih dari nol dengan data sekecil itu dan mengejar akurasi latih sempurna adalah resep overfitting."
+        },
+        {
+          "lens": "logika",
+          "text": "Transfer learning meminjam representasi yang sudah terbukti, sehingga kebutuhan data dan waktu latih turun drastis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Domain yang jauh berbeda dari data pretraining tetap butuh penyesuaian dan validasi; backbone pretrained bukan jaminan langsung akurat."
+        }
+      ],
+      "explain": "Dengan data berlabel yang sedikit, backbone pretrained dari dataset besar memberi fitur umum yang siap pakai; data lokal cukup untuk melatih kepala klasifikasi dan fine-tuning sebagian. Melatih dari nol hampir pasti overfitting. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-021",
+      "subtest": "cv",
+      "topic": "konvolusi-output",
+      "stem": "Gambar masukan 32×32 dilewati konvolusi kernel 5×5, stride 1, tanpa padding. Ukuran keluaran spasialnya adalah ...",
+      "options": [
+        "24×24",
+        "28×28",
+        "30×30",
+        "32×32",
+        "36×36"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ukuran keluar sama dengan ukuran masuk dikurangi ukuran kernel ditambah satu, dibagi stride, selama tanpa padding."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Tanpa padding keluaran pasti menyusut, jadi pilihan yang sama besar atau lebih besar dari masukan gugur."
+        },
+        {
+          "lens": "logika",
+          "text": "Kernel hanya bisa diletakkan di posisi yang seluruhnya menempel pada gambar; tepi gambar kehilangan jangkauan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lupa tambah satu di akhir rumus adalah kesalahan klasik; posisi awal kernel ikut dihitung."
+        }
+      ],
+      "explain": "(32 − 5) ÷ 1 + 1 = 28, jadi keluarannya 28×28. Padding ditambahkan bila ukuran ingin dipertahankan atau informasi tepi ingin dijaga. Jawaban B.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-022",
+      "subtest": "cv",
+      "topic": "konvolusi-parameter",
+      "stem": "Lapisan konvolusi menerima 3 saluran masukan, memakai 16 filter berukuran 3×3, dan setiap filter punya satu bias. Jumlah parameter lapisan ini adalah ...",
+      "options": [
+        "144",
+        "160",
+        "432",
+        "27",
+        "448"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu filter menimbang semua saluran masukan di jendela kernelnya, lalu ditambah satu bias; kalikan dengan jumlah filter."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan yang hanya menghitung satu saluran atau melupakan bias akan terlalu kecil dari hitungan lengkap."
+        },
+        {
+          "lens": "logika",
+          "text": "Berbagi bobot membuat jumlah parameter tidak bergantung pada ukuran gambar, hanya pada kernel, saluran, dan jumlah filter."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Bias sering terlupa dihitung padahal setiap filter keluaran punya satu bias sendiri."
+        }
+      ],
+      "explain": "Tiap filter punya 3×3×3 = 27 bobot ditambah 1 bias, total 28 parameter. Untuk 16 filter jumlahnya 16 × 28 = 448 parameter. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-023",
+      "subtest": "cv",
+      "topic": "stride-padding",
+      "stem": "Padding nol di sekeliling gambar sebelum konvolusi terutama berguna untuk ...",
+      "options": [
+        "Menjaga informasi tepi gambar dan mengendalikan ukuran keluaran",
+        "Menambah jumlah kelas keluaran",
+        "Menghapus kebutuhan fungsi aktivasi",
+        "Membuat gradien selalu nol",
+        "Mengubah gambar menjadi teks"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanpa bantalan, piksel tepi lebih jarang tersentuh kernel dan ukuran menyusut tiap lapisan; padding menyeimbangkannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Padding tidak berhubungan dengan jumlah kelas, aktivasi, atau perubahan gambar menjadi teks."
+        },
+        {
+          "lens": "logika",
+          "text": "Kernel butuh ruang di luar tepi agar piksel pinggir tetap menjadi pusat jendela pada sebagian posisi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Padding berlebihan juga bisa memasukkan artefak nol yang dipelajari model; ukurannya disesuaikan dengan kernel dan stride."
+        }
+      ],
+      "explain": "Padding memberi ruang di luar tepi gambar sehingga piksel pinggir tetap terjangkau kernel dan ukuran keluaran bisa dikendalikan, misalnya dipertahankan sama dengan masukan. Jawaban A.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-024",
+      "subtest": "cv",
+      "topic": "receptive-field",
+      "stem": "Dua lapisan konvolusi 3×3 bertumpuk (stride 1, tanpa pooling) membuat satu unit keluaran lapisan kedua melihat wilayah masukan sebesar ...",
+      "options": [
+        "3×3",
+        "4×4",
+        "5×5",
+        "6×6",
+        "9×9"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Lapisan pertama melihat jendela selebar kernelnya; lapisan kedua menggabungkan jendela tetangga sehingga jangkauan bertambah dua piksel."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Jangkauan tidak berlipat menjadi sembilan karena lapisan bertumpuk berbagi wilayah yang tumpang tindih."
+        },
+        {
+          "lens": "logika",
+          "text": "Receptive field menentukan seberapa luas konteks yang bisa dipakai satu fitur untuk mengambil keputusan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menumpuk kernel kecil sering lebih efisien daripada satu kernel besar dengan jangkauan sama, sekaligus menambah nonlinieritas."
+        }
+      ],
+      "explain": "Lapisan pertama berjangkauan 3×3. Lapisan kedua menggabungkan tiga unit yang masing-masing berjangkauan 3, sehingga total jangkauannya 5×5. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-025",
+      "subtest": "cv",
+      "topic": "pooling",
+      "stem": "Max pooling 2×2 dengan stride 2 pada feature map 28×28 menghasilkan keluaran berukuran ... dan berfungsi untuk ...",
+      "options": [
+        "28×28 dan menambah detail posisi",
+        "56×56 dan memperbesar gambar",
+        "27×27 dan menghapus semua fitur",
+        "14×14 dan merangkum respons terkuat di tiap jendela kecil",
+        "7×7 dan mengganti fungsi aktivasi"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jendela dua kali dua yang melompat dua langkah membagi tiap sisi menjadi separuhnya, dan yang disimpan nilai terbesarnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pooling mengecilkan, bukan memperbesar; pilihan yang ukurannya membesar langsung gugur."
+        },
+        {
+          "lens": "logika",
+          "text": "Merangkum lingkungan lokal memberi sedikit ketahanan terhadap geseran kecil posisi fitur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Detail posisi ikut terbuang saat pooling; untuk tugas yang butuh batas presisi, kehilangan ini harus dikompensasi arsitektur."
+        }
+      ],
+      "explain": "28 ÷ 2 = 14, jadi keluarannya 14×14. Max pooling menyimpan respons terkuat tiap jendela 2×2 sambil mengecilkan resolusi dan memberi ketahanan terhadap geseran kecil. Jawaban D.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-026",
+      "subtest": "cv",
+      "topic": "arsitektur-resnet",
+      "stem": "Koneksi residual (shortcut) pada ResNet membuat jaringan sangat dalam bisa dilatih karena ...",
+      "options": [
+        "Menghapus semua lapisan konvolusi",
+        "Lapisan cukup mempelajari koreksi terhadap masukan dan gradien punya jalur langsung mengalir mundur",
+        "Ukuran gambar menjadi lebih besar",
+        "Jumlah data latih bertambah otomatis",
+        "Aktivasi tidak lagi diperlukan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Keluaran blok adalah masukan ditambah hasil olahan; bila olahan belum berguna, blok mudah mendekati fungsi identitas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Shortcut tidak mengubah ukuran gambar, menambah data, atau menghapus aktivasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Jalur pintas menjaga sinyal dan gradien tetap hidup melewati banyak lapisan, mengatasi degradasi jaringan dalam."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lebih dalam tidak otomatis lebih baik; tanpa desain aliran gradien yang benar, jaringan dalam bisa lebih buruk dari yang dangkal."
+        }
+      ],
+      "explain": "Blok residual mempelajari koreksi terhadap masukannya, dan shortcut memberi gradien jalur langsung mengalir mundur. Karena itu jaringan ratusan lapisan tetap bisa dilatih tanpa degradasi. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-027",
+      "subtest": "cv",
+      "topic": "tugas-deteksi",
+      "stem": "Dinas perhubungan ingin menghitung kendaraan sekaligus menandai posisi tiap kendaraan pada foto CCTV. Tugas computer vision yang tepat adalah ...",
+      "options": [
+        "Klasifikasi gambar",
+        "Super-resolution",
+        "Pewarnaan gambar lama",
+        "Deteksi objek",
+        "Kompresi gambar"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kebutuhan menyebut posisi tiap kendaraan berarti keluaran harus berupa kotak per objek, bukan satu label untuk seluruh foto."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Klasifikasi hanya memberi satu label gambar; super-resolution dan kompresi tidak menandai posisi objek."
+        },
+        {
+          "lens": "logika",
+          "text": "Deteksi menjawab apa dan di mana untuk tiap objek, sedangkan segmentasi menjawab lebih rinci sampai level piksel."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menghitung dari hasil klasifikasi saja tidak bisa membedakan satu kendaraan besar dari beberapa kendaraan kecil."
+        }
+      ],
+      "explain": "Deteksi objek menghasilkan kotak dan label untuk tiap kendaraan, sehingga jumlah dan posisinya bisa diketahui. Klasifikasi gambar hanya memberi satu label untuk seluruh foto. Jawaban D.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-028",
+      "subtest": "cv",
+      "topic": "iou",
+      "stem": "Kotak prediksi dan kotak acuan tumpang tindih seluas 40 satuan, sedangkan gabungan luas keduanya 100 satuan. Nilai Intersection over Union (IoU) keduanya adalah ...",
+      "options": [
+        "0,25",
+        "0,60",
+        "1,40",
+        "2,50",
+        "0,40"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "IoU adalah luas irisan dibagi luas gabungan; masukkan dua angka pada soal ke perbandingan itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Nilai IoU selalu antara nol dan satu, jadi pilihan di atas satu langsung gugur."
+        },
+        {
+          "lens": "logika",
+          "text": "IoU menghukum kotak yang meleset posisi maupun ukuran dalam satu angka yang tidak bergantung skala gambar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membagi irisan dengan luas salah satu kotak saja menghasilkan angka lebih besar yang bukan IoU."
+        }
+      ],
+      "explain": "IoU = 40 ÷ 100 = 0,40. Nilai 1 berarti kotak prediksi persis sama dengan acuan, nilai 0 berarti tidak tumpang tindih sama sekali. Jawaban E.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-dlc-029",
+      "subtest": "cv",
+      "topic": "map",
+      "stem": "Metrik mAP pada deteksi objek pada dasarnya adalah ...",
+      "options": [
+        "Rata-rata Average Precision antar kelas pada ambang IoU tertentu",
+        "Akurasi piksel seluruh gambar",
+        "Kecepatan inferensi per detik",
+        "Jumlah kotak yang dihasilkan model",
+        "Rata-rata ukuran kotak prediksi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Untuk tiap kelas dihitung ketepatan peringkat deteksi terhadap recall, lalu hasilnya dirata-ratakan antar kelas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Metrik ini soal kualitas deteksi, bukan kecepatan, jumlah kotak, atau ukuran kotak."
+        },
+        {
+          "lens": "logika",
+          "text": "Merata-ratakan antar kelas membuat kelas langka tetap terlihat, tidak tertutup kelas yang paling banyak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Nilai mAP tidak bisa dibandingkan bila ambang IoU atau cara menghitungnya berbeda antar laporan."
+        }
+      ],
+      "explain": "mAP merata-ratakan Average Precision tiap kelas pada ambang IoU tertentu, sehingga kualitas deteksi kelas langka tetap terlihat dan tidak tertutup kelas mayoritas. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-030",
+      "subtest": "cv",
+      "topic": "anchor-box",
+      "stem": "Anchor box pada detektor seperti Faster R-CNN atau YOLO berfungsi sebagai ...",
+      "options": [
+        "Tanda air pada gambar keluaran",
+        "Pengganti label kelas objek",
+        "Kotak acuan awal berbagai ukuran dan rasio yang kemudian disesuaikan model menjadi kotak akhir",
+        "Alat untuk menghapus latar belakang",
+        "Ukuran tetap semua objek di gambar"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model tidak menebak kotak dari nol; ia menilai dan menggeser kotak acuan yang sudah disiapkan di banyak posisi dan skala."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Anchor bukan tanda air atau penghapus latar; ia bagian dari cara model mengusulkan lokasi objek."
+        },
+        {
+          "lens": "logika",
+          "text": "Objek datang dalam ukuran dan rasio beragam, jadi acuan yang beragam membuat penyesuaian akhir lebih mudah dipelajari."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Anchor yang ukurannya jauh dari objek nyata di data membuat deteksi sulit, sehingga ukurannya sering disesuaikan dari statistik data."
+        }
+      ],
+      "explain": "Anchor box adalah kotak acuan awal dalam berbagai ukuran dan rasio yang dinilai dan disesuaikan model menjadi kotak akhir. Cara ini membuat penyesuaian lokasi objek lebih mudah dipelajari. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-031",
+      "subtest": "cv",
+      "topic": "segmentasi-instans",
+      "stem": "Perbedaan segmentasi semantik dan segmentasi instans adalah ...",
+      "options": [
+        "Segmentasi semantik hanya untuk video",
+        "Segmentasi instans tidak memakai piksel",
+        "Keduanya sama persis",
+        "Segmentasi semantik memberi label kelas tiap piksel tanpa membedakan individu, sedangkan segmentasi instans membedakan tiap objek sekelas",
+        "Segmentasi semantik selalu lebih akurat"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan dua orang berdampingan: satu pendekatan mewarnai keduanya sama, pendekatan lain memberi identitas berbeda untuk tiap orang."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya bekerja pada piksel gambar; bedanya bukan pada media video atau ketiadaan piksel."
+        },
+        {
+          "lens": "logika",
+          "text": "Kebutuhan menentukan pilihan: luas area kelas cukup dengan semantik, sedangkan menghitung dan melacak individu butuh instans."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Panoptic segmentation menggabungkan keduanya, membedakan objek yang bisa dihitung dan area latar seperti jalan atau langit."
+        }
+      ],
+      "explain": "Segmentasi semantik melabeli tiap piksel menurut kelasnya tanpa membedakan individu sekelas, sedangkan segmentasi instans memisahkan tiap objek sebagai individu tersendiri. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-032",
+      "subtest": "cv",
+      "topic": "super-resolution",
+      "stem": "Super-resolution disebut masalah ill-posed karena ...",
+      "options": [
+        "Komputer tidak punya cukup memori",
+        "Banyak gambar resolusi tinggi berbeda dapat menghasilkan gambar resolusi rendah yang sama",
+        "Hasilnya selalu berupa video",
+        "Tidak ada data latih yang tersedia",
+        "Gambar resolusi rendah selalu berwarna"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Penurunan resolusi membuang detail; mengembalikannya berarti menebak detail yang hilang dari banyak kemungkinan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Masalahnya bukan memori, warna, atau ketiadaan data, melainkan informasi yang memang hilang saat resolusi diturunkan."
+        },
+        {
+          "lens": "logika",
+          "text": "Model memakai prior tentang tekstur alami untuk memilih tebakan yang masuk akal di antara banyak kemungkinan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Detail tajam hasil model generatif bisa karangan; ketajaman visual tidak sama dengan kesetiaan pada keadaan asli."
+        }
+      ],
+      "explain": "Banyak gambar resolusi tinggi yang berbeda bisa menyusut menjadi gambar resolusi rendah yang sama, jadi pemulihannya harus menebak detail yang hilang memakai prior tekstur alami. Detail tajam hasil tebakan belum tentu setia pada aslinya. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-033",
+      "subtest": "cv",
+      "topic": "image-formation",
+      "stem": "Kamera dengan panjang fokus 50 mm memotret gedung setinggi 20 m dari jarak 100 m. Dengan model kamera lubang jarum, tinggi bayangan gedung pada sensor kira-kira ...",
+      "options": [
+        "100 mm",
+        "25 mm",
+        "2 mm",
+        "50 mm",
+        "10 mm"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tinggi bayangan sebanding panjang fokus dikali tinggi benda dibagi jaraknya; masukkan tiga angka pada soal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bayangan pada sensor jauh lebih kecil dari bendanya karena jarak gedung jauh lebih besar daripada panjang fokus."
+        },
+        {
+          "lens": "logika",
+          "text": "Proyeksi perspektif mengecilkan benda sebanding jarak; inilah sebabnya benda jauh tampak kecil dan kedalaman hilang pada foto."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Satuan harus konsisten sebelum menghitung; mencampur meter dan milimeter tanpa konversi membuat hasil meleset seribu kali."
+        }
+      ],
+      "explain": "Tinggi bayangan = 50 × 20 ÷ 100 = 10 mm. Model lubang jarum menunjukkan proyeksi 3D ke 2D membuang informasi kedalaman, sehingga banyak susunan ruang bisa menghasilkan foto yang sama. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-034",
+      "subtest": "cv",
+      "topic": "feature-matching",
+      "stem": "Pencocokan fitur (feature matching) antara dua foto dipakai pada penjahitan panorama untuk ...",
+      "options": [
+        "Mengubah warna langit menjadi seragam",
+        "Menghapus semua bayangan",
+        "Menemukan titik-titik yang sama di kedua foto agar hubungan geometri antar foto bisa dihitung",
+        "Menambah jumlah piksel secara ajaib",
+        "Mengganti latar belakang foto"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Titik khas seperti sudut bangunan dikenali di kedua foto, lalu pasangan titik itu dipakai menyelaraskan posisi dan sudut pandang."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pencocokan fitur soal korespondensi titik, bukan pewarnaan, penghapusan bayangan, atau penggantian latar."
+        },
+        {
+          "lens": "logika",
+          "text": "Dari banyak pasangan titik, transformasi geometri antar foto dapat diestimasi, biasanya sambil membuang pasangan yang salah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pasangan titik yang keliru (outlier) bisa merusak penyelarasan; metode robust seperti RANSAC dipakai untuk menyaringnya."
+        }
+      ],
+      "explain": "Feature matching menemukan titik yang sama di kedua foto, dan pasangan titik itu dipakai mengestimasi transformasi geometri untuk menyelaraskan dan menjahit panorama. Pasangan keliru disaring dengan metode robust seperti RANSAC. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-035",
+      "subtest": "cv",
+      "topic": "optical-flow",
+      "stem": "Optical flow mengestimasi ...",
+      "options": [
+        "Gerakan tampak tiap piksel dari satu frame video ke frame berikutnya",
+        "Warna asli benda di balik bayangan",
+        "Jarak mutlak semua benda dari kamera",
+        "Nama orang pada video",
+        "Suhu permukaan benda yang direkam"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pola terang-gelap yang bergeser antar-frame dilacak arah dan besar geserannya untuk tiap lokasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Aliran optik soal gerakan tampak, bukan identitas orang, suhu, atau warna asli benda."
+        },
+        {
+          "lens": "logika",
+          "text": "Gerakan tampak membantu pelacakan objek, stabilisasi video, dan memahami aksi, walau bukan gerakan 3D sebenarnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Permukaan polos tanpa tekstur dan gerakan kamera sendiri membuat estimasi aliran mudah keliru."
+        }
+      ],
+      "explain": "Optical flow mengestimasi gerakan tampak tiap piksel antar-frame video, berguna untuk pelacakan objek dan stabilisasi. Ia bukan gerakan 3D sebenarnya dan mudah keliru di permukaan polos tanpa tekstur. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-036",
+      "subtest": "cv",
+      "topic": "domain-shift",
+      "stem": "Model deteksi helm yang akurat di foto siang hari gudang ternyata gagal di kamera jalanan malam hari. Fenomena ini disebut ...",
+      "options": [
+        "Overfitting label",
+        "Data leakage",
+        "Mode collapse",
+        "Domain shift",
+        "Vanishing gradient"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Distribusi data saat dipakai berbeda dari data latih, dari segi cahaya, kamera, dan latar, sehingga pola yang dipelajari tidak lagi cocok."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kegagalan muncul karena perubahan kondisi data, bukan karena kebocoran label atau masalah gradien pelatihan."
+        },
+        {
+          "lens": "logika",
+          "text": "Akurasi di dataset sumber tidak menjamin kinerja di target; validasi harus mewakili kondisi pemakaian sebenarnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menambah epoch pada data lama tidak menyelesaikan perbedaan domain; yang dibutuhkan data target, augmentasi yang tepat, atau adaptasi domain."
+        }
+      ],
+      "explain": "Domain shift terjadi saat distribusi data pemakaian berbeda dari data latih, misalnya cahaya, kamera, dan latar berubah. Akurasi di dataset sumber tidak menjamin kinerja di lapangan. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-037",
+      "subtest": "cv",
+      "topic": "open-world-detection",
+      "stem": "Sistem pengenalan yang baik untuk dunia terbuka (open-world) harus mampu ...",
+      "options": [
+        "Memaksa setiap masukan masuk ke salah satu kelas latih",
+        "Menghafal semua kelas di dunia",
+        "Mengenali masukan dari kelas tak dikenal sebagai tidak dikenal, bukan memaksakannya ke kelas latih",
+        "Bekerja tanpa kamera",
+        "Menghapus kelas langka dari data"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Di lapangan selalu muncul objek di luar daftar latih; sistem yang aman mengaku tidak tahu daripada menebak dengan yakin."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Memaksa semua masukan ke kelas latih justru sumber kesalahan berbahaya pada sistem dunia terbuka."
+        },
+        {
+          "lens": "logika",
+          "text": "Deteksi kelas tak dikenal menjaga keandalan saat distribusi nyata lebih luas daripada dataset pelatihan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Keyakinan softmax yang tinggi bukan bukti masukan berasal dari kelas yang dikenal; model bisa sangat yakin pada hal asing."
+        }
+      ],
+      "explain": "Sistem open-world harus berani menyatakan masukan sebagai tidak dikenal alih-alih memaksakannya ke kelas latih. Keyakinan softmax yang tinggi bukan bukti masukan berasal dari kelas yang dikenal. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-038",
+      "subtest": "cv",
+      "topic": "clip-zero-shot",
+      "stem": "CLIP dapat melakukan klasifikasi zero-shot karena ...",
+      "options": [
+        "Ia dilatih dengan label semua kelas di dunia",
+        "Ia tidak memakai gambar sama sekali",
+        "Ia menghafal jawaban ujian",
+        "Ia hanya bekerja untuk satu kelas",
+        "Encoder gambar dan teks dilatih bersama sehingga nama kelas dapat diubah menjadi prompt teks lalu dicocokkan dengan embedding gambar"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pasangan gambar dan keterangan yang cocok didekatkan representasinya; saat dipakai, nama kelas baru cukup ditulis sebagai teks pembanding."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kemampuan ini datang dari pelatihan bersama gambar-teks, bukan hafalan label semua kelas."
+        },
+        {
+          "lens": "logika",
+          "text": "Bahasa memberi ruang semantik terbuka, sehingga kelas baru bisa dikenali lewat deskripsi tanpa contoh berlabel kelas itu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Hasil zero-shot sensitif terhadap rumusan prompt dan membawa bias data web; tetap perlu diuji pada data pemakaian nyata."
+        }
+      ],
+      "explain": "CLIP melatih encoder gambar dan teks bersama secara kontrastif, sehingga nama kelas baru bisa diubah menjadi prompt teks dan dicocokkan dengan embedding gambar tanpa contoh berlabel kelas itu. Jawaban E.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-039",
+      "subtest": "cv",
+      "topic": "etika-biometrik",
+      "stem": "Dinas ingin memakai pengenalan wajah untuk absensi pegawai. Langkah tata kelola yang paling tepat sebelum diterapkan adalah ...",
+      "options": [
+        "Langsung memakai karena akurasi vendor tinggi",
+        "Memastikan dasar hukum dan persetujuan, menguji bias antar kelompok, membatasi retensi data wajah, dan menyediakan jalur koreksi",
+        "Menyimpan semua foto wajah selamanya agar aman",
+        "Merahasiakan keberadaan sistem dari pegawai",
+        "Menghapus log audit agar tidak bocor"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Data wajah adalah biometrik yang tidak bisa diganti seperti kata sandi, jadi perlindungan dan akuntabilitasnya harus dirancang sejak awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menyimpan selamanya, merahasiakan sistem, dan menghapus log audit justru melemahkan perlindungan pegawai."
+        },
+        {
+          "lens": "logika",
+          "text": "Akurasi rata-rata tidak cukup; kesalahan bisa timpang antar kelompok dan berdampak pada hak pegawai."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Klaim akurasi vendor di dataset mereka belum tentu berlaku pada kamera, cahaya, dan populasi pegawai di lapangan."
+        }
+      ],
+      "explain": "Data wajah adalah biometrik yang tidak bisa diganti, sehingga dasar hukum, persetujuan, uji bias antar kelompok, batas retensi, dan jalur koreksi harus disiapkan sebelum sistem dipakai. Akurasi rata-rata vendor tidak cukup sebagai jaminan. Jawaban B.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-dlc-040",
+      "subtest": "cv",
+      "topic": "nms",
+      "stem": "Non-maximum suppression (NMS) pada deteksi objek berfungsi untuk ...",
+      "options": [
+        "Membuang kotak-kotak tumpang tindih yang berlebih dan menyisakan kotak dengan skor tertinggi untuk tiap objek",
+        "Menambah jumlah kotak sampai memenuhi kuota",
+        "Mengubah semua kotak menjadi persegi",
+        "Menghapus objek kecil dari gambar",
+        "Mengganti label kelas menjadi angka"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Detektor sering mengusulkan banyak kotak untuk satu objek; yang dipertahankan hanya usulan paling yakin di antara yang sangat tumpang tindih."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "NMS mengurangi duplikat kotak, bukan menambahnya atau mengubah bentuk semua kotak."
+        },
+        {
+          "lens": "logika",
+          "text": "Ambang tumpang tindih menentukan kapan dua kotak dianggap objek yang sama; terlalu longgar menyisakan duplikat, terlalu ketat menghapus objek berdekatan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dua objek asli yang berdekatan bisa ikut terhapus bila ambangnya tidak disesuaikan dengan kepadatan adegan."
+        }
+      ],
+      "explain": "NMS membuang kotak duplikat yang sangat tumpang tindih dan menyisakan kotak berskor tertinggi untuk tiap objek. Ambang tumpang tindihnya perlu disesuaikan agar objek berdekatan tidak ikut terhapus. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-041",
+      "subtest": "dl",
+      "topic": "rnn-vanishing-sekuens",
+      "stem": "RNN sederhana sulit mengingat kata yang muncul jauh di awal kalimat panjang terutama karena apa?",
+      "options": [
+        "Gradien dikalikan berulang antarlangkah sehingga menyusut atau meledak",
+        "Setiap kata wajib diubah menjadi gambar sebelum diproses jaringan",
+        "Bobot jaringan selalu dihapus setiap kali kalimat baru masuk",
+        "Panjang kalimat membuat jumlah kelas keluaran ikut bertambah",
+        "RNN hanya boleh membaca satu kata selama seluruh pelatihan"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat backpropagation melewati banyak langkah waktu; faktor pengali yang sama diterapkan lagi dan lagi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan soal gambar, kelas keluaran, dan batas satu kata; masalahnya ada pada aliran sinyal belajar jarak jauh."
+        },
+        {
+          "lens": "logika",
+          "text": "Keadaan tersembunyi RNN diteruskan langkah demi langkah, jadi pengaruh kata lama harus bertahan melewati banyak perkalian matriks dan aktivasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan batas memori komputer; kalimat panjang tetap bisa dimasukkan, yang lemah adalah belajar ketergantungan jauhnya."
+        }
+      ],
+      "explain": "Pada RNN, gradien untuk kata lama melewati perkalian berulang antarlangkah waktu. Bila faktornya kecil gradien menyusut sampai nyaris nol, bila besar ia meledak; akibatnya hubungan jarak jauh sulit dipelajari. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-042",
+      "subtest": "dl",
+      "topic": "lstm-gru-gerbang",
+      "stem": "Apa peran utama gerbang (gate) pada LSTM dan GRU dibanding RNN sederhana?",
+      "options": [
+        "Mengubah semua masukan menjadi satu kelas yang paling sering muncul",
+        "Mengatur informasi mana yang disimpan, dibuang, atau diperbarui",
+        "Menambah jumlah data latih secara otomatis setiap epoch selesai",
+        "Memastikan keluaran selalu berupa bilangan bulat yang positif",
+        "Menghapus kebutuhan fungsi aktivasi pada seluruh jaringan saraf"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan keran yang membuka dan menutup aliran ingatan pada tiap langkah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan tentang menambah data dan bilangan bulat tidak berkaitan dengan mekanisme ingatan sekuens."
+        },
+        {
+          "lens": "logika",
+          "text": "Gerbang memakai sigmoid untuk memberi porsi antara nol dan satu pada ingatan lama dan calon ingatan baru."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Gerbang bukan saklar keras yang selalu nol atau satu; porsinya dipelajari dan bisa berada di tengah."
+        }
+      ],
+      "explain": "LSTM dan GRU memakai gerbang sigmoid untuk mengendalikan aliran ingatan: bagian lama yang dipertahankan, bagian yang dilupakan, dan calon informasi baru yang dimasukkan. Jalur ingatan yang lebih langsung ini membantu ketergantungan panjang. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-043",
+      "subtest": "dl",
+      "topic": "embedding-kata",
+      "stem": "Dalam embedding kata yang baik, kata-kata yang maknanya mirip biasanya memiliki vektor yang bagaimana?",
+      "options": [
+        "Selalu identik persis sampai ke semua angka desimalnya",
+        "Panjangnya sama dengan jumlah huruf pada kata tersebut",
+        "Berada berdekatan dalam ruang vektor hasil pembelajaran",
+        "Selalu tegak lurus satu sama lain tanpa kecuali apa pun",
+        "Hanya berisi angka nol kecuali satu posisi bernilai satu"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan peta: benda yang berkaitan diletakkan saling berdekatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan identik persis dan tegak lurus; kemiripan makna tidak menuntut kesamaan mutlak."
+        },
+        {
+          "lens": "logika",
+          "text": "Embedding dipelajari dari konteks kemunculan, sehingga kata yang sering muncul dalam lingkungan mirip memperoleh representasi mirip."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan samakan dengan one-hot; one-hot justru tidak menyimpan kemiripan makna antar kata."
+        }
+      ],
+      "explain": "Embedding memetakan kata ke vektor padat yang dipelajari dari konteks. Kata bermakna atau berperan mirip cenderung berdekatan, misalnya diukur dengan kemiripan kosinus, walau vektornya tidak identik. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-044",
+      "subtest": "dl",
+      "topic": "positional-encoding",
+      "stem": "Mengapa transformer memerlukan positional encoding pada masukan tokennya?",
+      "options": [
+        "Agar jumlah parameter model berkurang secara drastis sekali",
+        "Supaya setiap token berubah menjadi gambar beresolusi tinggi",
+        "Untuk menggantikan seluruh perhitungan attention antar token",
+        "Karena attention sendiri tidak mengetahui urutan posisi token",
+        "Agar model hanya membaca token pertama dari setiap kalimat"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Attention menimbang relevansi isi, tetapi urutan perlu ditambahkan sebagai informasi tersendiri."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan yang menghapus attention atau hanya membaca token pertama; keduanya merusak cara kerja transformer."
+        },
+        {
+          "lens": "logika",
+          "text": "Tanpa penanda posisi, mengacak urutan token menghasilkan himpunan relasi yang sama sehingga makna urutan hilang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Positional encoding bukan label kelas; ia vektor tambahan yang digabung dengan embedding token."
+        }
+      ],
+      "explain": "Self-attention bersifat tidak peka urutan: ia melihat relasi isi antar token. Positional encoding menambahkan informasi letak tiap token agar model membedakan, misalnya, subjek yang mendahului predikat dan sebaliknya. Jawaban D.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-045",
+      "subtest": "dl",
+      "topic": "diffusion-model",
+      "stem": "Cara kerja model diffusion untuk menghasilkan gambar adalah...",
+      "options": [
+        "Menyalin piksel gambar latih terdekat tanpa proses belajar",
+        "Memilih satu templat gambar lalu mengganti warnanya saja",
+        "Melatih dua jaringan yang saling menipu seperti pada GAN",
+        "Mengurutkan gambar latih dari yang paling gelap ke terang",
+        "Belajar menghapus noise bertahap sampai terbentuk gambar"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Proses latihnya merusak gambar dengan noise; proses hasilnya membalik kerusakan itu selangkah demi selangkah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan menyalin dan templat; model generatif ini membentuk sampel baru dari derau acak."
+        },
+        {
+          "lens": "logika",
+          "text": "Jaringan dilatih memprediksi noise pada berbagai tingkat kerusakan, lalu prediksi itu dipakai berulang saat sampling."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan GAN; diffusion tidak memakai diskriminator yang melawan generator."
+        }
+      ],
+      "explain": "Model diffusion dilatih pada proses maju yang menambahkan noise bertahap, lalu belajar proses baliknya: mulai dari noise murni, jaringan menghapus sedikit noise berulang kali hingga muncul gambar yang masuk akal. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-046",
+      "subtest": "dl",
+      "topic": "quantization-mixed-precision",
+      "stem": "Bobot model 100 juta parameter disimpan FP32 (4 byte per parameter). Bila dikuantisasi ke INT8 (1 byte per parameter), ukuran bobotnya berubah dari berapa ke berapa, mengabaikan overhead?",
+      "options": [
+        "400 MB menjadi sekitar 100 MB",
+        "400 MB menjadi sekitar 200 MB",
+        "100 MB menjadi sekitar 400 MB",
+        "40 MB menjadi sekitar 10 MB saja",
+        "Ukuran tetap sama karena jumlah parameter tidak berubah"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalikan jumlah parameter dengan byte per parameter pada masing-masing format."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan yang membalik arah perubahan; INT8 memakai byte lebih sedikit daripada FP32."
+        },
+        {
+          "lens": "logika",
+          "text": "Seratus juta kali empat byte sama dengan empat ratus juta byte, sedangkan kali satu byte sama dengan seratus juta byte."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jumlah parameter memang tetap, tetapi ruang simpan per parameter menyusut; akurasi perlu diuji karena presisi turun."
+        }
+      ],
+      "explain": "Ukuran bobot sama dengan jumlah parameter dikali byte per parameter: 100 juta × 4 byte = 400 MB pada FP32, dan 100 juta × 1 byte = 100 MB pada INT8. Kuantisasi menghemat memori dan bisa mempercepat inferensi, dengan risiko penurunan akurasi. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-047",
+      "subtest": "dl",
+      "topic": "lr-schedule-warmup",
+      "stem": "Apa tujuan warmup pada jadwal learning rate di awal pelatihan jaringan besar?",
+      "options": [
+        "Membuat model berhenti belajar setelah beberapa epoch pertama",
+        "Menaikkan learning rate bertahap agar awal pelatihan stabil",
+        "Menghapus sebagian data latih yang dianggap terlalu sulit",
+        "Memastikan semua bobot awal bernilai sama persis satu sama lain",
+        "Mengubah tugas klasifikasi menjadi tugas regresi secara otomatis"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Seperti pemanasan sebelum lari cepat: langkah dimulai kecil lalu membesar terkendali."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan menghapus data dan menyamakan bobot; warmup mengatur besar langkah optimizer, bukan data atau inisialisasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Di awal, gradien dan statistik normalisasi belum stabil, jadi learning rate besar langsung dapat membuat pelatihan melonjak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Warmup bukan berarti learning rate kecil selamanya; sesudahnya biasanya naik ke puncak lalu menurun mengikuti jadwal."
+        }
+      ],
+      "explain": "Warmup menaikkan learning rate dari kecil ke nilai puncak secara bertahap. Ini mencegah langkah awal yang terlalu besar saat bobot dan statistik pelatihan belum stabil, lalu jadwal penurunan membantu penyempurnaan di akhir. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-048",
+      "subtest": "dl",
+      "topic": "label-smoothing",
+      "stem": "Label smoothing mengubah target kelas benar dari 1,0 menjadi misalnya 0,9 dan membagi sisa 0,1 ke kelas lain. Manfaat utamanya adalah...",
+      "options": [
+        "Mempercepat pembacaan data dari disk selama pelatihan model",
+        "Menghilangkan kebutuhan membagi data latih dan data uji",
+        "Mengurangi keyakinan berlebihan model pada label latih",
+        "Menambah jumlah kelas baru yang belum pernah dilabeli",
+        "Memastikan akurasi latih selalu mencapai seratus persen"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Target yang tidak mutlak membuat model tidak dipaksa mengejar kepastian penuh."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan soal disk, pembagian data, dan kelas baru; teknik ini mengubah target loss saja."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan target dilunakkan, logit tidak perlu membesar tanpa batas untuk mendekati probabilitas satu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Label smoothing bukan mengacak label secara membabi buta; kelas benar tetap menerima porsi terbesar."
+        }
+      ],
+      "explain": "Label smoothing melunakkan target one-hot sehingga model tidak dihukum untuk menyisakan sedikit probabilitas pada kelas lain. Ini mengurangi overconfidence dan sering memperbaiki generalisasi serta kalibrasi. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-049",
+      "subtest": "dl",
+      "topic": "focal-loss",
+      "stem": "Focal loss terutama dirancang untuk mengatasi masalah apa pada deteksi objek?",
+      "options": [
+        "Gambar latih yang resolusinya terlalu tinggi untuk GPU",
+        "Label kelas yang ditulis dalam dua bahasa berbeda-beda",
+        "Jumlah lapisan jaringan yang terlalu sedikit untuk tugas",
+        "Contoh mudah yang sangat banyak menenggelamkan contoh sulit",
+        "Warna latar gambar yang terlalu mirip dengan warna objek"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan jutaan latar yang gampang dikenali melawan sedikit objek yang sulit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan resolusi, bahasa label, dan jumlah lapisan; fokusnya pada bobot kontribusi tiap contoh dalam loss."
+        },
+        {
+          "lens": "logika",
+          "text": "Faktor penurun pada focal loss mengecilkan sumbangan contoh yang sudah diprediksi yakin dan benar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Focal loss bukan sekadar menyeimbangkan jumlah kelas dengan bobot tetap; ia menyesuaikan menurut kesulitan tiap contoh."
+        }
+      ],
+      "explain": "Pada deteksi, contoh latar yang mudah jumlahnya jauh lebih banyak daripada objek sulit. Focal loss menurunkan bobot contoh mudah yang sudah benar dengan yakin, sehingga gradien lebih fokus pada contoh sulit dan informatif. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-050",
+      "subtest": "dl",
+      "topic": "lora-fine-tuning",
+      "stem": "Matriks bobot berukuran 1024 × 1024 diadaptasi dengan LoRA peringkat r = 8. Berapa parameter adaptor yang dilatih, bila adaptor berbentuk dua matriks 1024 × 8 dan 8 × 1024?",
+      "options": [
+        "1.048.576 parameter, sama seperti matriks aslinya",
+        "524.288 parameter, tepat setengah matriks aslinya",
+        "65.536 parameter dari perkalian dua sisi adaptornya",
+        "8.192 parameter karena hanya satu sisi yang dihitung",
+        "16.384 parameter, jauh lebih sedikit dari matriks asli"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jumlahkan isi kedua matriks tipis pembentuk adaptor peringkat rendah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan sebesar matriks penuh; inti LoRA adalah melatih jauh lebih sedikit parameter."
+        },
+        {
+          "lens": "logika",
+          "text": "Masing-masing matriks tipis berisi 1024 × 8 = 8.192 parameter, dan ada dua matriks seperti itu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan hanya menghitung satu sisi; adaptor terdiri dari pasangan matriks yang hasil kalinya menjadi perubahan bobot."
+        }
+      ],
+      "explain": "Parameter LoRA yang dilatih adalah 1024 × 8 ditambah 8 × 1024 = 16.384, jauh di bawah 1.048.576 parameter matriks penuh. Bobot dasar dibekukan dan hanya adaptor peringkat rendah yang belajar, sehingga fine-tuning hemat memori. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-dlc-051",
+      "subtest": "cv",
+      "topic": "unet-skip-connection",
+      "stem": "Apa fungsi skip connection pada U-Net untuk segmentasi gambar medis?",
+      "options": [
+        "Mengirim gambar langsung ke keluaran tanpa diproses sama sekali",
+        "Menghapus batas organ agar mask hasil segmentasi lebih halus",
+        "Mengganti seluruh decoder dengan satu lapisan klasifikasi akhir",
+        "Menambah jumlah kelas segmentasi mengikuti jumlah pasiennya",
+        "Membawa detail resolusi tinggi encoder ke decoder segmentasi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jalur pintas ini menyelamatkan rincian tepi yang hilang saat gambar diperkecil di encoder."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan menghapus batas dan mengganti decoder; segmentasi justru membutuhkan batas yang tajam."
+        },
+        {
+          "lens": "logika",
+          "text": "Encoder menangkap konteks luas pada resolusi rendah, sedangkan fitur awalnya menyimpan letak dan tepi yang presisi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skip connection bukan jalan pintas melewati seluruh jaringan; fitur dari beberapa tingkat digabungkan dengan decoder."
+        }
+      ],
+      "explain": "U-Net menghubungkan fitur encoder beresolusi tinggi ke decoder pada tingkat yang sepadan. Konteks semantik dari bagian dalam jaringan digabung dengan detail tepi dan posisi, sehingga mask segmentasi lebih tajam. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-052",
+      "subtest": "cv",
+      "topic": "deeplab-atrous-convolution",
+      "stem": "Kernel konvolusi 3 × 3 dipakai dengan dilation rate 2 (atrous convolution). Berapa ukuran bidang efektif yang dicakup kernel itu?",
+      "options": [
+        "3 × 3, karena jumlah bobot kernel tidak berubah sama sekali",
+        "4 × 4, karena dilation menambah satu baris dan kolom saja",
+        "6 × 6, karena ukuran kernel dikalikan dilation rate-nya",
+        "5 × 5, karena ada celah satu piksel di antara titik kernel",
+        "9 × 9, karena dilation dikuadratkan mengikuti dua dimensinya"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Gambar titik-titik kernel dengan satu piksel kosong di antara titik yang berdekatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan yang mengalikan atau menguadratkan begitu saja; hitung bentang dari titik pertama sampai terakhir."
+        },
+        {
+          "lens": "logika",
+          "text": "Rumus bentang efektif adalah ukuran kernel ditambah hasil kali selisih kernel dan selisih dilation."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jumlah bobot tetap sembilan, tetapi jarak antar titik sampling membesar sehingga konteks yang terlihat meluas."
+        }
+      ],
+      "explain": "Bentang efektif atrous convolution adalah 3 + (3 − 1) × (2 − 1) = 5, jadi kernel 3 × 3 dengan dilation 2 mencakup bidang 5 × 5. DeepLab memakainya untuk memperluas konteks tanpa menurunkan resolusi peta fitur. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-dlc-053",
+      "subtest": "cv",
+      "topic": "yolo-deteksi-satu-tahap",
+      "stem": "Ciri utama detektor satu tahap seperti YOLO dibanding detektor dua tahap adalah...",
+      "options": [
+        "Memakai label teks untuk mengenali objek tanpa gambar sama sekali",
+        "Hanya bekerja pada gambar hitam putih berukuran sangat kecil",
+        "Memperkirakan kotak dan kelas objek dalam satu lintasan jaringan",
+        "Selalu membutuhkan proposal wilayah dari algoritma terpisah dulu",
+        "Tidak pernah memakai jaringan konvolusi pada proses deteksinya"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya memberi petunjuk: seluruh prediksi dibuat sekaligus dalam sekali jalan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan proposal terpisah; itu ciri pendekatan dua tahap klasik."
+        },
+        {
+          "lens": "logika",
+          "text": "Jaringan membagi gambar menjadi sel atau titik prediksi lalu mengeluarkan kotak, skor objek, dan kelas bersamaan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Satu tahap bukan berarti tanpa pascaprosesan; penyaringan kotak tumpang tindih tetap biasanya dilakukan."
+        }
+      ],
+      "explain": "YOLO memperlakukan deteksi sebagai regresi langsung: satu lintasan jaringan memprediksi kotak pembatas dan probabilitas kelas sekaligus. Ini membuatnya cepat untuk waktu nyata, dengan tantangan khas pada objek kecil dan berdekatan. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-054",
+      "subtest": "cv",
+      "topic": "faster-rcnn-dua-tahap",
+      "stem": "Pada Faster R-CNN, apa tugas Region Proposal Network (RPN)?",
+      "options": [
+        "Mewarnai ulang gambar masukan agar objek terlihat lebih cerah",
+        "Mengusulkan wilayah calon objek untuk diperiksa tahap berikutnya",
+        "Menghitung nilai akhir ujian dari seluruh kotak yang terdeteksi",
+        "Mengubah semua label kelas menjadi satu label latar belakang",
+        "Menyimpan gambar latih ke dalam basis data secara otomatis"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tahap pertama menyaring lokasi yang mungkin berisi objek sebelum klasifikasi rinci."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan mewarnai gambar dan menyimpan data; RPN bekerja pada peta fitur untuk mengusulkan kotak."
+        },
+        {
+          "lens": "logika",
+          "text": "RPN menilai anchor di banyak posisi: mana yang mirip objek dan bagaimana kotaknya perlu digeser."
+        },
+        {
+          "lens": "jebakan",
+          "text": "RPN belum menentukan kelas akhir objek; keputusan kelas dibuat kepala deteksi pada tahap kedua."
+        }
+      ],
+      "explain": "Faster R-CNN bekerja dua tahap: RPN mengusulkan wilayah calon objek dari peta fitur, lalu tahap kedua mengklasifikasikan tiap wilayah dan menyempurnakan kotaknya. Pembagian ini biasanya akurat tetapi lebih berat daripada detektor satu tahap. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-055",
+      "subtest": "cv",
+      "topic": "keypoint-pose-estimation",
+      "stem": "Tugas keypoint atau pose estimation pada gambar orang bertujuan untuk...",
+      "options": [
+        "Menemukan titik sendi tubuh dan hubungan antar titik tersebut",
+        "Menghitung jumlah warna unik yang muncul pada pakaian orang",
+        "Menentukan merek kamera yang dipakai untuk mengambil gambar",
+        "Mengubah foto orang menjadi lukisan dengan gaya tertentu saja",
+        "Menghapus latar belakang lalu menggantinya dengan warna polos"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hasilnya berupa titik-titik seperti bahu, siku, dan lutut yang dirangkai menjadi kerangka."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan warna pakaian, merek kamera, dan gaya lukisan; tugas ini soal letak bagian tubuh."
+        },
+        {
+          "lens": "logika",
+          "text": "Model memprediksi peta panas tiap sendi lalu menghubungkannya mengikuti struktur tubuh manusia."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pose estimation berbeda dari sekadar kotak deteksi orang; ia memberi rincian posisi anggota badan."
+        }
+      ],
+      "explain": "Pose estimation menemukan titik kunci tubuh seperti bahu, siku, pergelangan, pinggul, dan lutut, lalu menghubungkannya menjadi kerangka. Ini berguna untuk analisis gerak, olahraga, dan interaksi manusia-komputer. Jawaban A.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-056",
+      "subtest": "cv",
+      "topic": "depth-stereo-estimation",
+      "stem": "Kamera stereo memiliki jarak antar lensa 0,1 meter dan panjang fokus 800 piksel. Sebuah titik memiliki disparitas 20 piksel. Berapa jarak titik itu dari kamera?",
+      "options": [
+        "0,4 meter, karena disparitas besar berarti sangat dekat",
+        "1 meter, dari hasil bagi fokus dengan disparitasnya saja",
+        "2 meter, dari perkalian fokus dan jarak antar lensanya",
+        "8 meter, karena disparitas dibagi jarak antar lensa kamera",
+        "4 meter, dari fokus dikali basis lalu dibagi disparitas"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rumus kedalaman stereo adalah fokus dikali jarak antar lensa, lalu dibagi disparitas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan yang mengabaikan salah satu dari fokus, basis, atau disparitas pada perhitungan."
+        },
+        {
+          "lens": "logika",
+          "text": "Masukkan angkanya: delapan ratus dikali nol koma satu menghasilkan delapan puluh, lalu bagi dua puluh."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Disparitas besar memang berarti lebih dekat, tetapi nilai pastinya tetap harus dihitung dengan rumus segitiga stereo."
+        }
+      ],
+      "explain": "Kedalaman stereo dihitung dengan Z = f × B ÷ d = 800 × 0,1 ÷ 20 = 4 meter. Makin besar disparitas, makin dekat objek; makin lebar basis kamera, makin peka pengukuran jarak jauh. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-dlc-057",
+      "subtest": "cv",
+      "topic": "slam-konsep",
+      "stem": "SLAM pada robot atau kendaraan otonom berarti sistem secara bersamaan...",
+      "options": [
+        "Mengirim semua data sensor ke awan tanpa memprosesnya lokal",
+        "Mengklasifikasikan rambu lalu lintas dari satu foto tunggal",
+        "Mengompres video perjalanan agar hemat ruang penyimpanan",
+        "Menghitung posisi dirinya sambil memetakan lingkungan sekitar",
+        "Mengisi baterai robot ketika level dayanya mulai menurun"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dua pekerjaan yang saling bergantung dilakukan sekaligus: tahu di mana berada dan tahu bentuk sekitarnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan klasifikasi satu foto dan kompresi video; SLAM bekerja terus-menerus mengikuti gerak."
+        },
+        {
+          "lens": "logika",
+          "text": "Peta yang sedang dibangun membantu memperkirakan posisi, dan posisi yang diperkirakan membantu menempatkan pengamatan baru ke peta."
+        },
+        {
+          "lens": "jebakan",
+          "text": "SLAM bukan sekadar GPS; ia tetap bekerja di dalam ruangan tempat sinyal satelit tidak tersedia."
+        }
+      ],
+      "explain": "SLAM adalah singkatan simultaneous localization and mapping: robot memperkirakan posisinya sambil membangun peta lingkungan dari sensor seperti kamera atau lidar. Keduanya saling mengoreksi agar robot tidak tersesat. Jawaban D.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-058",
+      "subtest": "cv",
+      "topic": "augmentasi-mixup-cutmix",
+      "stem": "Pada augmentasi Mixup, gambar kucing dan anjing dicampur dengan lambda 0,7 untuk kucing. Label latih yang dipakai adalah...",
+      "options": [
+        "Kucing saja, karena porsi campurannya paling besar di gambar",
+        "Anjing saja, karena label minoritas selalu memenangkan campuran",
+        "0,7 kucing dan 0,3 anjing mengikuti porsi campurannya",
+        "Label baru bernama hewan campuran yang dibuat khusus",
+        "Tidak ada label, gambar campuran hanya untuk pengujian saja"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Label ikut dicampur dengan porsi yang sama seperti gambarnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan label tunggal; justru kelembutan label campuran adalah inti teknik ini."
+        },
+        {
+          "lens": "logika",
+          "text": "Piksel hasil adalah gabungan berbobot kedua gambar, dan target kelasnya memakai bobot yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mixup berbeda dari CutMix yang menempel potongan gambar; pada Mixup seluruh gambar dibaurkan."
+        }
+      ],
+      "explain": "Mixup mencampur dua gambar dan labelnya dengan bobot yang sama: lambda 0,7 berarti target 0,7 kucing dan 0,3 anjing. Ini menghaluskan batas keputusan dan mengurangi hafalan serta keyakinan berlebihan. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-dlc-059",
+      "subtest": "cv",
+      "topic": "ocr-pipeline",
+      "stem": "Urutan tahap yang paling masuk akal pada pipeline OCR dokumen adalah...",
+      "options": [
+        "Terjemahkan teks dulu, baru cari letak tulisan pada gambar",
+        "Deteksi wilayah teks, kenali karakternya, lalu rapikan hasilnya",
+        "Kompres dokumen menjadi arsip, lalu hapus gambar aslinya segera",
+        "Ubah warna kertas menjadi hitam, lalu hitung jumlah halamannya",
+        "Latih model bahasa besar dulu sebelum dokumen pernah dilihat"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Sistem harus tahu dulu di mana tulisan berada sebelum membaca isinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan menerjemahkan sebelum membaca dan menghapus gambar asli; urutannya terbalik atau merusak."
+        },
+        {
+          "lens": "logika",
+          "text": "Tahap awal menemukan baris atau kata, tahap pengenalan mengubah potongan gambar menjadi karakter, lalu koreksi memakai konteks bahasa."
+        },
+        {
+          "lens": "jebakan",
+          "text": "OCR bukan hanya pengenalan karakter lepas; tata letak dokumen ikut menentukan urutan baca yang benar."
+        }
+      ],
+      "explain": "Pipeline OCR umumnya mendeteksi wilayah teks, mengenali karakter pada tiap wilayah, lalu melakukan pascaprosesan seperti koreksi ejaan dan penyusunan urutan baca. Kualitas deteksi wilayah sangat menentukan hasil akhir. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-dlc-060",
+      "subtest": "cv",
+      "topic": "tracking-mot",
+      "stem": "Pada multiple object tracking (MOT) di video, tantangan utama selain mendeteksi objek tiap frame adalah...",
+      "options": [
+        "Menjaga identitas tiap objek tetap sama antar frame berurutan",
+        "Mengubah semua frame video menjadi satu gambar diam saja",
+        "Menghitung jumlah piksel berwarna biru pada seluruh video",
+        "Memastikan video diputar dengan kecepatan yang selalu tetap",
+        "Menghapus objek yang bergerak terlalu cepat dari rekaman"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Deteksi menjawab ada apa di frame ini; pelacakan menjawab objek yang mana dari frame sebelumnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan mengubah video jadi gambar diam dan menghitung piksel biru; keduanya bukan inti pelacakan."
+        },
+        {
+          "lens": "logika",
+          "text": "Asosiasi antar frame memakai kedekatan posisi, gerak, dan kemiripan tampang agar lintasan tiap objek konsisten."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Identitas mudah tertukar saat objek saling menutupi atau keluar-masuk frame; di situlah kesulitan MOT."
+        }
+      ],
+      "explain": "MOT harus mengaitkan deteksi antar frame menjadi lintasan dengan identitas yang konsisten, misalnya mobil yang sama tetap bernomor sama sepanjang video. Oklusi dan objek yang mirip membuat asosiasi ini menantang. Jawaban A.",
+      "targetSec": 60
+    }
+  ]
+}

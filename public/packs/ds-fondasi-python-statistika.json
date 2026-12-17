@@ -1,0 +1,2070 @@
+{
+  "id": "ds-fondasi-python-statistika",
+  "name": "Data Science · Fondasi Python & Statistika",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal fondasi data science: 30 Python/NumPy/pandas (mutability, comprehension, decorator, generator, OOP, broadcasting, groupby, async, scraping) dan 30 statistika & probabilitas (Bayes, distribusi, CLT, inferensi, regresi, Markov, ANOVA).",
+  "source": "Soal original disusun dari materi fondasi Python dan statistika (probabilitas, inferensi, NumPy/pandas) hasil studi koleksi The Data Scientist's Toolbox; bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "python",
+        "name": "Python / Pandas Logic",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 60
+      },
+      {
+        "id": "stats",
+        "name": "Statistik & Probabilitas",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 60
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-fon-001",
+      "subtest": "python",
+      "topic": "mutability-list",
+      "stem": "Perhatikan kode berikut:\n\ndata = [10, 20, 30]\nsalinan = data\nsalinan.append(40)\nprint(data)\n\nApa keluaran program tersebut?",
+      "options": [
+        "[10, 20, 30, 40]",
+        "[10, 20, 30]",
+        "[40]",
+        "Error karena list tidak bisa diubah",
+        "[10, 20, 40]"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Penugasan salinan = data tidak menggandakan list, hanya memberi nama kedua untuk objek yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap list bersifat tetap seperti tuple; list memang bisa diubah di tempat."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua variabel menunjuk objek list yang sama, jadi append lewat satu nama akan terlihat lewat nama lain."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Banyak yang mengira tanda sama dengan selalu membuat salinan baru; untuk list perlu data.copy() atau data[:] bila ingin salinan sungguhan."
+        }
+      ],
+      "explain": "salinan dan data menunjuk list yang sama di memori, jadi append(40) lewat salinan ikut mengubah data. List bersifat mutable (bisa diubah di tempat), berbeda dengan tuple dan string. Jawaban A.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-002",
+      "subtest": "python",
+      "topic": "set-nilai-unik",
+      "stem": "Seorang analis membersihkan daftar kode wilayah yang banyak duplikatnya dengan kode:\n\nprint(len({7, 7, 8, 9, 8, 7}))\n\nBerapa keluaran program tersebut?",
+      "options": [
+        "6",
+        "5",
+        "3",
+        "4",
+        "2"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Set hanya menyimpan nilai unik; hitung berapa nilai berbeda yang muncul di dalam kurung kurawal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret angka yang sama dengan jumlah elemen tertulis, karena duplikat pasti dibuang set."
+        },
+        {
+          "lens": "logika",
+          "text": "Set adalah koleksi tanpa duplikat dan tanpa urutan tetap, cocok untuk deduplikasi cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira set berperilaku seperti list yang menyimpan semua elemen apa adanya."
+        }
+      ],
+      "explain": "Nilai berbeda di dalam set hanya 7, 8, dan 9, jadi panjangnya 3. Duplikat otomatis dibuang saat set dibuat. Jawaban C.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-003",
+      "subtest": "python",
+      "topic": "list-comprehension",
+      "stem": "Perhatikan kode berikut:\n\nhasil = [x * x for x in range(7) if x % 2 == 0]\nprint(hasil)\n\nApa keluaran program tersebut?",
+      "options": [
+        "[1, 9, 25]",
+        "[0, 2, 4, 6]",
+        "[4, 16, 36]",
+        "[0, 4, 16, 36, 64]",
+        "[0, 4, 16, 36]"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Saring dulu x yang genap dari 0 sampai 6, lalu kuadratkan masing-masing."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berisi kuadrat bilangan ganjil, karena syarat if hanya meloloskan yang genap."
+        },
+        {
+          "lens": "logika",
+          "text": "Comprehension membaca: ambil x dari range, buang yang tidak memenuhi syarat, lalu terapkan ekspresi di depan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: lupa bahwa range(7) berhenti di 6, dan 0 adalah bilangan genap yang ikut terproses."
+        }
+      ],
+      "explain": "x yang lolos saringan adalah 0, 2, 4, 6. Kuadratnya berturut-turut 0, 4, 16, 36. Jawaban E.",
+      "targetSec": 50
+    },
+    {
+      "id": "ds-fon-004",
+      "subtest": "python",
+      "topic": "dict-get-default",
+      "stem": "Data stok gudang disimpan sebagai dictionary:\n\nstok = {\"beras\": 50, \"gula\": 20}\nprint(stok.get(\"kopi\", 0) + stok[\"gula\"])\n\nBerapa keluaran program tersebut?",
+      "options": [
+        "0",
+        "20",
+        "50",
+        "70",
+        "Error KeyError karena kunci kopi tidak ada"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Method get dengan nilai cadangan mengembalikan cadangan itu bila kuncinya tidak ditemukan, tanpa error."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi error; justru get dipakai untuk menghindari KeyError saat kunci mungkin tidak ada."
+        },
+        {
+          "lens": "logika",
+          "text": "Akses kurung siku melempar KeyError untuk kunci hilang, sedangkan get memberi nilai default yang kita tentukan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira get tanpa kunci mengembalikan nilai kunci pertama atau None yang lalu gagal dijumlahkan."
+        }
+      ],
+      "explain": "stok.get(\"kopi\", 0) menghasilkan 0 karena kunci kopi tidak ada, lalu ditambah stok gula sebesar 20, totalnya 20. Jawaban B.",
+      "targetSec": 50
+    },
+    {
+      "id": "ds-fon-005",
+      "subtest": "python",
+      "topic": "mutable-default-argument",
+      "stem": "Perhatikan kode berikut:\n\ndef tambah(item, keranjang=[]):\n    keranjang.append(item)\n    return keranjang\n\nprint(tambah(\"beras\"))\nprint(tambah(\"gula\"))\n\nApa keluaran baris print kedua?",
+      "options": [
+        "['gula']",
+        "['beras']",
+        "[]",
+        "['beras', 'gula']",
+        "Error karena argumen default tidak boleh berupa list"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Nilai default dibuat satu kali saat fungsi didefinisikan, bukan dibuat ulang setiap pemanggilan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap keranjang selalu mulai kosong; list default yang sama dipakai terus."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena list bersifat mutable, append pada pemanggilan pertama masih tersisa saat pemanggilan kedua."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ini jebakan klasik Python; obatnya memakai default None lalu membuat list baru di dalam fungsi."
+        }
+      ],
+      "explain": "List default [] hanya dibuat sekali dan dibagi antar pemanggilan, jadi isinya menumpuk: beras dari panggilan pertama masih ada saat gula ditambahkan. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-006",
+      "subtest": "python",
+      "topic": "args-kwargs",
+      "stem": "Perhatikan kode berikut:\n\ndef ringkas(*angka, **info):\n    return len(angka), len(info)\n\nprint(ringkas(1, 2, 3, kota=\"Surabaya\", tahun=2026))\n\nApa keluaran program tersebut?",
+      "options": [
+        "(3, 2)",
+        "(5, 0)",
+        "(2, 3)",
+        "(3, 5)",
+        "(1, 2)"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bintang satu mengumpulkan argumen posisi menjadi tuple, bintang dua mengumpulkan argumen bernama menjadi dictionary."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menjumlah semua argumen jadi satu kelompok; keduanya dipisah berdasarkan cara penulisan saat pemanggilan."
+        },
+        {
+          "lens": "logika",
+          "text": "Angka tanpa nama masuk ke tuple angka, pasangan nama=nilai masuk ke dictionary info."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: tertukar mana yang tuple dan mana yang dictionary, atau mengira len(info) menghitung isi nilainya."
+        }
+      ],
+      "explain": "Ada tiga argumen posisi (1, 2, 3) masuk ke angka dan dua argumen bernama (kota, tahun) masuk ke info, jadi hasilnya (3, 2). Jawaban A.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-007",
+      "subtest": "python",
+      "topic": "decorator",
+      "stem": "Perhatikan kode berikut:\n\ndef gandakan(fungsi):\n    def pembungkus(x):\n        return fungsi(x) * 2\n    return pembungkus\n\n@gandakan\ndef tambah_satu(x):\n    return x + 1\n\nprint(tambah_satu(4))\n\nBerapa keluaran program tersebut?",
+      "options": [
+        "5",
+        "9",
+        "10",
+        "8",
+        "20"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Decorator membungkus fungsi asli: jalankan dulu fungsi aslinya, lalu hasil akhirnya yang diolah pembungkus."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil fungsi asli tanpa bungkus; tanda @ berarti nama tambah_satu kini menunjuk pembungkus."
+        },
+        {
+          "lens": "logika",
+          "text": "Urutan hitungnya: tambah_satu asli menghitung 4 + 1, kemudian pembungkus mengalikan hasilnya dengan dua."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira penggandaan terjadi pada masukan sebelum fungsi asli jalan, padahal yang digandakan adalah keluarannya."
+        }
+      ],
+      "explain": "Fungsi asli menghasilkan 4 + 1 = 5, lalu pembungkus decorator mengalikannya dengan 2 menjadi 10. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-008",
+      "subtest": "python",
+      "topic": "generator-iterator",
+      "stem": "Perhatikan kode berikut:\n\ndef hitung():\n    yield 1\n    yield 2\n    yield 3\n\ng = hitung()\nprint(next(g) + next(g))\n\nBerapa keluaran program tersebut?",
+      "options": [
+        "6",
+        "2",
+        "1",
+        "Error karena generator tidak bisa dipanggil dengan next",
+        "3"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Setiap next melanjutkan generator sampai yield berikutnya, bukan mengulang dari awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menjumlah semua yield; hanya dua next yang dipanggil di kode itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Generator bersifat malas (lazy): nilai dihasilkan satu per satu saat diminta, dan posisinya diingat antar panggilan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira memanggil hitung() langsung menjalankan seluruh isi fungsi seperti fungsi biasa."
+        }
+      ],
+      "explain": "next pertama menghasilkan 1, next kedua melanjutkan ke yield berikutnya menghasilkan 2, jumlahnya 3. Nilai ketiga belum pernah diminta. Jawaban E.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-009",
+      "subtest": "python",
+      "topic": "exception-finally",
+      "stem": "Perhatikan kode berikut:\n\ntry:\n    hasil = 10 / 0\nexcept ZeroDivisionError:\n    hasil = -1\nfinally:\n    print(\"selesai\")\nprint(hasil)\n\nApa keluaran program tersebut?",
+      "options": [
+        "-1 lalu selesai",
+        "selesai lalu -1",
+        "hanya -1 tanpa kata selesai",
+        "hanya kata selesai tanpa -1",
+        "program berhenti karena error pembagian nol"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Blok finally selalu dijalankan, baik terjadi error maupun tidak, sebelum program lanjut ke baris sesudahnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi program berhenti; error pembagian nol sudah ditangkap except sehingga program tetap hidup."
+        },
+        {
+          "lens": "logika",
+          "text": "Alurnya: pembagian gagal, except memberi nilai cadangan, finally mencetak penanda, lalu print terakhir berjalan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira finally hanya jalan bila tidak ada error, padahal justru dijamin selalu jalan."
+        }
+      ],
+      "explain": "Pembagian dengan nol memicu ZeroDivisionError yang ditangkap except sehingga hasil menjadi -1. Blok finally tetap mencetak selesai, baru kemudian print terakhir menampilkan -1. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-010",
+      "subtest": "python",
+      "topic": "oop-inheritance",
+      "stem": "Perhatikan kode berikut:\n\nclass Kendaraan:\n    def bunyi(self):\n        return \"...\"\n\nclass Mobil(Kendaraan):\n    def bunyi(self):\n        return \"klakson\"\n\nprint(Mobil().bunyi())\n\nApa keluaran program tersebut?",
+      "options": [
+        "...",
+        "Error karena method bunyi didefinisikan dua kali",
+        "None",
+        "klakson",
+        "Mobil"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kelas anak boleh menimpa (override) method kelas induk, dan versi anaklah yang dipakai untuk objek anak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi error; mendefinisikan ulang method di kelas anak adalah fitur pewarisan, bukan kesalahan."
+        },
+        {
+          "lens": "logika",
+          "text": "Python mencari method mulai dari kelas objek itu sendiri, baru naik ke kelas induk bila tidak ditemukan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira method induk selalu menang karena didefinisikan lebih dulu di berkas."
+        }
+      ],
+      "explain": "Mobil mewarisi Kendaraan tetapi menimpa method bunyi dengan versinya sendiri, jadi Mobil().bunyi() menghasilkan klakson. Jawaban D.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-011",
+      "subtest": "python",
+      "topic": "property-validasi",
+      "stem": "Sebuah kelas Pegawai menyimpan umur. Tim ingin menolak umur negatif saat diisi, tetapi kode pemakai yang sudah menulis pegawai.umur = 30 tidak boleh berubah. Cara paling tepat di Python adalah …",
+      "options": [
+        "Gunakan @property dengan setter yang memeriksa nilai dan menolak yang negatif, pemakai tetap menulis pegawai.umur = nilai",
+        "Ganti semua pemakai menjadi pegawai.set_umur(nilai) dan hapus atribut umur",
+        "Simpan umur sebagai string agar nilai negatif tidak bisa masuk",
+        "Periksa umur hanya saat program dimulai, sesudah itu bebas diubah",
+        "Jadikan umur variabel global agar mudah diawasi dari mana saja"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari mekanisme yang menyisipkan logika pemeriksaan di balik akses atribut biasa, tanpa mengubah cara pemakai menulis kode."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret cara yang memaksa pemakai mengubah panggilan; syarat soal melarang itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Property membuat atribut terlihat biasa dari luar, tetapi setter-nya bisa memvalidasi sebelum menyimpan ke variabel internal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira validasi harus selalu berupa method setter terpisah seperti di bahasa lain."
+        }
+      ],
+      "explain": "@property dengan setter memberi titik pemeriksaan setiap kali pegawai.umur diisi, sambil mempertahankan sintaks penugasan biasa bagi pemakai. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-012",
+      "subtest": "python",
+      "topic": "numpy-broadcasting",
+      "stem": "Di NumPy, array pertama berbentuk (3, 1) dan array kedua berbentuk (4,). Keduanya dijumlahkan dengan operator +. Bentuk (shape) hasil penjumlahan tersebut adalah …",
+      "options": [
+        "(3, 1)",
+        "(1, 4)",
+        "(3, 4)",
+        "(4, 3)",
+        "Error karena bentuknya tidak sama"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Broadcasting menyelaraskan dimensi dari kanan; dimensi bernilai 1 direntangkan mengikuti pasangannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi error; justru broadcasting dirancang agar bentuk berbeda yang kompatibel tetap bisa dioperasikan."
+        },
+        {
+          "lens": "logika",
+          "text": "Dimensi terakhir 1 melawan 4 menghasilkan 4, dimensi sebelumnya 3 melawan kosong dianggap 1 lalu direntangkan menjadi 3."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menyelaraskan dari kiri sehingga urutan dimensinya tertukar."
+        }
+      ],
+      "explain": "Penyelarasan dari kanan: (3, 1) melawan (4,) dibaca sebagai (3, 1) melawan (1, 4), sehingga hasil akhirnya (3, 4). Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-013",
+      "subtest": "python",
+      "topic": "numpy-axis",
+      "stem": "Perhatikan kode NumPy berikut:\n\nimport numpy as np\narr = np.array([[1, 2, 3], [4, 5, 6]])\nprint(arr.sum(axis=0))\n\nApa keluaran program tersebut?",
+      "options": [
+        "[6, 15]",
+        "21",
+        "[4, 10, 18]",
+        "[3, 7, 11]",
+        "[5, 7, 9]"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "axis=0 berarti menjumlahkan ke arah bawah, menyusuri baris, sehingga hasilnya satu nilai per kolom."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berisi dua angka; itu hasil penjumlahan per baris, bukan per kolom."
+        },
+        {
+          "lens": "logika",
+          "text": "Kolom pertama 1 + 4, kolom kedua 2 + 5, kolom ketiga 3 + 6."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: tertukar antara axis=0 dan axis=1; ingat axis yang disebut adalah sumbu yang dihilangkan."
+        }
+      ],
+      "explain": "Penjumlahan axis=0 menggabungkan baris-baris: 1+4=5, 2+5=7, 3+6=9, sehingga hasilnya [5, 7, 9]. Jawaban E.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-014",
+      "subtest": "python",
+      "topic": "numpy-boolean-indexing",
+      "stem": "Perhatikan kode NumPy berikut:\n\nimport numpy as np\narr = np.array([5, 12, 7, 20])\nprint(arr[arr > 10])\n\nApa keluaran program tersebut?",
+      "options": [
+        "[5, 7]",
+        "[12, 20]",
+        "[False, True, False, True]",
+        "[12, 7, 20]",
+        "Error karena indeks harus berupa angka"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perbandingan arr > 10 menghasilkan masker benar-salah, lalu masker itu dipakai menyaring elemen aslinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berisi True dan False; itu maskernya, bukan hasil akhir penyaringan."
+        },
+        {
+          "lens": "logika",
+          "text": "Hanya elemen yang posisi maskernya True yang diambil, urutannya tetap seperti semula."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira hasilnya berupa posisi indeks, padahal yang dikembalikan adalah nilai elemennya."
+        }
+      ],
+      "explain": "Elemen yang lebih besar dari 10 adalah 12 dan 20, jadi hasil penyaringannya [12, 20]. Jawaban B.",
+      "targetSec": 50
+    },
+    {
+      "id": "ds-fon-015",
+      "subtest": "python",
+      "topic": "pandas-groupby",
+      "stem": "DataFrame penjualan berisi tiga baris: kota Surabaya nilai 100, kota Surabaya nilai 300, kota Malang nilai 500. Kode yang dijalankan:\n\ndf.groupby(\"kota\")[\"nilai\"].mean()\n\nHasil yang diperoleh adalah …",
+      "options": [
+        "Surabaya = 400 dan Malang = 500",
+        "Satu baris gabungan = 300",
+        "Surabaya = 2 dan Malang = 1",
+        "Surabaya = 200 dan Malang = 500",
+        "Surabaya = 300 dan Malang = 500"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "groupby membagi baris per kota, lalu mean menghitung rata-rata nilai di dalam tiap kelompok."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berisi jumlah total; itu hasil sum, bukan mean."
+        },
+        {
+          "lens": "logika",
+          "text": "Surabaya punya dua baris yang dirata-rata, Malang hanya satu baris sehingga rata-ratanya nilai itu sendiri."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira groupby menggabungkan semua baris jadi satu angka keseluruhan."
+        }
+      ],
+      "explain": "Rata-rata Surabaya adalah (100 + 300) ÷ 2 = 200, sedangkan Malang hanya satu baris bernilai 500 sehingga rata-ratanya 500. Jawaban D.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-016",
+      "subtest": "python",
+      "topic": "pandas-merge-left",
+      "stem": "Tabel pegawai berisi 4 baris. Tabel bonus berisi 3 baris, dan ketiganya cocok dengan 3 pegawai di tabel pertama. Keduanya digabung dengan merge(..., how=\"left\") berdasarkan id pegawai. Hasil gabungannya adalah …",
+      "options": [
+        "4 baris, dan 1 pegawai yang tidak punya bonus terisi NaN pada kolom bonus",
+        "3 baris, pegawai tanpa bonus hilang dari hasil",
+        "7 baris, semua baris kedua tabel ditumpuk",
+        "12 baris, setiap pegawai dipasangkan dengan semua bonus",
+        "4 baris, dan bonus yang kosong otomatis terisi 0"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Gabungan left mempertahankan semua baris tabel kiri, cocok atau tidak cocok dengan tabel kanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi 3 baris; itu perilaku gabungan inner yang membuang baris tak berpasangan."
+        },
+        {
+          "lens": "logika",
+          "text": "Pegawai tanpa pasangan tetap muncul, kolom dari tabel kanan untuknya diisi penanda kosong NaN."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira nilai kosong otomatis menjadi nol, padahal pandas menandainya NaN dan pengisian nol harus diminta eksplisit."
+        }
+      ],
+      "explain": "how left menjaga keempat pegawai; tiga yang berpasangan mendapat bonusnya, satu sisanya mendapat NaN pada kolom bonus. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-017",
+      "subtest": "python",
+      "topic": "pandas-missing-value",
+      "stem": "Kolom gaji pada DataFrame berisi beberapa nilai kosong NaN. Analis menjalankan df[\"gaji\"].mean(). Perilaku pandas yang benar adalah …",
+      "options": [
+        "Hasilnya NaN karena satu nilai kosong merusak seluruh perhitungan",
+        "Program error dan meminta NaN dibersihkan dulu",
+        "Nilai NaN diabaikan otomatis, rata-rata dihitung dari gaji yang terisi saja",
+        "NaN dianggap 0 sehingga rata-rata ikut tertarik turun",
+        "Baris ber-NaN terhapus permanen dari DataFrame"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fungsi agregasi pandas secara bawaan melewati nilai kosong, istilahnya skipna."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi hasil NaN; perilaku itu berlaku di NumPy murni, bukan agregasi pandas."
+        },
+        {
+          "lens": "logika",
+          "text": "Rata-rata dihitung hanya dari nilai yang ada, seolah baris kosong tidak ikut, tanpa mengubah DataFrame asal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menyamakan perilaku pandas dengan penjumlahan biasa yang menularkan NaN ke hasil akhir."
+        }
+      ],
+      "explain": "mean pada Series pandas mengabaikan NaN secara bawaan, jadi rata-rata berasal dari gaji yang terisi saja dan DataFrame tidak berubah. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-018",
+      "subtest": "python",
+      "topic": "pandas-pivot-table",
+      "stem": "Analis membuat ringkasan dengan kode:\n\ndf.pivot_table(index=\"kota\", columns=\"bulan\", values=\"penjualan\", aggfunc=\"sum\")\n\nIsi setiap sel pada tabel hasil adalah …",
+      "options": [
+        "Jumlah baris transaksi untuk kombinasi kota dan bulan tersebut",
+        "Rata-rata penjualan untuk kombinasi kota dan bulan tersebut",
+        "Penjualan terbesar untuk kombinasi kota dan bulan tersebut",
+        "Persentase penjualan kota itu terhadap total semua kota",
+        "Total penjualan untuk kombinasi kota dan bulan pada sel tersebut"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "aggfunc menentukan cara nilai-nilai dalam satu kelompok kota-bulan digabungkan menjadi satu sel."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi rata-rata; itu agregasi bawaan pivot_table bila aggfunc tidak disebutkan, padahal di sini disebutkan eksplisit."
+        },
+        {
+          "lens": "logika",
+          "text": "Baris tabel adalah kota, kolomnya bulan, dan selnya hasil penggabungan values sesuai aggfunc yang dipilih."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: lupa bahwa pivot_table punya agregasi bawaan sehingga mengira aggfunc yang ditulis tidak berpengaruh."
+        }
+      ],
+      "explain": "Karena aggfunc diisi sum, setiap sel berisi total penjualan dari kota pada baris itu dan bulan pada kolom itu. Jawaban E.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-fon-019",
+      "subtest": "python",
+      "topic": "async-dasar",
+      "stem": "Program harus mengunduh 50 halaman web dari server berbeda. Hampir seluruh waktu habis untuk menunggu jaringan, bukan menghitung. Pendekatan yang paling tepat adalah …",
+      "options": [
+        "Memakai multiprocessing agar unduhan berjalan paralel di banyak inti CPU",
+        "Memakai asyncio dengan klien HTTP async, agar selagi satu permintaan menunggu jaringan, permintaan lain tetap berjalan",
+        "Menjalankan unduhan satu per satu agar urutannya rapi dan pasti",
+        "Memakai await pada kode hitung berat agar CPU menghitung lebih cepat",
+        "Menambah memori RAM agar halaman web terunduh lebih cepat"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bedakan pekerjaan menunggu (I/O-bound) dan pekerjaan menghitung (CPU-bound); obatnya berbeda."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret multiprocessing; itu obat untuk hitungan berat, bukan untuk menunggu jaringan."
+        },
+        {
+          "lens": "logika",
+          "text": "Async bersifat kooperatif: saat satu tugas menunggu respons, kendali diserahkan ke tugas lain dalam proses yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira async membuat kode berjalan paralel di banyak inti, padahal async adalah konkurensi, bukan paralelisme CPU."
+        }
+      ],
+      "explain": "Unduhan adalah pekerjaan I/O-bound, jadi asyncio membuat 50 penantian jaringan tumpang tindih dalam satu proses tanpa menunggu satu per satu. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-020",
+      "subtest": "python",
+      "topic": "scraping-locator-parser",
+      "stem": "Dalam proyek web scraping, selector CSS halaman dikumpulkan di class locator tersendiri, terpisah dari parser yang mengekstrak data dan aplikasi utama yang mengatur alur. Keuntungan utama pola ini adalah …",
+      "options": [
+        "Scraping otomatis menjadi legal karena selectornya terpisah",
+        "Kecepatan internet naik karena selector tidak bercampur parser",
+        "Situs tidak akan memblokir alamat IP scraper",
+        "Bila struktur HTML situs berubah, cukup selector di locator yang diperbaiki tanpa menyentuh logika ekstraksi dan alur program",
+        "BeautifulSoup tidak lagi diperlukan untuk membaca HTML"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pola ini soal pemisahan tanggung jawab: satu tempat untuk alamat elemen, satu tempat untuk cara mengambil isinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal legalitas dan pemblokiran; arsitektur kode tidak mengubah izin maupun kebijakan situs."
+        },
+        {
+          "lens": "logika",
+          "text": "Selector adalah bagian paling rapuh dari scraper karena situs sering mengubah tampilan; mengumpulkannya di satu tempat membuat perbaikan terlokalisasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira pemisahan locator membuat scraper kebal perubahan situs, padahal selector tetap harus diperbarui, hanya saja tempatnya jelas."
+        }
+      ],
+      "explain": "Memisahkan locator, parser, dan aplikasi membuat perubahan HTML cukup ditangani di locator, sementara logika ekstraksi dan orkestrasi tetap utuh. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-021",
+      "subtest": "stats",
+      "topic": "bayes-screening",
+      "stem": "Sebuah penyakit menimpa 1% populasi. Tes skriningnya menangkap 99% penderita (positif benar), tetapi juga memberi hasil positif pada 5% orang sehat (positif palsu). Seseorang dinyatakan positif oleh tes ini. Peluang ia benar-benar menderita penyakit tersebut kira-kira …",
+      "options": [
+        "16,7%",
+        "99%",
+        "95%",
+        "50%",
+        "1%"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan 1.000 orang: hitung berapa penderita yang tertangkap tes dan berapa orang sehat yang ikut positif, lalu bandingkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret angka sensitivitas tes; itu peluang positif bila sakit, bukan peluang sakit bila positif."
+        },
+        {
+          "lens": "logika",
+          "text": "Teorema Bayes membalik arah peluang bersyarat dengan memperhitungkan seberapa langka penyakitnya sejak awal (prior)."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengabaikan kelangkaan penyakit sehingga merasa hasil positif hampir pasti berarti sakit."
+        }
+      ],
+      "explain": "Dari 1.000 orang ada 10 penderita dan sekitar 9,9 di antaranya positif, sedangkan 990 orang sehat menghasilkan sekitar 49,5 positif palsu. Jadi peluang sakit bila positif adalah 9,9 ÷ 59,4 ≈ 16,7%. Jawaban A.",
+      "targetSec": 90
+    },
+    {
+      "id": "ds-fon-022",
+      "subtest": "stats",
+      "topic": "probabilitas-total",
+      "stem": "Sebuah pabrik punya dua mesin. Mesin pertama membuat 60% produk dengan tingkat cacat 2%, mesin kedua membuat 40% produk dengan tingkat cacat 5%. Satu produk diambil acak. Peluang produk itu cacat adalah …",
+      "options": [
+        "7%",
+        "3,5%",
+        "3,2%",
+        "2%",
+        "5%"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pecah menurut asal mesinnya: sumbangan cacat tiap mesin adalah porsi produksi dikali tingkat cacatnya, lalu jumlahkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi hasil menjumlah langsung kedua tingkat cacat; porsi produksinya tidak sama besar sehingga harus ditimbang."
+        },
+        {
+          "lens": "logika",
+          "text": "Ini hukum probabilitas total: peluang kejadian adalah jumlah peluangnya di tiap kasus dikali peluang kasus itu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: merata-rata 2% dan 5% begitu saja tanpa menimbang porsi produksi masing-masing mesin."
+        }
+      ],
+      "explain": "Sumbangan mesin pertama 60% × 2% = 1,2% dan mesin kedua 40% × 5% = 2%, total peluang cacat 3,2%. Jawaban C.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-023",
+      "subtest": "stats",
+      "topic": "nilai-harapan",
+      "stem": "Sebuah permainan dadu adil: pemain membayar Rp10.000, lalu menerima Rp30.000 bila mata dadu yang keluar adalah 6, dan tidak menerima apa pun bila mata lain. Nilai harapan keuntungan bersih pemain per permainan adalah …",
+      "options": [
+        "Untung rata-rata Rp5.000 per permainan",
+        "Impas, rata-rata tidak untung tidak rugi",
+        "Rugi rata-rata Rp10.000 per permainan",
+        "Untung rata-rata Rp20.000 per permainan",
+        "Rugi rata-rata Rp5.000 per permainan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung dulu rata-rata penerimaan: hadiah dikali peluang menangnya, baru kurangi biaya mainnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi impas; hadiah tiga kali lipat terdengar adil, tetapi peluang menangnya hanya seperenam."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai harapan adalah rata-rata jangka panjang bila permainan diulang sangat banyak kali."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membandingkan hadiah dengan biaya tanpa mengalikan peluang kejadian menangnya."
+        }
+      ],
+      "explain": "Rata-rata penerimaan adalah Rp30.000 × 1/6 = Rp5.000, sedangkan biayanya Rp10.000, jadi keuntungan bersih rata-rata adalah rugi Rp5.000 per permainan. Jawaban E.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-024",
+      "subtest": "stats",
+      "topic": "varians-transformasi",
+      "stem": "Variabel acak X mempunyai varians 9. Dibentuk variabel baru Y = 2X + 5. Varians dari Y adalah …",
+      "options": [
+        "14",
+        "36",
+        "18",
+        "23",
+        "41"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Penambahan konstanta menggeser semua nilai sama rata sehingga sebaran tidak berubah; pengalian yang mengubah sebaran."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang ikut menambahkan konstanta ke varians; geseran tidak memengaruhi keragaman."
+        },
+        {
+          "lens": "logika",
+          "text": "Aturannya: varians aX + b sama dengan a kuadrat dikali varians X, karena simpangan ikut terkali a lalu dikuadratkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengalikan varians dengan pengalinya saja tanpa menguadratkan pengali tersebut."
+        }
+      ],
+      "explain": "Var(Y) = 2² × Var(X) = 4 × 9 = 36. Konstanta 5 hanya menggeser rata-rata, tidak mengubah varians. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-025",
+      "subtest": "stats",
+      "topic": "distribusi-binomial",
+      "stem": "Empat koin adil dilempar bersamaan. Peluang muncul tepat tiga sisi gambar adalah …",
+      "options": [
+        "12,5%",
+        "37,5%",
+        "50%",
+        "25%",
+        "6,25%"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung berapa susunan yang memuat tepat tiga gambar dari total seluruh susunan yang mungkin."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret peluang satu susunan tertentu; ada beberapa susunan berbeda yang sama-sama memuat tiga gambar."
+        },
+        {
+          "lens": "logika",
+          "text": "Ini pola binomial: pilih posisi sisi angka yang tunggal, sisanya gambar, lalu bagi dengan total 16 susunan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira semua jumlah gambar sama peluangnya, padahal susunan di tengah lebih banyak caranya."
+        }
+      ],
+      "explain": "Ada 4 susunan dengan tepat tiga gambar dari total 2⁴ = 16 susunan, jadi peluangnya 4 ÷ 16 = 25%. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-026",
+      "subtest": "stats",
+      "topic": "distribusi-poisson",
+      "stem": "Keluhan pelanggan datang rata-rata 2 kali per jam mengikuti pola Poisson. Peluang tidak ada keluhan sama sekali dalam satu jam kira-kira …",
+      "options": [
+        "13,5%",
+        "0%",
+        "27%",
+        "50%",
+        "86,5%"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Untuk Poisson, peluang nol kejadian adalah e pangkat negatif rata-ratanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi nol persen; rata-rata dua per jam tidak berarti setiap jam pasti ada keluhan."
+        },
+        {
+          "lens": "logika",
+          "text": "Distribusi Poisson memodelkan hitungan kejadian langka dalam selang waktu tetap dengan laju rata-rata tertentu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira peluang kosong sama dengan kebalikan rata-ratanya atau sisa dari peluang ada keluhan yang dihitung sembarangan."
+        }
+      ],
+      "explain": "Peluang nol kejadian adalah e⁻² ≈ 0,135 atau sekitar 13,5%, meskipun rata-ratanya dua keluhan per jam. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-027",
+      "subtest": "stats",
+      "topic": "distribusi-normal",
+      "stem": "Tinggi badan orang dewasa berdistribusi normal dengan rata-rata 170 cm dan simpangan baku 10 cm. Proporsi orang yang tingginya di bawah 190 cm kira-kira …",
+      "options": [
+        "95%",
+        "84%",
+        "97,7%",
+        "99,7%",
+        "68%"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ubah dulu 190 menjadi skor z: selisihnya dari rata-rata dibagi simpangan baku."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret angka aturan dua simpangan baku yang simetris; yang ditanya hanya sisi bawahnya saja, bukan selang dua arah."
+        },
+        {
+          "lens": "logika",
+          "text": "Skor z menunjukkan berapa simpangan baku jarak suatu nilai dari rata-rata, lalu tabel normal memberi proporsi di bawahnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: memakai angka 95% yang sebenarnya adalah proporsi di antara dua simpangan baku di bawah dan di atas rata-rata."
+        }
+      ],
+      "explain": "190 cm berjarak (190 − 170) ÷ 10 = 2 simpangan baku di atas rata-rata. Proporsi di bawah z = 2 pada distribusi normal kira-kira 97,7%. Jawaban C.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-028",
+      "subtest": "stats",
+      "topic": "clt-standard-error",
+      "stem": "Suatu populasi mempunyai simpangan baku 20. Diambil sampel acak 100 orang dan dihitung rata-rata sampelnya. Simpangan baku dari rata-rata sampel (standard error) adalah …",
+      "options": [
+        "20",
+        "0,2",
+        "200",
+        "10",
+        "2"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rata-rata sampel lebih stabil daripada data individu; kestabilannya membaik sebanding akar ukuran sampel."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang sama dengan simpangan baku populasi; itu sebaran individu, bukan sebaran rata-rata."
+        },
+        {
+          "lens": "logika",
+          "text": "Rumusnya: standard error sama dengan simpangan baku populasi dibagi akar n."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membagi dengan n langsung, bukan akar n, sehingga hasilnya terlalu kecil."
+        }
+      ],
+      "explain": "Standard error = 20 ÷ √100 = 20 ÷ 10 = 2. Inilah isi teorema limit pusat: rata-rata sampel menyebar jauh lebih sempit daripada data individunya. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-029",
+      "subtest": "stats",
+      "topic": "interval-kepercayaan",
+      "stem": "Survei kepuasan layanan menghasilkan interval kepercayaan 95% untuk rata-rata kepuasan populasi. Penafsiran yang benar adalah …",
+      "options": [
+        "Ada peluang 95% rata-rata populasi berada di dalam interval yang sudah terbentuk ini",
+        "Bila prosedur survei yang sama diulang berkali-kali, sekitar 95% interval yang terbentuk akan memuat rata-rata populasi sebenarnya",
+        "Sebanyak 95% responden mempunyai kepuasan di dalam interval tersebut",
+        "Rata-rata sampel pasti meleset paling banyak 5% dari rata-rata populasi",
+        "Peluang hipotesis nol benar adalah 5%"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dalam kerangka klasik, rata-rata populasi itu tetap; yang acak adalah intervalnya karena bergantung pada sampel yang terambil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret penafsiran yang memberi peluang pada rata-rata populasi; yang berpeluang adalah prosedurnya, bukan parameternya."
+        },
+        {
+          "lens": "logika",
+          "text": "Angka 95% adalah tingkat keberhasilan jangka panjang metode pembuatan intervalnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membaca interval kepercayaan sebagai peluang parameter berada di dalamnya, penafsiran yang sebenarnya milik kerangka Bayesian."
+        }
+      ],
+      "explain": "Interval kepercayaan 95% berarti metodenya, bila diulang pada banyak sampel, menghasilkan interval yang memuat parameter sebenarnya pada sekitar 95% pengulangan. Jawaban B.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-030",
+      "subtest": "stats",
+      "topic": "p-value",
+      "stem": "Uji hipotesis menghasilkan p-value 0,03. Arti yang benar dari angka tersebut adalah …",
+      "options": [
+        "Peluang hipotesis nol benar adalah 3%",
+        "Peluang hipotesis alternatif benar adalah 97%",
+        "Besar efek yang ditemukan adalah 3%",
+        "Bila hipotesis nol benar, peluang melihat data seekstrem hasil pengamatan atau lebih ekstrem adalah 3%",
+        "Hasilnya pasti penting secara praktis karena signifikan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "p-value dihitung dengan mengandaikan hipotesis nol benar, lalu menanyakan seberapa mengejutkan data yang terlihat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membalik arah peluang menjadi peluang hipotesisnya; p-value tidak menghitung itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Semakin kecil p-value, semakin tidak cocok data dengan dunia versi hipotesis nol."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menyamakan signifikan secara statistik dengan penting secara praktis, padahal efek kecil pun bisa signifikan bila sampelnya raksasa."
+        }
+      ],
+      "explain": "p-value 0,03 berarti bila hipotesis nol benar, data seekstrem ini hanya muncul pada 3% pengulangan. Ia bukan peluang hipotesis nol benar. Jawaban D.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-031",
+      "subtest": "stats",
+      "topic": "error-tipe-satu",
+      "stem": "Uji klinis menyimpulkan obat baru lebih manjur daripada obat lama, padahal sebenarnya kedua obat sama saja manjurannya. Kesalahan yang terjadi adalah …",
+      "options": [
+        "Kesalahan tipe I, yaitu positif palsu karena menolak hipotesis nol yang sebenarnya benar",
+        "Kesalahan tipe II, yaitu gagal mendeteksi perbedaan yang sebenarnya ada",
+        "Bias seleksi karena peserta uji tidak mewakili populasi",
+        "Kesalahan pengukuran karena alat ukurnya tidak akurat",
+        "Regresi ke rata-rata karena hasil ekstrem cenderung menurun"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tentukan dulu mana hipotesis nolnya: tidak ada perbedaan kemanjuran. Lalu lihat keputusan uji terhadap kenyataannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret tipe II; itu kejadian sebaliknya, yaitu perbedaan nyata yang luput terdeteksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Menolak hipotesis nol yang benar disebut tipe I, peluangnya dikendalikan oleh taraf signifikansi yang dipilih."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: tertukar antara dua tipe kesalahan karena menghafal nomornya tanpa memetakan keputusan dan kenyataan."
+        }
+      ],
+      "explain": "Hipotesis nol (tidak ada perbedaan) sebenarnya benar tetapi ditolak oleh uji, jadi ini kesalahan tipe I atau positif palsu. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-032",
+      "subtest": "stats",
+      "topic": "regresi-slope",
+      "stem": "Model regresi memprediksi gaji bulanan (juta rupiah) dari pengalaman kerja (tahun): gaji = 2 + 0,5 × pengalaman. Arti angka 0,5 pada model tersebut adalah …",
+      "options": [
+        "Gaji awal pekerja tanpa pengalaman adalah 0,5 juta rupiah",
+        "Pengalaman menjelaskan 50% variasi gaji antarpekerja",
+        "Setiap tambahan 1 tahun pengalaman, prediksi gaji naik 0,5 juta rupiah",
+        "Korelasi pengalaman dan gaji adalah 0,5",
+        "Setiap kenaikan gaji 1 juta, pengalaman bertambah 0,5 tahun"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pada garis lurus, angka pengali variabel bebas adalah kemiringan: perubahan prediksi untuk setiap kenaikan satu satuan variabel itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi gaji awal; itu peran angka konstanta di depan, bukan pengalinya."
+        },
+        {
+          "lens": "logika",
+          "text": "Satuan kemiringan mengikuti satuan kedua variabel: juta rupiah per tahun pengalaman."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menukar arah hubungan, membaca kemiringan seolah pengalaman yang diprediksi dari gaji."
+        }
+      ],
+      "explain": "Kemiringan 0,5 berarti prediksi gaji bertambah 0,5 juta rupiah untuk setiap tambahan 1 tahun pengalaman. Angka 2 adalah prediksi saat pengalaman nol. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-033",
+      "subtest": "stats",
+      "topic": "r-kuadrat",
+      "stem": "Model regresi harga rumah mempunyai R² sebesar 0,64. Penafsiran yang benar adalah …",
+      "options": [
+        "Korelasi antara prediksi dan harga sebenarnya adalah 0,64",
+        "Model menebak harga dengan tepat pada 64% rumah",
+        "Sebanyak 64% rumah harganya berada di atas rata-rata",
+        "Kemiringan garis regresinya adalah 0,64",
+        "Sekitar 64% variasi harga rumah dalam data dapat dijelaskan oleh variabel-variabel dalam model"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "R² berbicara tentang proporsi keragaman variabel terikat yang tertangkap model, bukan ketepatan tebakan per data."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi tebakan tepat; regresi hampir tidak pernah menebak persis, R² bukan akurasi klasifikasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Sisa 36% variasi berasal dari faktor di luar model dan kerandoman yang tidak terjelaskan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membaca R² sebagai korelasi, padahal pada regresi sederhana korelasinya adalah akar dari R²."
+        }
+      ],
+      "explain": "R² = 0,64 berarti 64% variasi harga rumah dijelaskan model, sisanya 36% berasal dari faktor lain di luar model. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-034",
+      "subtest": "stats",
+      "topic": "korelasi-kausalitas",
+      "stem": "Data bulanan menunjukkan penjualan es krim dan kejadian orang tenggelam sama-sama naik pada bulan-bulan yang sama, berkorelasi kuat. Penjelasan paling masuk akal adalah …",
+      "options": [
+        "Es krim menyebabkan orang tenggelam karena membuat tubuh lemas",
+        "Ada variabel perancu, yaitu musim panas, yang menaikkan keduanya sekaligus tanpa hubungan sebab-akibat langsung",
+        "Kejadian tenggelam menyebabkan penjualan es krim naik",
+        "Korelasi kuat membuktikan salah satu pasti menyebabkan yang lain",
+        "Data pasti salah catat karena dua hal itu tidak berhubungan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari faktor ketiga yang bergerak seiring waktu dan memengaruhi kedua variabel sekaligus."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi sebab-akibat langsung; tidak ada mekanisme masuk akal yang menghubungkan keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Korelasi hanya menunjukkan keduanya bergerak bersama, bukan siapa menyebabkan siapa."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: langsung menyimpulkan sebab-akibat dari korelasi tanpa memeriksa variabel perancu."
+        }
+      ],
+      "explain": "Musim panas membuat orang lebih banyak membeli es krim dan lebih banyak berenang, sehingga keduanya naik bersama. Ini contoh klasik korelasi akibat variabel perancu, bukan sebab-akibat. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-035",
+      "subtest": "stats",
+      "topic": "bias-variance",
+      "stem": "Sebuah model sangat fleksibel menghafal data latih sampai error latihnya hampir nol, tetapi kinerjanya buruk pada data baru yang belum pernah dilihat. Keadaan ini paling tepat digambarkan sebagai …",
+      "options": [
+        "Bias tinggi atau underfitting: model terlalu sederhana untuk menangkap pola",
+        "Kebisingan tak tereduksi naik karena modelnya terlalu fleksibel",
+        "Data latih terlalu banyak sehingga model kebingungan",
+        "Varians tinggi atau overfitting: model terlalu mengikuti kebisingan data latih sehingga tidak menggeneralisasi",
+        "Model kurang fleksibel sehingga error latihnya seharusnya besar"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bandingkan error latih dan error uji: jurang besar di antara keduanya adalah petunjuk utamanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret underfitting; model yang terlalu sederhana justru error latihnya juga besar."
+        },
+        {
+          "lens": "logika",
+          "text": "Dalam tukar-menukar bias-varians, fleksibilitas berlebih menurunkan bias tetapi menaikkan varians."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menilai model hanya dari error latih, padahal yang menentukan mutu adalah kinerja pada data baru."
+        }
+      ],
+      "explain": "Error latih nyaris nol tetapi error uji buruk adalah tanda overfitting: varians tinggi karena model menghafal kebisingan, bukan pola sebenarnya. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-036",
+      "subtest": "stats",
+      "topic": "cross-validation",
+      "stem": "Tujuan utama memakai validasi silang k-fold saat memilih model adalah …",
+      "options": [
+        "Mengestimasi error pada data baru secara lebih stabil dengan bergantian menjadikan tiap lipatan sebagai data validasi",
+        "Melatih model k kali agar model akhir menjadi k kali lebih pintar",
+        "Menambah jumlah data latih menjadi k kali lipat dari data awal",
+        "Menghilangkan kebutuhan akan data uji sama sekali selamanya",
+        "Membuat semua model yang dibandingkan mempunyai error latih nol"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Validasi silang adalah soal cara menilai model, bukan cara memperbanyak data atau melatih model akhir."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menambah data; lipatan hanya membagi data yang sudah ada secara bergiliran."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap lipatan pernah menjadi validasi dan sisanya menjadi latih, lalu errornya dirata-rata agar estimasinya tidak bergantung pada satu pembagian beruntung."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: memakai data yang sama untuk memilih dan menilai model sehingga estimasi errornya terlalu optimistis."
+        }
+      ],
+      "explain": "k-fold memberi estimasi error uji yang lebih stabil karena setiap bagian data bergantian menjadi validasi, sehingga pemilihan model tidak bergantung pada satu pembagian saja. Jawaban A.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-fon-037",
+      "subtest": "stats",
+      "topic": "uji-permutasi",
+      "stem": "Dua kelompok layanan dibandingkan rata-rata waktu tunggunya. Uji permutasi dilakukan dengan cara …",
+      "options": [
+        "Mengacak urutan baris data lalu mengurutkannya dari yang terkecil",
+        "Membuang data ekstrem sampai kedua kelompok terlihat sama",
+        "Mengacak label kelompok berkali-kali, lalu menghitung seberapa sering selisih rata-rata hasil acakan seekstrem selisih data asli",
+        "Mengulang pengukuran pada pelanggan yang sama berkali-kali",
+        "Menukar nilai kedua kelompok secara permanen lalu membandingkannya"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Idenya: bila kelompok sebenarnya tidak berpengaruh, label kelompok bisa ditukar-tukar tanpa mengubah apa pun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi membuang data; permutasi memakai seluruh data, hanya labelnya yang diacak."
+        },
+        {
+          "lens": "logika",
+          "text": "Fraksi acakan yang selisihnya seekstrem data asli berperan sebagai p-value tanpa mengandaikan bentuk distribusi tertentu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira permutasi mengacak nilai datanya, padahal yang diacak adalah label kelompoknya."
+        }
+      ],
+      "explain": "Uji permutasi mengacak label kelompok ribuan kali untuk membangun distribusi selisih di bawah hipotesis nol, lalu p-value adalah fraksi acakan yang seekstrem data asli. Jawaban C.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-fon-038",
+      "subtest": "stats",
+      "topic": "independensi",
+      "stem": "Dua kejadian mempunyai peluang P(satu) = 0,4 dan P(dua) = 0,5, sedangkan peluang keduanya terjadi bersama adalah 0,2. Hubungan kedua kejadian itu adalah …",
+      "options": [
+        "Saling lepas, karena keduanya tidak mungkin terjadi bersama",
+        "Bergantung, karena peluang bersamanya bukan nol",
+        "Tidak dapat ditentukan tanpa mengetahui urutan kejadiannya",
+        "Berkorelasi sempurna karena peluangnya berurutan",
+        "Independen, karena peluang bersama sama dengan hasil kali peluang masing-masing"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Uji independensi dengan mengalikan kedua peluang tunggal lalu membandingkannya dengan peluang bersama yang diketahui."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret saling lepas; kejadian saling lepas peluang bersamanya nol, bukan angka pada soal."
+        },
+        {
+          "lens": "logika",
+          "text": "Independen berarti mengetahui satu kejadian tidak mengubah peluang kejadian lainnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menyamakan independen dengan saling lepas, padahal keduanya konsep yang berbeda bahkan bertentangan."
+        }
+      ],
+      "explain": "0,4 × 0,5 = 0,2, sama persis dengan peluang bersama yang diketahui, jadi kedua kejadian independen. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-039",
+      "subtest": "stats",
+      "topic": "mean-median-outlier",
+      "stem": "Gaji bulanan 10 karyawan (juta rupiah): 4, 4, 5, 5, 6, 6, 7, 7, 8, 500. Ukuran pusat yang paling mewakili gaji karyawan pada umumnya adalah …",
+      "options": [
+        "Rata-rata sekitar Rp55,2 juta, karena memakai semua data",
+        "Median sekitar Rp6 juta, karena tidak tertarik oleh satu gaji ekstrem",
+        "Nilai maksimum Rp500 juta, karena itu gaji tertinggi",
+        "Rentang Rp496 juta, karena menunjukkan sebaran gaji",
+        "Rata-rata tanpa data terbesar, karena data ekstrem selalu salah"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu nilai raksasa menarik rata-rata jauh dari kerumunan data; cari ukuran yang hanya peduli posisi tengah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret rata-rata; angka itu lebih besar dari gaji sembilan dari sepuluh karyawan sehingga tidak mewakili siapa pun."
+        },
+        {
+          "lens": "logika",
+          "text": "Median adalah nilai tengah setelah data diurutkan, sehingga satu nilai ekstrem hanya menggesernya sedikit."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: selalu memakai rata-rata sebagai wakil data, padahal pada distribusi miring median jauh lebih jujur."
+        }
+      ],
+      "explain": "Median gaji adalah Rp6 juta, sedangkan rata-rata tertarik menjadi Rp55,2 juta oleh satu gaji Rp500 juta. Untuk data miring seperti ini median lebih mewakili karyawan pada umumnya. Jawaban B.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-fon-040",
+      "subtest": "stats",
+      "topic": "ukuran-sampel-ci",
+      "stem": "Sebuah survei ingin membuat lebar interval kepercayaan menjadi setengah dari lebar sekarang, dengan tingkat kepercayaan yang sama. Ukuran sampel yang dibutuhkan kira-kira …",
+      "options": [
+        "Dua kali lipat dari ukuran sampel sekarang",
+        "Delapan kali lipat dari ukuran sampel sekarang",
+        "Tetap sama, cukup menaikkan tingkat kepercayaannya",
+        "Empat kali lipat dari ukuran sampel sekarang",
+        "Enam belas kali lipat dari ukuran sampel sekarang"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Lebar interval sebanding dengan standard error, dan standard error mengecil sebanding akar ukuran sampel."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret dua kali lipat; menggandakan sampel hanya mengecilkan lebar menjadi sekitar 70% semula."
+        },
+        {
+          "lens": "logika",
+          "text": "Agar akar n menjadi dua kali lipat, n sendiri harus menjadi empat kali lipat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira hubungan lebar interval dan ukuran sampel bersifat lurus, padahal mengikuti akar kuadrat."
+        }
+      ],
+      "explain": "Lebar interval sebanding 1/√n, jadi untuk membuatnya setengah, √n harus berlipat dua dan n berlipat empat. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-fon-041",
+      "subtest": "python",
+      "topic": "file-io-context-manager",
+      "stem": "Seorang analis membaca berkas laporan dengan pola berikut:\n\nwith open(\"laporan.txt\") as f:\n    isi = f.read()\n\nApa keuntungan utama pola with dibandingkan membuka berkas secara manual?",
+      "options": [
+        "Berkas otomatis terkompresi setelah dibaca",
+        "Berkas bisa dibaca dua kali lebih cepat",
+        "Berkas pasti tertutup sesudah blok selesai, termasuk bila terjadi error di tengah",
+        "Isi berkas otomatis berubah menjadi list",
+        "Berkas tidak perlu ada di disk sebelum dibuka"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pola with adalah context manager: ia mengurus penutupan sumber daya untukmu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal kecepatan dan kompresi; with tidak mengubah cara data dibaca."
+        },
+        {
+          "lens": "logika",
+          "text": "Begitu keluar dari blok, baik normal maupun karena error, berkas ditutup otomatis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengandalkan close manual itu rawan lupa, apalagi bila program berhenti karena error sebelum baris penutup tercapai."
+        }
+      ],
+      "explain": "with adalah context manager yang menjamin berkas tertutup setelah blok selesai, termasuk ketika terjadi exception di tengah pembacaan. Ini mencegah berkas terkunci dan kebocoran sumber daya. Jawaban C.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-042",
+      "subtest": "python",
+      "topic": "regex-dasar",
+      "stem": "Perhatikan kode berikut:\n\nimport re\nteks = \"KTP 3201 dan KK 45\"\nhasil = re.findall(r\"\\d+\", teks)\nprint(hasil)\n\nApa keluaran program tersebut?",
+      "options": [
+        "[3201, 45]",
+        "[3, 2, 0, 1, 4, 5]",
+        "320145",
+        "['KTP', 'dan', 'KK']",
+        "['3201', '45']"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pola \\d+ artinya satu digit atau lebih yang berurutan, dicari di seluruh teks."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "findall mengembalikan list, jadi coret opsi yang bukan list."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap rangkaian digit menjadi satu potongan teks, bukan angka dan bukan digit lepas satu-satu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Hasil regex selalu berupa string; perlu int() bila ingin menjumlahkannya sebagai bilangan."
+        }
+      ],
+      "explain": "\\d+ mencocokkan rangkaian digit berurutan, sehingga findall menemukan '3201' dan '45' sebagai string dalam list. Jawaban E.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-043",
+      "subtest": "python",
+      "topic": "f-string-format",
+      "stem": "Perhatikan kode berikut:\n\nharga = 1500000\nprint(f\"Rp{harga:,}\")\n\nApa keluaran program tersebut?",
+      "options": [
+        "Rp1500000",
+        "Rp1,500,000",
+        "Rp1.500.000",
+        "Rp1,5 juta",
+        "Error karena format tidak dikenal"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanda koma di dalam kurung kurawal adalah pemisah ribuan gaya Inggris."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi bertitik; Python tidak memakai titik sebagai pemisah ribuan bawaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Angka diformat dengan koma tiap tiga digit dari kanan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Untuk tampilan Indonesia bertitik perlu trik tambahan, misalnya mengganti koma sesudah pemformatan."
+        }
+      ],
+      "explain": "Format :, pada f-string menambahkan pemisah ribuan berupa koma, sehingga 1500000 tampil sebagai 1,500,000. Jawaban B.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-044",
+      "subtest": "python",
+      "topic": "datetime-selisih",
+      "stem": "Perhatikan kode berikut:\n\nfrom datetime import date\nmulai = date(2026, 12, 17)\ntenggat = date(2026, 12, 20)\nprint((tenggat - mulai).days)\n\nApa keluaran program tersebut?",
+      "options": [
+        "2",
+        "4",
+        "20",
+        "3",
+        "17"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pengurangan dua tanggal menghasilkan selang waktu; atribut days mengambil jumlah harinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Hitung jaraknya: dari tanggal 17 ke 20 ada tiga langkah hari."
+        },
+        {
+          "lens": "logika",
+          "text": "Selisih tanggal bukan menghitung jumlah tanggal yang dilewati secara inklusif."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan klasik: menghitung inklusif kedua ujungnya sehingga kelebihan satu."
+        }
+      ],
+      "explain": "Selisih 20 Desember dan 17 Desember adalah 3 hari, dan atribut days mengambil angka itu dari objek timedelta. Jawaban D.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-045",
+      "subtest": "python",
+      "topic": "dataclass",
+      "stem": "Perhatikan kode berikut:\n\nfrom dataclasses import dataclass\n\n@dataclass\nclass Pegawai:\n    nama: str\n    golongan: int = 3\n\nprint(Pegawai(\"Rina\") == Pegawai(\"Rina\"))\n\nApa keluaran program tersebut?",
+      "options": [
+        "True",
+        "Error karena tidak ada method pembanding",
+        "False karena dua objek berbeda",
+        "None",
+        "Error karena golongan tidak diisi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dekorator dataclass membuatkan method bawaan untuk kelas penyimpan data."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi error; nilai bawaan golongan memang boleh tidak diisi."
+        },
+        {
+          "lens": "logika",
+          "text": "Perbandingan kesetaraan dataclass membandingkan isi field, bukan identitas objek."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa dataclass, dua objek kelas biasa dianggap tidak sama walau isinya identik."
+        }
+      ],
+      "explain": "dataclass otomatis membuat __init__, __repr__, dan __eq__ yang membandingkan nilai field, sehingga dua Pegawai berisi sama dianggap setara. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-046",
+      "subtest": "python",
+      "topic": "copy-dangkal-dalam",
+      "stem": "Perhatikan kode berikut:\n\nimport copy\na = [[1, 2], [3, 4]]\nb = copy.copy(a)\nb[0].append(99)\nprint(a)\n\nApa keluaran program tersebut?",
+      "options": [
+        "[[1, 2], [3, 4]]",
+        "[[1, 2, 99], [3, 4, 99]]",
+        "[[1, 2, 99], [3, 4]]",
+        "Error karena list bersarang tidak bisa disalin",
+        "[[99], [3, 4]]"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "copy.copy hanya menggandakan lapisan terluar, isinya masih berbagi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "List bagian dalam masih objek yang sama di kedua variabel."
+        },
+        {
+          "lens": "logika",
+          "text": "Menambah isi list dalam lewat salinan akan terlihat juga dari variabel asal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Untuk struktur bersarang yang benar-benar terpisah pakai copy.deepcopy."
+        }
+      ],
+      "explain": "Salinan dangkal menggandakan list luar tetapi list di dalamnya tetap berbagi, jadi append(99) ikut mengubah a. Salinan dalam dengan deepcopy yang memisahkan semuanya. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-047",
+      "subtest": "python",
+      "topic": "sorting-key-lambda",
+      "stem": "Perhatikan kode berikut:\n\npegawai = [{\"nama\": \"Rina\", \"nilai\": 80},\n           {\"nama\": \"Budi\", \"nilai\": 95},\n           {\"nama\": \"Sari\", \"nilai\": 80}]\nhasil = sorted(pegawai, key=lambda p: -p[\"nilai\"])\nprint([p[\"nama\"] for p in hasil])\n\nApa keluaran program tersebut?",
+      "options": [
+        "['Rina', 'Budi', 'Sari']",
+        "['Sari', 'Rina', 'Budi']",
+        "['Budi', 'Sari', 'Rina']",
+        "Error karena dict tidak bisa diurutkan",
+        "['Budi', 'Rina', 'Sari']"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kunci pengurutan mengambil nilai lalu dinegatifkan, jadi urutan menjadi menurun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Nilai terbesar harus tampil paling depan; coret urutan menaik."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua nilai yang sama mempertahankan urutan asalnya karena pengurutan Python stabil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira yang seri akan dibalik urutannya; sorted tidak membalik yang setara."
+        }
+      ],
+      "explain": "Tanda negatif membuat nilai terbesar urut duluan, dan pengurutan stabil menjaga Rina tetap sebelum Sari karena nilainya sama. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-048",
+      "subtest": "python",
+      "topic": "zip-enumerate",
+      "stem": "Perhatikan kode berikut:\n\nnama = [\"Andi\", \"Bina\", \"Citra\"]\nskor = [90, 85]\nprint(list(zip(nama, skor)))\n\nApa keluaran program tersebut?",
+      "options": [
+        "Error karena panjang list berbeda",
+        "[('Andi', 90), ('Bina', 85)]",
+        "[('Andi', 90), ('Bina', 85), ('Citra', None)]",
+        "[('Andi', 'Bina', 'Citra'), (90, 85)]",
+        "[('Citra', 85), ('Bina', 90)]"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "zip memasangkan elemen seposisi dari beberapa iterable."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pasangan berhenti mengikuti iterable yang paling pendek."
+        },
+        {
+          "lens": "logika",
+          "text": "Elemen berlebih di list yang lebih panjang dibuang diam-diam, tanpa error dan tanpa pengisi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Bila ingin yang berlebih tetap tampil dengan pengisi, gunakan zip_longest dari itertools."
+        }
+      ],
+      "explain": "zip berhenti pada iterable terpendek, sehingga Citra yang tidak punya pasangan skor tidak ikut. Jawaban B.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-049",
+      "subtest": "python",
+      "topic": "json-python",
+      "stem": "Perhatikan kode berikut:\n\nimport json\ndata = {\"aktif\": True, \"catatan\": None}\nprint(json.dumps(data))\n\nApa keluaran program tersebut?",
+      "options": [
+        "{'aktif': True, 'catatan': None}",
+        "{\"aktif\": True, \"catatan\": None}",
+        "Error karena None tidak dikenal JSON",
+        "{\"aktif\": true, \"catatan\": null}",
+        "{\"aktif\": 1, \"catatan\": 0}"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "JSON punya ejaan sendiri untuk nilai benar dan kosong, berbeda dari Python."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang masih memakai ejaan Python atau tanda kutip tunggal."
+        },
+        {
+          "lens": "logika",
+          "text": "True menjadi true dan None menjadi null saat ditulis ke JSON."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Sebaliknya saat membaca JSON, true dan null kembali menjadi True dan None di Python."
+        }
+      ],
+      "explain": "json.dumps menerjemahkan True menjadi true dan None menjadi null sesuai standar JSON, dengan tanda kutip ganda. Jawaban D.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-fon-050",
+      "subtest": "python",
+      "topic": "abc-abstractmethod",
+      "stem": "Sebuah kelas abstrak Layanan mewajibkan method proses lewat dekorator abstractmethod. Kelas turunan LayananBaru dibuat tanpa mengisi method proses, lalu dicoba dibuat objeknya. Apa yang terjadi?",
+      "options": [
+        "Terjadi TypeError karena method abstrak belum diisi",
+        "Objek terbentuk dan proses mengembalikan None",
+        "Objek terbentuk tetapi proses memanggil versi kelas induk",
+        "Python memberi peringatan tetapi objek tetap terbentuk",
+        "Kelas turunan otomatis mewarisi isi proses dari kelas lain"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Method abstrak adalah kontrak: turunan wajib mengisinya sebelum bisa dipakai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap objek tetap terbentuk; kontrak ini ditegakkan saat instansiasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Selama ada method abstrak yang belum diisi, kelas turunan ikut bersifat abstrak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Error baru muncul saat objek dibuat, bukan saat kelas didefinisikan, jadi sering terasa terlambat."
+        }
+      ],
+      "explain": "Kelas dengan method abstrak yang belum diimplementasikan tidak bisa diinstansiasi dan memunculkan TypeError. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-051",
+      "subtest": "stats",
+      "topic": "rantai-markov",
+      "stem": "Cuaca dimodelkan sebagai rantai Markov: bila hari ini cerah, peluang besok cerah 0,8 dan hujan 0,2. Bila hari ini hujan, peluang besok cerah 0,4. Hari ini cerah. Berapa peluang lusa cerah?",
+      "options": [
+        "0,64",
+        "0,80",
+        "0,72",
+        "0,56",
+        "0,96"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada dua jalan menuju lusa cerah: cerah lalu cerah, atau hujan lalu cerah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kalikan peluang tiap jalan lalu jumlahkan: 0,8 × 0,8 ditambah 0,2 × 0,4."
+        },
+        {
+          "lens": "logika",
+          "text": "Sifat Markov: peluang besok hanya bergantung pada keadaan hari ini, bukan riwayat sebelumnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: hanya menghitung jalan cerah-cerah dan melupakan jalan lewat hujan."
+        }
+      ],
+      "explain": "Peluang lusa cerah = 0,8 × 0,8 + 0,2 × 0,4 = 0,64 + 0,08 = 0,72. Jawaban C.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-052",
+      "subtest": "stats",
+      "topic": "proses-poisson",
+      "stem": "Permintaan layanan di loket mengikuti proses Poisson dengan laju rata-rata 2 permintaan per jam. Berapa rata-rata waktu tunggu antarpermintaan yang berurutan?",
+      "options": [
+        "2 jam",
+        "1 jam",
+        "15 menit",
+        "Tidak bisa ditentukan dari laju saja",
+        "30 menit"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Waktu antar kejadian pada proses Poisson berdistribusi eksponensial."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Rata-rata waktu antar kejadian adalah kebalikan lajunya: 1 dibagi 2 per jam."
+        },
+        {
+          "lens": "logika",
+          "text": "Hasilnya setengah jam; ubah ke menit agar sesuai opsi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menyamakan rata-rata jumlah kejadian per jam dengan rata-rata jarak antar kejadian."
+        }
+      ],
+      "explain": "Rata-rata jarak antar kejadian = 1 ÷ laju = 1 ÷ 2 jam = 0,5 jam = 30 menit. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-053",
+      "subtest": "stats",
+      "topic": "mgf-konsep",
+      "stem": "Apa kegunaan utama fungsi pembangkit momen (moment generating function) suatu distribusi?",
+      "options": [
+        "Menghitung peluang kejadian langka secara langsung",
+        "Menentukan distribusi secara unik dan menurunkan momen lewat turunan di titik nol",
+        "Mengganti kebutuhan akan nilai harapan dan varians",
+        "Mengubah data menjadi berdistribusi normal",
+        "Mengukur korelasi antar dua variabel"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya memberi petunjuk: fungsi ini membangkitkan momen-momen distribusi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Turunan pertamanya di titik nol memberi nilai harapan, turunan kedua terkait momen kedua."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua distribusi dengan fungsi pembangkit momen yang sama adalah distribusi yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira fungsi ini alat transformasi data; ia alat identifikasi dan perhitungan momen."
+        }
+      ],
+      "explain": "Fungsi pembangkit momen menentukan distribusi secara unik, dan turunannya di titik nol menghasilkan momen seperti nilai harapan dan varians. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-054",
+      "subtest": "stats",
+      "topic": "anova",
+      "stem": "Seorang peneliti ingin membandingkan rata-rata waktu layanan di 4 kantor cabang sekaligus. Mengapa ANOVA lebih tepat daripada melakukan uji-t berpasangan berkali-kali?",
+      "options": [
+        "ANOVA tidak membutuhkan data numerik",
+        "ANOVA selalu menghasilkan kesimpulan signifikan",
+        "Uji-t hanya boleh dipakai untuk data kategorik",
+        "Uji-t berulang menaikkan peluang kesalahan tipe satu secara keseluruhan",
+        "ANOVA membandingkan median sehingga lebih aman"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Empat kelompok berarti enam pasangan perbandingan bila memakai uji-t satu-satu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Setiap uji membawa risiko salah simpul; risiko itu menumpuk pada banyak uji."
+        },
+        {
+          "lens": "logika",
+          "text": "ANOVA menguji semua rata-rata sekaligus lewat perbandingan varians antar dan dalam kelompok."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira banyak uji kecil sama amannya dengan satu uji menyeluruh."
+        }
+      ],
+      "explain": "Uji-t berulang menaikkan peluang keseluruhan menemukan perbedaan palsu, sedangkan ANOVA menguji keempat rata-rata dalam satu uji. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-055",
+      "subtest": "stats",
+      "topic": "regresi-logistik-odds",
+      "stem": "Pada regresi logistik, koefisien suatu variabel menghasilkan odds ratio sebesar 2. Apa tafsir yang benar?",
+      "options": [
+        "Odds kejadian menjadi dua kali lipat, sedangkan peluangnya naik kurang dari dua kali",
+        "Peluang kejadian menjadi dua kali lipat",
+        "Peluang kejadian naik tepat 200 persen",
+        "Variabel itu tidak berpengaruh",
+        "Peluang kejadian pasti di atas 50 persen"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Odds dan peluang adalah dua besaran berbeda: odds adalah peluang dibagi satu minus peluang."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Contoh: odds 0,25 berarti peluang 20 persen; odds digandakan menjadi 0,5 berarti peluang sekitar 33 persen."
+        },
+        {
+          "lens": "logika",
+          "text": "Jadi yang berlipat dua adalah odds, bukan peluangnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan paling umum: membaca odds ratio seolah rasio peluang."
+        }
+      ],
+      "explain": "Odds ratio 2 berarti odds berlipat dua. Karena odds = peluang ÷ (1 − peluang), peluangnya naik tetapi tidak sampai dua kali lipat. Jawaban A.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-fon-056",
+      "subtest": "stats",
+      "topic": "diagnostik-residual",
+      "stem": "Plot residual terhadap nilai prediksi suatu regresi menunjukkan pola corong: sebaran residual makin lebar pada nilai prediksi yang besar. Apa diagnosisnya?",
+      "options": [
+        "Model sudah sempurna",
+        "Data pasti berdistribusi normal",
+        "Terjadi heteroskedastisitas, varians galat tidak konstan",
+        "Hubungan antarvariabel pasti kausal",
+        "Jumlah data terlalu sedikit"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pola corong berarti lebar sebaran berubah mengikuti besar nilai prediksi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Asumsi regresi klasik menuntut varians galat yang tetap di semua titik."
+        },
+        {
+          "lens": "logika",
+          "text": "Pelanggaran asumsi ini membuat galat baku dan uji signifikansi tidak bisa dipercaya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: hanya melihat nilai R² dan mengabaikan plot residual."
+        }
+      ],
+      "explain": "Sebaran residual yang melebar membentuk corong menandakan heteroskedastisitas: varians galat tidak konstan sehingga inferensi regresi terganggu. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-057",
+      "subtest": "stats",
+      "topic": "multikolinearitas-vif",
+      "stem": "Suatu variabel bebas memiliki nilai VIF sebesar 10. Berapa nilai R² ketika variabel itu diregresikan terhadap variabel bebas lainnya?",
+      "options": [
+        "0,10",
+        "0,50",
+        "0,99",
+        "1,00",
+        "0,90"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rumusnya: VIF sama dengan 1 dibagi (1 dikurangi R²)."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Balik rumusnya: 1 dikurangi R² sama dengan 1 dibagi 10, yaitu 0,1."
+        },
+        {
+          "lens": "logika",
+          "text": "Maka R² adalah 0,9, artinya variabel itu hampir sepenuhnya dijelaskan variabel lain."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: membaca VIF 10 sebagai korelasi 10 persen; justru tandanya tumpang tindih sangat tinggi."
+        }
+      ],
+      "explain": "VIF = 1 ÷ (1 − R²) = 10 berarti 1 − R² = 0,1 sehingga R² = 0,9. Variabel itu sangat tumpang tindih dengan variabel bebas lain. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-058",
+      "subtest": "stats",
+      "topic": "power-ukuran-efek",
+      "stem": "Dalam pengujian hipotesis, apa yang dimaksud power (kuasa uji) dan apa yang menaikkannya?",
+      "options": [
+        "Peluang menolak hipotesis nol yang benar; naik bila taraf signifikansi diperkecil",
+        "Peluang mendeteksi efek yang sungguh ada; naik bila ukuran sampel dan besar efek bertambah",
+        "Peluang hasil signifikan; naik bila data dikumpulkan sampai signifikan",
+        "Kekuatan korelasi antarvariabel; naik bila variabel ditambah",
+        "Peluang mengulang hasil yang sama; naik bila peneliti berganti"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Power adalah pasangan dari kesalahan tipe dua: satu dikurangi peluang gagal mendeteksi efek nyata."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Sampel lebih besar membuat estimasi lebih presisi sehingga efek lebih mudah terlihat."
+        },
+        {
+          "lens": "logika",
+          "text": "Efek yang lebih besar juga lebih mudah dideteksi pada sampel yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengumpulkan data terus sampai signifikan; itu merusak makna taraf signifikansi."
+        }
+      ],
+      "explain": "Power adalah peluang mendeteksi efek yang benar-benar ada, dan ia naik dengan ukuran sampel serta besar efek. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-059",
+      "subtest": "stats",
+      "topic": "mle-konsep",
+      "stem": "Sebuah koin dilempar 10 kali dan muncul sisi angka 7 kali. Berapa taksiran likelihood maksimum (MLE) untuk peluang munculnya angka?",
+      "options": [
+        "0,5 karena koin dianggap adil",
+        "0,3",
+        "Tidak bisa ditaksir dari 10 lemparan",
+        "0,7",
+        "1,0 karena angka lebih sering muncul"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "MLE memilih nilai parameter yang membuat data teramati paling mungkin terjadi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Untuk koin, nilai itu adalah proporsi kemunculan di data: 7 dibagi 10."
+        },
+        {
+          "lens": "logika",
+          "text": "Tidak ada alasan memaksakan 0,5; keadilan koin justru yang sedang ditaksir."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mencampur taksiran dari data dengan asumsi awal tentang koin."
+        }
+      ],
+      "explain": "MLE memilih parameter yang memaksimalkan peluang data teramati; untuk koin itu proporsi sampel 7 ÷ 10 = 0,7. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-fon-060",
+      "subtest": "stats",
+      "topic": "hukum-bilangan-besar",
+      "stem": "Apa bunyi hukum bilangan besar (law of large numbers)?",
+      "options": [
+        "Rata-rata sampel mendekati rata-rata populasi seiring membesarnya ukuran sampel",
+        "Distribusi rata-rata sampel selalu berbentuk lonceng",
+        "Semakin banyak data, semakin besar varians rata-rata sampel",
+        "Setiap kejadian langka pasti terjadi bila dicoba cukup sering dalam waktu singkat",
+        "Rata-rata sampel selalu sama persis dengan rata-rata populasi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hukum ini soal tujuan akhir rata-rata sampel saat data terus ditambah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bedakan dengan teorema limit pusat yang soal bentuk distribusi rata-rata."
+        },
+        {
+          "lens": "logika",
+          "text": "Rata-rata sampel makin menempel ke rata-rata populasi, bukan menyebar menjauh."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira hukum ini menjamin hasil jangka pendek akan segera menyeimbang; ia bicara jangka panjang."
+        }
+      ],
+      "explain": "Hukum bilangan besar menyatakan rata-rata sampel konvergen ke rata-rata populasi seiring ukuran sampel membesar. Jawaban A.",
+      "targetSec": 60
+    }
+  ]
+}

@@ -1,0 +1,2070 @@
+{
+  "id": "ds-ml-klasik-strategi",
+  "name": "Data Science · Machine Learning Klasik & Strategi",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original machine learning klasik (k-NN, pohon, ensemble, SVM, clustering, PCA, gradient boosting) dan evaluasi & strategi proyek ML (metrik, error analysis, bias-variance, A/B testing, fairness).",
+  "source": "Soal original disusun dari materi machine learning klasik, evaluasi model, dan strategi proyek ML hasil studi koleksi The Data Scientist's Toolbox; bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "ml",
+        "name": "Machine Learning Klasik",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 111
+      },
+      {
+        "id": "strategi",
+        "name": "Evaluasi & Strategi ML",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 69
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-mlk-001",
+      "subtest": "ml",
+      "topic": "knn-scaling",
+      "stem": "Tim data sebuah pemda membuat model k-NN untuk mengelompokkan kelayakan penerima bantuan. Fiturnya penghasilan bulanan (nilai jutaan rupiah) dan jumlah tanggungan (0 sampai 8 orang). Hasilnya hampir selalu ditentukan penghasilan, jumlah tanggungan nyaris tidak berpengaruh. Penyebab dan perbaikan yang paling tepat adalah …",
+      "options": [
+        "Nilai k terlalu kecil sehingga model terlalu sensitif; naikkan k menjadi sangat besar",
+        "Label kelas tidak seimbang; seimbangkan dulu jumlah penerima dan bukan penerima",
+        "Skala fitur timpang sehingga jarak didominasi penghasilan; standardisasi kedua fitur sebelum menghitung jarak",
+        "k-NN tidak bisa memakai fitur numerik; ubah semua fitur menjadi kategori teks",
+        "Data latih kurang banyak; kumpulkan data sampai penghasilan dan tanggungan seimbang nilainya"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "k-NN bekerja dengan jarak. Fitur berskala jutaan akan menenggelamkan fitur berskala satuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyalahkan jumlah data atau jenis fitur; masalahnya ada pada perbandingan besar nilai antarfitur."
+        },
+        {
+          "lens": "logika",
+          "text": "Jarak Euclidean menjumlahkan kuadrat selisih tiap fitur, jadi fitur bernilai besar otomatis paling menentukan tetangga terdekat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: langsung menaikkan k atau menambah data, padahal tetangganya sendiri sudah salah pilih karena skala."
+        }
+      ],
+      "explain": "Karena k-NN murni berbasis jarak, selisih penghasilan sebesar 500.000 menghasilkan kuadrat yang jauh lebih besar daripada selisih tanggungan sebesar 3 orang. Akibatnya tetangga terdekat praktis dipilih hanya dari penghasilan. Standardisasi (mengubah tiap fitur ke skala sebanding, misalnya rata-rata 0 dan simpangan baku 1) membuat kedua fitur berkontribusi wajar. Menaikkan k tidak memperbaiki tetangga yang salah pilih, dan k-NN memang dirancang untuk fitur numerik. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-002",
+      "subtest": "ml",
+      "topic": "knn-jarak",
+      "stem": "Sebuah warga acuan berada pada titik (2, 3) dalam ruang dua fitur yang sudah distandardisasi. Tiga kandidat tetangga: P pada (5, 7), Q pada (2, 6), dan R pada (6, 3). Dengan jarak Euclidean, tetangga terdekat dan jaraknya adalah …",
+      "options": [
+        "Q dengan jarak 3",
+        "R dengan jarak 4",
+        "P dengan jarak 5",
+        "P dengan jarak 7",
+        "Q dengan jarak 9"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jarak Euclidean adalah akar dari jumlah kuadrat selisih tiap sumbu. Hitung selisih x dan y dulu untuk tiap kandidat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kandidat yang hanya bergeser pada satu sumbu biasanya paling dekat; coret yang bergeser jauh di dua sumbu sekaligus."
+        },
+        {
+          "lens": "logika",
+          "text": "Selisih (0, 3) menghasilkan jarak 3; selisih (4, 0) menghasilkan 4; selisih (3, 4) menghasilkan 5 karena segitiga 3-4-5."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menjumlahkan selisih mutlak (jarak Manhattan) menghasilkan angka lain, misalnya 3 + 4 = 7."
+        }
+      ],
+      "explain": "Hitung satu per satu. Kandidat pertama bergeser (3, 4) sehingga jaraknya akar(9 + 16) = akar(25) = 5. Kandidat kedua bergeser (0, 3) sehingga jaraknya 3. Kandidat ketiga bergeser (4, 0) sehingga jaraknya 4. Yang terkecil adalah jarak 3. Angka 7 adalah jarak Manhattan kandidat pertama, bukan Euclidean. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-003",
+      "subtest": "ml",
+      "topic": "decision-tree-split",
+      "stem": "Saat melatih decision tree klasifikasi dengan algoritma CART, pada setiap node model mencoba banyak kemungkinan pemisahan (split) fitur dan ambang. Kriteria utama memilih split terbaik adalah …",
+      "options": [
+        "Split yang menghasilkan node anak dengan jumlah data paling seimbang",
+        "Split pada fitur yang korelasinya paling tinggi dengan fitur lain",
+        "Split yang membuat pohon sedalam mungkin agar semua data terpisah",
+        "Split pada fitur yang paling mudah dijelaskan ke pimpinan",
+        "Split yang memberi penurunan impurity terbesar, misalnya penurunan Gini impurity paling besar"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pohon keputusan rakus mengejar node anak yang semurni mungkin, yaitu isinya didominasi satu kelas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal kedalaman dan kemudahan penjelasan; kriteria split bersifat matematis, bukan administratif."
+        },
+        {
+          "lens": "logika",
+          "text": "Gini impurity mengukur campuran kelas dalam node. Split terbaik adalah yang paling banyak mengurangi campuran itu di kedua node anak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira split harus membagi data sama rata. Split timpang tetap dipilih bila hasilnya jauh lebih murni."
+        }
+      ],
+      "explain": "CART memilih split yang memaksimalkan penurunan impurity terbobot, umumnya Gini impurity (atau information gain berbasis entropi pada varian lain). Node yang murni berisi satu kelas saja. Keseimbangan jumlah data, korelasi antarfitur, dan kedalaman pohon bukan kriteria pemilihannya; kedalaman justru dibatasi agar tidak overfit. Jawaban E.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-004",
+      "subtest": "ml",
+      "topic": "decision-tree-overfit",
+      "stem": "Sebuah decision tree tanpa batas kedalaman mencapai akurasi data latih 100 persen, tetapi akurasi data validasi hanya 72 persen. Diagnosis dan tindakan yang paling tepat adalah …",
+      "options": [
+        "Model underfit; tambah kedalaman pohon agar lebih fleksibel",
+        "Model overfit menghafal noise data latih; batasi kedalaman, naikkan jumlah minimum sampel per daun, atau lakukan pruning",
+        "Data validasi pasti rusak; buang data validasi dan percaya akurasi latih",
+        "Fitur terlalu sedikit; hapus separuh fitur agar pohon lebih sederhana",
+        "Label data latih salah semua; latih ulang dengan label acak sebagai pembanding"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Akurasi latih sempurna tetapi validasi jauh di bawahnya adalah tanda klasik model menghafal, bukan belajar pola."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menambah kompleksitas; masalahnya model sudah terlalu kompleks untuk datanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Pohon sangat dalam bisa membuat daun khusus untuk tiap contoh latih termasuk noise-nya, sehingga gagal pada data baru."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menganggap akurasi latih 100 persen sebagai bukti model bagus. Yang dinilai adalah performa pada data yang belum dilihat."
+        }
+      ],
+      "explain": "Selisih besar antara performa latih dan validasi menunjukkan variance tinggi alias overfit. Pohon tanpa batas akan terus membelah sampai tiap daun murni, termasuk menghafal noise. Obatnya mengurangi kompleksitas: batasi max_depth, syaratkan minimum sampel per daun, atau pruning. Menambah kedalaman memperparah keadaan. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-005",
+      "subtest": "ml",
+      "topic": "random-forest",
+      "stem": "Mengapa random forest umumnya jauh lebih stabil daripada satu decision tree besar, padahal isinya sama-sama pohon keputusan?",
+      "options": [
+        "Karena random forest memakai pohon yang jauh lebih dalam dari pohon tunggal",
+        "Karena random forest hanya memakai fitur terbaik sehingga noise hilang",
+        "Karena random forest melatih pohon secara berurutan untuk memperbaiki kesalahan pohon sebelumnya",
+        "Karena banyak pohon dilatih dari sampel bootstrap dan subset fitur acak di tiap split, lalu hasilnya digabung lewat voting sehingga ayunan prediksi saling meniadakan",
+        "Karena random forest mengubah semua fitur menjadi probabilitas sebelum membuat pohon"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya: banyak pohon, unsur acak, lalu voting. Kombinasi itu meredam keanehan tiap pohon tunggal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berurutan memperbaiki kesalahan; itu ciri boosting, bukan random forest."
+        },
+        {
+          "lens": "logika",
+          "text": "Satu pohon dalam sangat sensitif pada perubahan kecil data. Merata-ratakan banyak pohon yang beragam menurunkan variance tanpa menaikkan bias banyak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira random forest memilih fitur terbaik saja. Justru subset fitur acak di tiap split yang membuat pohon-pohonnya beragam."
+        }
+      ],
+      "explain": "Random forest adalah bagging atas decision tree ditambah keacakan fitur: tiap pohon dilatih pada sampel bootstrap dan di tiap split hanya boleh mempertimbangkan subset fitur acak. Prediksi akhir adalah voting mayoritas (atau rata-rata probabilitas). Keragaman antarpohon membuat kesalahan acak saling meniadakan, sehingga variance turun drastis dibanding satu pohon. Melatih berurutan memperbaiki kesalahan adalah boosting, bukan random forest. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-006",
+      "subtest": "ml",
+      "topic": "bagging",
+      "stem": "Teknik bagging (bootstrap aggregating) melatih banyak model pada sampel bootstrap dari data latih, lalu menggabungkan prediksinya. Efek utama yang diharapkan dari bagging adalah …",
+      "options": [
+        "Menurunkan bias model yang terlalu sederhana",
+        "Menurunkan variance model yang tidak stabil seperti pohon dalam",
+        "Menghilangkan kebutuhan data validasi",
+        "Membuat model linear mampu menangkap pola non-linear",
+        "Mengurangi jumlah fitur yang harus dikumpulkan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bagging bekerja dengan merata-ratakan banyak model yang beragam. Rata-rata meredam ayunan, bukan menambah kepintaran dasar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal bias dan non-linear; model dasarnya tetap sama, yang berubah cara menggabungkannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Model tidak stabil berubah banyak bila data latih berubah sedikit. Rata-rata banyak versi model seperti itu jauh lebih tenang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira bagging memperbaiki model yang terlalu kaku. Model kaku yang dirata-ratakan tetap kaku."
+        }
+      ],
+      "explain": "Bagging paling efektif untuk model bervariance tinggi dan tidak stabil, contohnya decision tree dalam. Tiap model melihat versi data yang sedikit berbeda (bootstrap), lalu voting atau rata-rata prediksi meniadakan ayunan acak masing-masing. Bias model dasar hampir tidak berubah, jadi bagging bukan obat underfit. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-007",
+      "subtest": "ml",
+      "topic": "adaboost",
+      "stem": "Pada AdaBoost, setelah satu weak learner dilatih, apa yang terjadi sebelum weak learner berikutnya dilatih?",
+      "options": [
+        "Semua data yang salah prediksi dibuang dari data latih",
+        "Fitur yang dipakai weak learner pertama dilarang dipakai lagi",
+        "Learning rate dinaikkan dua kali lipat secara otomatis",
+        "Data latih diacak ulang urutannya tanpa mengubah apa pun",
+        "Bobot contoh yang salah diprediksi dinaikkan dan yang benar diturunkan, sehingga model berikutnya fokus pada contoh yang sulit"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Boosting bersifat berurutan: tiap model baru menambal kelemahan model sebelumnya dengan perhatian ekstra pada yang masih salah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi membuang data; contoh sulit justru dipertahankan dan ditekankan, bukan dihapus."
+        },
+        {
+          "lens": "logika",
+          "text": "Bobot contoh adalah mekanisme fokusnya. Contoh salah menjadi lebih penting dalam perhitungan error model berikutnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menyamakan boosting dengan bagging. Bagging melatih model secara paralel dan independen; boosting berurutan dan saling bergantung."
+        }
+      ],
+      "explain": "AdaBoost menaikkan bobot contoh yang salah diklasifikasi dan menurunkan bobot yang benar, lalu weak learner berikutnya dilatih dengan bobot baru itu sehingga terpaksa memperhatikan contoh sulit. Prediksi akhir adalah voting terbobot dari semua weak learner, dengan bobot model sebanding ketepatannya. Data tidak dibuang dan fitur boleh dipakai ulang. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-008",
+      "subtest": "ml",
+      "topic": "regresi-linear",
+      "stem": "Model regresi linear memprediksi skor kinerja pegawai dari jam pelatihan dan masa kerja. Koefisien jam pelatihan sebesar 0,8. Interpretasi yang benar adalah …",
+      "options": [
+        "Setiap pegawai yang ikut pelatihan pasti naik skornya 0,8 poin",
+        "Jam pelatihan menyebabkan kenaikan skor sebesar 0,8 poin secara kausal",
+        "Dengan masa kerja dianggap tetap, tambahan 1 jam pelatihan berkaitan dengan kenaikan rata-rata skor prediksi sebesar 0,8 poin",
+        "Korelasi jam pelatihan dan skor adalah 0,8 sehingga hubungannya sangat kuat",
+        "Sebanyak 80 persen variasi skor dijelaskan oleh jam pelatihan"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Koefisien regresi dibaca sebagai perubahan prediksi per satu satuan fitur, dengan fitur lain dianggap tetap."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mengklaim kepastian per orang dan sebab-akibat; regresi observasional tidak membuktikan kausalitas."
+        },
+        {
+          "lens": "logika",
+          "text": "Angka 0,8 adalah kemiringan garis dalam satuan skor per jam, bukan korelasi dan bukan persentase variasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: membaca koefisien sebagai korelasi atau sebagai bukti sebab-akibat. Keduanya butuh analisis lain."
+        }
+      ],
+      "explain": "Koefisien 0,8 berarti model memprediksi skor rata-rata naik 0,8 poin untuk setiap tambahan 1 jam pelatihan, bila masa kerja ditahan konstan. Ini hubungan asosiatif dari data observasi, bukan jaminan per individu dan bukan bukti kausal. Korelasi dan proporsi variasi terjelaskan (R kuadrat) adalah besaran berbeda. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-009",
+      "subtest": "ml",
+      "topic": "regresi-logistik",
+      "stem": "Perbedaan mendasar regresi logistik dibanding regresi linear untuk tugas klasifikasi biner adalah …",
+      "options": [
+        "Regresi logistik melewatkan kombinasi linear fitur ke fungsi sigmoid sehingga keluarannya berupa probabilitas antara 0 dan 1",
+        "Regresi logistik hanya bisa memakai fitur kategorikal, sedangkan regresi linear hanya fitur numerik",
+        "Regresi logistik tidak memerlukan data latih berlabel",
+        "Regresi logistik selalu menghasilkan batas keputusan berbentuk lingkaran",
+        "Regresi logistik memprediksi nilai kontinu tanpa batas atas dan bawah"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Nama logistik merujuk pada fungsi logistik alias sigmoid yang bentuknya seperti huruf S dan jenuh di kedua ujung."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi nilai kontinu tanpa batas; itu justru ciri regresi linear yang ingin dihindari untuk probabilitas."
+        },
+        {
+          "lens": "logika",
+          "text": "Kombinasi linear fitur bisa bernilai berapa pun; sigmoid menekannya menjadi probabilitas, lalu ambang seperti 0,5 menentukan kelas."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira regresi logistik adalah regresi biasa karena namanya. Tugasnya klasifikasi, keluarannya probabilitas."
+        }
+      ],
+      "explain": "Regresi logistik menghitung skor linear dari fitur lalu memetakannya lewat sigmoid ke rentang 0 sampai 1, sehingga bisa dibaca sebagai probabilitas kelas positif. Kelas diputuskan dengan ambang, misalnya probabilitas minimal 0,5. Regresi linear tidak dibatasi rentang itu sehingga keluarannya tidak layak dibaca sebagai probabilitas. Jawaban A.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-010",
+      "subtest": "ml",
+      "topic": "ridge",
+      "stem": "Seorang analis memakai ridge regression (regularisasi L2) untuk data dengan banyak fitur yang saling berkorelasi. Pernyataan yang benar tentang ridge adalah …",
+      "options": [
+        "Ridge membuat banyak koefisien menjadi persis nol sehingga otomatis memilih fitur",
+        "Ridge tidak terpengaruh skala fitur sehingga standardisasi tidak perlu",
+        "Ridge hanya bekerja untuk klasifikasi, bukan regresi",
+        "Ridge menyusutkan koefisien mendekati nol tetapi umumnya tidak persis nol, dan fitur sebaiknya distandardisasi dulu",
+        "Ridge menaikkan variance model agar lebih fleksibel"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hukuman L2 berbentuk kuadrat koefisien; ia menekan koefisien besar tetapi jarang memaksanya sampai nol persis."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi persis nol; itu perilaku hukuman L1 pada lasso, bukan L2."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena hukuman menjumlahkan kuadrat koefisien, fitur berskala besar dihukum tidak adil bila tidak distandardisasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: tertukar antara ridge dan lasso. Ingat L2 menyusutkan, L1 menyeleksi."
+        }
+      ],
+      "explain": "Ridge menambahkan hukuman sebanding jumlah kuadrat koefisien. Hasilnya koefisien menyusut dan model lebih stabil menghadapi multikolinearitas, tetapi koefisien jarang menjadi nol persis. Karena hukuman peka terhadap skala, fitur perlu distandardisasi sebelum ridge diterapkan. Seleksi fitur lewat koefisien nol adalah ciri lasso. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-011",
+      "subtest": "ml",
+      "topic": "lasso",
+      "stem": "Tim analitik BUMN punya 200 fitur kandidat untuk memprediksi keterlambatan proyek dan ingin model yang sekaligus membuang fitur tidak penting. Pilihan dan alasan yang paling tepat adalah …",
+      "options": [
+        "Ridge, karena hukuman kuadratnya memaksa koefisien fitur lemah menjadi nol",
+        "k-NN, karena tetangga terdekat otomatis mengabaikan fitur lemah",
+        "Random forest, karena voting pohon menghapus fitur dari dataset",
+        "Lasso, karena hukuman L1 mendorong sebagian koefisien menjadi persis nol sehingga berfungsi sebagai seleksi fitur",
+        "Naive Bayes, karena asumsi independensinya membuang fitur berkorelasi"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari metode yang hasil akhirnya berupa koefisien persis nol; koefisien nol berarti fitur itu tidak dipakai model."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi hukuman kuadrat; itu menyusutkan koefisien tetapi tidak menyeleksi fitur."
+        },
+        {
+          "lens": "logika",
+          "text": "Hukuman nilai mutlak pada L1 punya sudut tajam di nol, sehingga solusi optimal sering tepat berhenti di nol untuk fitur lemah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira semua regularisasi menyeleksi fitur. Hanya yang berbasis L1 yang melakukannya secara alami."
+        }
+      ],
+      "explain": "Lasso memakai hukuman L1 (jumlah nilai mutlak koefisien). Geometri hukuman ini membuat banyak koefisien optimal menjadi persis nol, sehingga lasso sekaligus melakukan seleksi fitur dan menghasilkan model yang ringkas. Makin besar kekuatan hukumannya, makin sedikit fitur yang tersisa. Ridge (L2) hanya menyusutkan koefisien tanpa menolkannya. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-012",
+      "subtest": "ml",
+      "topic": "svm-margin",
+      "stem": "Pada SVM soft-margin, parameter hukuman pelanggaran margin diatur sangat besar. Akibat yang paling mungkin terjadi adalah …",
+      "options": [
+        "Margin menjadi sangat lebar dan model mengabaikan data latih",
+        "Model berusaha keras mengklasifikasi semua titik latih dengan benar, margin menyempit, dan risiko overfit naik",
+        "Model berubah menjadi regresi linear biasa",
+        "Jumlah support vector pasti menjadi nol",
+        "Model tidak lagi membutuhkan kernel untuk data non-linear"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Parameter hukuman besar berarti pelanggaran margin dihukum berat, jadi model mengorbankan lebar margin demi ketepatan di data latih."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi margin lebar; itu akibat parameter hukuman kecil yang lebih toleran terhadap pelanggaran."
+        },
+        {
+          "lens": "logika",
+          "text": "SVM menyeimbangkan dua hal: margin selebar mungkin dan pelanggaran sesedikit mungkin. Menggeser parameter hukuman menggeser keseimbangan itu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira hukuman besar selalu lebih baik karena error latih turun. Itu jalan menuju overfit pada noise."
+        }
+      ],
+      "explain": "Parameter hukuman (sering dilambangkan huruf kapital ketiga alfabet) mengatur tukar-menukar antara lebar margin dan pelanggaran. Nilai sangat besar memaksa model hampir tidak boleh salah di data latih, margin menyempit mengikuti noise, dan generalisasi memburuk. Nilai kecil memberi margin lebar yang lebih toleran, dengan risiko underfit bila terlalu kecil. Jawaban B.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-013",
+      "subtest": "ml",
+      "topic": "kernel-trick",
+      "stem": "Kernel trick pada SVM memungkinkan batas keputusan non-linear. Cara kerjanya yang benar adalah …",
+      "options": [
+        "Menambah fitur polinomial secara eksplisit sampai ribuan kolom lalu melatih model linear biasa di atasnya",
+        "Menghapus titik-titik data yang membuat kedua kelas tidak terpisah secara linear",
+        "Memutar sumbu fitur memakai PCA sebelum klasifikasi dilakukan",
+        "Mengubah label kelas menjadi angka kontinu agar bisa diregresi linear",
+        "Mengganti dot product dengan fungsi kernel yang menghitung kemiripan seolah data dipetakan ke dimensi lebih tinggi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Inti triknya: hasil akhir pemetaan dimensi tinggi bisa dihitung langsung dari data asli lewat fungsi kemiripan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menambah ribuan kolom eksplisit; justru itu yang dihindari karena mahal secara komputasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Di ruang dimensi tinggi kelas yang tadinya melengkung bisa terpisah oleh bidang lurus; kernel memberi nilai dot product di ruang itu secara efisien."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira kernel adalah fitur baru yang ditambahkan ke tabel. Kernel adalah fungsi kemiripan antarcontoh, bukan kolom baru."
+        }
+      ],
+      "explain": "Kernel trick mengganti dot product antarvektor dengan fungsi kernel, misalnya RBF, yang setara dengan dot product setelah data dipetakan ke ruang berdimensi jauh lebih tinggi. Pemetaan eksplisitnya tidak pernah dihitung, tetapi batas keputusan di ruang asal menjadi non-linear. Inilah yang membuat SVM berkernel kuat untuk pola melengkung. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-014",
+      "subtest": "ml",
+      "topic": "naive-bayes",
+      "stem": "Model naive Bayes untuk menyaring laporan pengaduan warga bekerja cukup baik meski asumsinya terkenal tidak realistis. Asumsi tersebut adalah …",
+      "options": [
+        "Semua kelas memiliki jumlah contoh yang sama persis",
+        "Data mengikuti distribusi normal multivariat sempurna",
+        "Fitur-fitur saling bebas bersyarat pada kelasnya",
+        "Setiap kata muncul tepat satu kali di setiap dokumen",
+        "Probabilitas awal semua kelas selalu nol"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata naive merujuk pada penyederhanaan berani tentang hubungan antarfitur di dalam satu kelas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi distribusi normal sempurna; varian Gaussian memang mengasumsikan normal per fitur, tetapi bukan itu inti kenaifannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan menganggap fitur bebas satu sama lain di dalam kelas, probabilitas gabungan tinggal dikalikan per fitur sehingga hitungannya sangat murah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menolak naive Bayes hanya karena asumsinya salah. Untuk klasifikasi teks ia sering tetap kompetitif sebagai baseline cepat."
+        }
+      ],
+      "explain": "Naive Bayes mengasumsikan fitur-fitur independen satu sama lain setelah kelasnya diketahui, misalnya kata-kata dalam dokumen dianggap tidak saling memengaruhi. Asumsi ini hampir selalu dilanggar, tetapi perbandingan probabilitas antar kelas sering tetap benar arahnya, sehingga model ini cepat dan mengejutkan efektif, terutama untuk teks. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-015",
+      "subtest": "ml",
+      "topic": "k-means",
+      "stem": "Urutan langkah algoritma k-means yang benar adalah …",
+      "options": [
+        "Pilih k centroid awal, tugaskan tiap titik ke centroid terdekat, geser centroid ke rata-rata anggotanya, ulangi sampai penugasan stabil",
+        "Hitung semua jarak antartitik, gabungkan dua titik terdekat, ulangi sampai tersisa k kelompok",
+        "Latih pohon keputusan, ambil daunnya sebagai cluster, lalu beri label tiap cluster",
+        "Urutkan data menaik, potong menjadi k bagian sama besar, hitung rata-rata tiap bagian",
+        "Pilih titik terpadat sebagai inti, perluas cluster ke tetangga dekat, tandai sisanya sebagai outlier"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "k-means bergantian antara dua langkah: menugaskan titik dan memperbarui pusat, sampai keduanya tidak berubah lagi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menggabungkan titik terdekat berurutan; itu clustering hierarkis, dan opsi inti padat adalah DBSCAN."
+        },
+        {
+          "lens": "logika",
+          "text": "Centroid adalah rata-rata anggota clusternya. Setiap iterasi menurunkan jumlah kuadrat jarak titik ke centroidnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira k-means menemukan jumlah cluster sendiri. Nilai k harus ditentukan pengguna di awal."
+        }
+      ],
+      "explain": "k-means dimulai dari k centroid awal, menugaskan tiap titik ke centroid terdekat, lalu memindahkan centroid ke rata-rata titik anggotanya. Dua langkah itu diulang sampai penugasan tidak berubah. Menggabungkan kelompok terdekat berurutan adalah clustering hierarkis, sedangkan perluasan dari inti padat adalah DBSCAN. Jumlah cluster k ditentukan di muka. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-016",
+      "subtest": "ml",
+      "topic": "pca",
+      "stem": "Sebelum memakai PCA untuk mereduksi 50 fitur indikator layanan menjadi 5 komponen, langkah dan pemahaman yang benar adalah …",
+      "options": [
+        "PCA memilih 5 fitur asli dengan korelasi tertinggi terhadap target",
+        "PCA hanya boleh dipakai setelah label kelas diketahui",
+        "Komponen utama adalah fitur asli yang variansnya paling besar",
+        "PCA menjamin komponen yang dihasilkan mudah diberi nama dan ditafsirkan",
+        "Fitur distandardisasi dulu, lalu komponen utama adalah arah kombinasi fitur dengan varians terbesar secara berurutan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "PCA mencari arah baru, bukan memilih kolom lama. Arah pertama adalah arah sebaran data paling lebar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi memilih fitur asli; itu seleksi fitur, sedangkan PCA membuat fitur baru hasil kombinasi linear."
+        },
+        {
+          "lens": "logika",
+          "text": "Tanpa standardisasi, fitur berskala besar mendominasi varians dan membelokkan komponen utama ke arahnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: berharap komponen utama selalu bermakna jelas. Komponen adalah campuran banyak fitur dan sering sulit ditafsirkan."
+        }
+      ],
+      "explain": "PCA membentuk komponen utama sebagai kombinasi linear fitur dengan varians terbesar, lalu komponen berikutnya tegak lurus dan menangkap varians terbesar sisanya. Karena berbasis varians, fitur harus distandardisasi agar skala tidak mendominasi. PCA tidak memilih fitur asli dan tidak memakai label; komponennya kerap sulit ditafsirkan secara substantif. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-017",
+      "subtest": "ml",
+      "topic": "preprocessing-scaling",
+      "stem": "Model mana yang umumnya paling tidak membutuhkan standardisasi fitur numerik sebelum dilatih?",
+      "options": [
+        "k-NN, karena berbasis jarak antarcontoh",
+        "SVM dengan kernel RBF, karena berbasis kemiripan jarak",
+        "Pohon keputusan dan random forest, karena split hanya membandingkan nilai fitur terhadap ambang",
+        "Regresi logistik dengan regularisasi, karena hukuman koefisien peka skala",
+        "k-means, karena menugaskan titik berdasarkan jarak ke centroid"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanyakan model mana yang keputusannya tidak bergantung pada besar jarak atau besar koefisien."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret model berbasis jarak dan model berregularisasi; keduanya jelas peka terhadap skala fitur."
+        },
+        {
+          "lens": "logika",
+          "text": "Pohon hanya bertanya apakah nilai fitur melewati ambang tertentu. Mengalikan fitur dengan konstanta hanya menggeser ambangnya, hasil split sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menstandardisasi semua model secara membabi buta atau sebaliknya tidak pernah. Kebutuhan scaling tergantung cara model bekerja."
+        }
+      ],
+      "explain": "Pohon keputusan dan random forest memilih split berdasarkan urutan nilai fitur terhadap ambang, sehingga perubahan skala monoton tidak mengubah struktur pohon. Sebaliknya k-NN, SVM RBF, dan k-means berbasis jarak, sedangkan model linear berregularisasi menghukum koefisien, sehingga ketiganya membutuhkan fitur berskala sebanding. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-018",
+      "subtest": "ml",
+      "topic": "encoding-kategorikal",
+      "stem": "Fitur kota asal berisi Jakarta, Bandung, dan Surabaya. Seorang analis mengubahnya menjadi Jakarta sama dengan 0, Bandung sama dengan 1, Surabaya sama dengan 2, lalu memasukkannya ke regresi linear. Masalah utamanya adalah …",
+      "options": [
+        "Regresi linear tidak bisa menerima angka bulat sebagai fitur",
+        "Jumlah kategori terlalu sedikit untuk dianalisis",
+        "Kode angka itu membuat data latih menjadi tidak seimbang",
+        "Pengkodean itu menyiratkan urutan dan jarak palsu antarkota; one-hot encoding lebih tepat untuk kategori tanpa urutan",
+        "Kota harus diubah menjadi koordinat lintang dan bujur agar sah"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Angka 0, 1, 2 pada kategori nominal akan dibaca model sebagai besaran berurutan, padahal kota tidak punya urutan alami."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal angka bulat; regresi linear justru hanya menerima angka. Masalahnya makna angka itu."
+        },
+        {
+          "lens": "logika",
+          "text": "One-hot membuat satu kolom biner per kategori sehingga model bebas memberi bobot tiap kota tanpa memaksakan urutan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: label encoding memang sah untuk kategori berurutan seperti rendah, sedang, tinggi, tetapi menyesatkan untuk kategori nominal."
+        }
+      ],
+      "explain": "Label encoding pada kategori nominal menciptakan urutan dan jarak semu: model terpaksa menganggap Surabaya dua kali Bandung dan Bandung di tengah Jakarta. Untuk regresi linear, one-hot encoding memberi tiap kota kolomnya sendiri. Label encoding hanya masuk akal bila kategorinya memang berurutan secara alami. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-019",
+      "subtest": "ml",
+      "topic": "imputasi-missing",
+      "stem": "Kolom penghasilan pemohon bantuan memiliki nilai hilang dan beberapa nilai ekstrem yang sangat besar. Untuk imputasi sederhana satu nilai, pilihan yang paling aman adalah …",
+      "options": [
+        "Mengisi dengan rata-rata, karena rata-rata selalu mewakili data",
+        "Mengisi dengan median, karena median tahan terhadap nilai ekstrem",
+        "Mengisi dengan nol, karena nilai hilang berarti tidak berpenghasilan",
+        "Mengisi dengan nilai maksimum agar pemohon tidak dirugikan",
+        "Menghapus seluruh kolom penghasilan dari dataset"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Nilai ekstrem menarik rata-rata menjauh dari pusat data; cari ukuran pusat yang tidak mudah goyah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi nol dan maksimum; keduanya mengarang informasi yang bisa mengubah keputusan bantuan secara tidak adil."
+        },
+        {
+          "lens": "logika",
+          "text": "Median adalah nilai tengah setelah data diurutkan, sehingga segelintir penghasilan raksasa tidak menggesernya banyak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menganggap nilai hilang sama dengan nol. Hilang berarti tidak diketahui, bukan tidak ada."
+        }
+      ],
+      "explain": "Median robust terhadap outlier, sedangkan rata-rata mudah tertarik nilai ekstrem sehingga imputasi rata-rata bisa jauh dari penghasilan tipikal. Mengisi nol atau maksimum mengarang fakta. Untuk data kategorikal, padanannya adalah modus. Imputasi yang lebih canggih bisa memakai model, tetapi median adalah baseline aman untuk data miring. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-020",
+      "subtest": "ml",
+      "topic": "feature-selection-leakage",
+      "stem": "Seorang analis memilih 10 fitur terbaik memakai seluruh dataset, baru kemudian melakukan cross-validation untuk menilai model. Kesalahan metodologisnya adalah …",
+      "options": [
+        "Seleksi fitur memakai data uji masa depan sehingga skor cross-validation terlalu optimistis; seleksi harus dilakukan di dalam tiap lipatan latih",
+        "Cross-validation tidak boleh dipakai bersama seleksi fitur dalam keadaan apa pun",
+        "Sepuluh fitur terlalu sedikit untuk model apa pun",
+        "Fitur terbaik harus dipilih berdasarkan nama yang paling mudah dijelaskan",
+        "Cross-validation hanya sah untuk data deret waktu"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Setiap keputusan yang memakai seluruh data sebelum penilaian akan membocorkan informasi data uji ke proses latih."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi larangan mutlak; seleksi fitur dan cross-validation boleh digabung asal urutannya benar di dalam pipeline."
+        },
+        {
+          "lens": "logika",
+          "text": "Fitur yang terpilih karena kebetulan cocok dengan seluruh data, termasuk bagian uji, membuat skor penilaian tidak lagi jujur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: merasa aman karena modelnya sendiri dilatih per lipatan. Kebocoran bisa terjadi di tahap persiapan, bukan hanya saat fitting model."
+        }
+      ],
+      "explain": "Memilih fitur dengan melihat seluruh dataset berarti informasi dari lipatan uji ikut menentukan fitur, sehingga skor cross-validation menggelembung. Cara benar: seleksi fitur menjadi bagian pipeline yang di-fit hanya pada data latih tiap lipatan, lalu diterapkan ke lipatan uji. Prinsip yang sama berlaku untuk scaling dan imputasi. Jawaban A.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-021",
+      "subtest": "ml",
+      "topic": "pipeline-leakage",
+      "stem": "Dalam pipeline yang benar untuk standardisasi fitur, bagaimana scaler seharusnya dipakai pada data latih dan data uji?",
+      "options": [
+        "Scaler di-fit pada gabungan data latih dan uji agar statistiknya paling lengkap",
+        "Scaler di-fit terpisah pada data uji agar sesuai distribusi uji",
+        "Scaler di-fit hanya pada data latih, lalu parameter yang sama dipakai mentransformasi data uji",
+        "Scaler tidak perlu di-fit karena standardisasi tidak punya parameter",
+        "Data uji ditransformasi dulu, baru data latih mengikuti statistik data uji"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Aturan emasnya: semua statistik persiapan dihitung dari data latih saja, data uji diperlakukan seperti data masa depan yang belum dikenal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang melibatkan data uji dalam perhitungan rata-rata dan simpangan baku; itu bentuk kebocoran informasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Rata-rata dan simpangan baku dari data latih disimpan, lalu dipakai apa adanya untuk mengubah data uji ke skala yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: merasa memakai seluruh data memberi statistik lebih akurat. Akurasi semu itu justru membuat penilaian model tidak jujur."
+        }
+      ],
+      "explain": "Scaler menyimpan rata-rata dan simpangan baku dari data latih, kemudian mentransformasi data uji memakai parameter yang sama. Menghitung statistik dari gabungan data membocorkan informasi data uji ke pelatihan dan membuat estimasi performa terlalu optimistis. Inilah alasan preprocessing dibungkus dalam pipeline bersama model. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-022",
+      "subtest": "ml",
+      "topic": "gradient-descent",
+      "stem": "Saat melatih model dengan gradient descent, nilai loss justru naik dan akhirnya meledak menjadi tidak terhingga. Penyebab paling mungkin adalah …",
+      "options": [
+        "Learning rate terlalu kecil sehingga langkahnya nyaris tidak bergerak",
+        "Data latih terlalu sedikit untuk gradient descent",
+        "Model memiliki terlalu sedikit parameter",
+        "Fungsi loss yang dipakai terlalu sederhana",
+        "Learning rate terlalu besar sehingga langkah melompati titik minimum dan makin menjauh tiap iterasi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Loss yang meledak menandakan langkah pembaruan terlalu agresif, bukan terlalu hati-hati."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi langkah nyaris tidak bergerak; itu gejala loss turun sangat lambat, kebalikan dari soal ini."
+        },
+        {
+          "lens": "logika",
+          "text": "Gradient descent melangkah berlawanan arah gradien sebesar learning rate kali gradien. Langkah kelewat besar memantul melewati lembah dan membesar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menambah iterasi saat loss meledak. Tanpa menurunkan learning rate, iterasi tambahan hanya memperparah ledakan."
+        }
+      ],
+      "explain": "Learning rate yang terlalu besar membuat pembaruan parameter melompati minimum; di seberang lembah gradien membesar dan langkah berikutnya makin jauh, sehingga loss divergen. Obatnya menurunkan learning rate, memakai jadwal penurunan, atau optimizer adaptif. Learning rate terlalu kecil gejalanya berbeda: loss turun tetapi sangat lambat. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-023",
+      "subtest": "ml",
+      "topic": "learning-rate-kecil",
+      "stem": "Loss pelatihan turun stabil tetapi sangat lambat, dan setelah banyak epoch model masih jauh dari konvergen, padahal arsitektur dan data sudah terbukti mampu mencapai loss rendah. Penyesuaian pertama yang paling masuk akal adalah …",
+      "options": [
+        "Menurunkan learning rate lebih jauh agar lebih stabil",
+        "Menaikkan learning rate secara terukur atau memakai optimizer adaptif agar langkah lebih efektif",
+        "Menghapus separuh data latih agar epoch lebih cepat selesai",
+        "Mengganti semua label dengan label acak untuk menguji kestabilan",
+        "Menambah regularisasi sangat besar agar loss cepat nol"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Loss turun stabil artinya arah langkah benar; yang kurang adalah besar langkahnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menurunkan learning rate; itu memperlambat proses yang sudah terlalu lambat."
+        },
+        {
+          "lens": "logika",
+          "text": "Learning rate lebih besar mempercepat penurunan selama tidak melewati batas divergensi. Optimizer adaptif menyesuaikan langkah per parameter."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira lambat selalu berarti harus lebih hati-hati. Stabil tetapi lambat justru sinyal langkah boleh diperbesar."
+        }
+      ],
+      "explain": "Penurunan loss yang stabil tetapi lambat adalah gejala klasik learning rate terlalu kecil. Menaikkannya secara terukur, memakai jadwal learning rate, atau optimizer adaptif seperti Adam membuat konvergensi jauh lebih cepat. Menurunkan learning rate lagi hanya memperpanjang pelatihan tanpa manfaat. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-024",
+      "subtest": "ml",
+      "topic": "class-imbalance",
+      "stem": "Deteksi transaksi fraud: hanya 0,5 persen transaksi yang fraud. Model yang selalu memprediksi bukan fraud mencapai akurasi 99,5 persen. Strategi penanganan yang paling tepat adalah …",
+      "options": [
+        "Mempertahankan model itu karena akurasinya paling tinggi",
+        "Menghapus semua transaksi bukan fraud agar kelas seimbang sempurna",
+        "Mengganti akurasi dengan kecepatan prediksi sebagai metrik utama",
+        "Memakai metrik precision dan recall, memberi bobot lebih pada kelas fraud atau sampling hanya pada data latih, dan menilai dengan data uji berdistribusi asli",
+        "Menduplikasi transaksi fraud juga di data uji agar penilaian seimbang"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Akurasi menipu pada kelas sangat timpang; model malas pun tampak hebat. Cari metrik yang menghukum kegagalan menangkap kelas langka."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mengutak-atik data uji; data uji harus tetap mencerminkan distribusi nyata agar penilaian jujur."
+        },
+        {
+          "lens": "logika",
+          "text": "Bobot kelas dan sampling mengubah perhatian model ke kelas langka, sedangkan precision dan recall mengukur keberhasilan menangkap fraud secara langsung."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengejar akurasi tertinggi. Pada fraud, melewatkan semua fraud adalah kegagalan total meski akurasi tampak nyaris sempurna."
+        }
+      ],
+      "explain": "Pada kelas imbalanced, akurasi didominasi kelas mayoritas sehingga model yang tidak pernah menangkap fraud tetap tampak akurat. Penilaian harus memakai precision, recall, atau F1. Penanganan latihnya antara lain bobot kelas, downsampling mayoritas, atau upsampling minoritas, semuanya hanya pada data latih; data uji tetap berdistribusi asli. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-025",
+      "subtest": "ml",
+      "topic": "permutation-importance",
+      "stem": "Cara kerja permutation importance untuk menilai kepentingan sebuah fitur adalah …",
+      "options": [
+        "Mengacak nilai fitur itu pada data validasi lalu mengukur seberapa besar skor model turun",
+        "Menghapus fitur itu dari data latih lalu melatih ulang model dari nol",
+        "Menghitung korelasi fitur dengan semua fitur lain lalu merata-ratakannya",
+        "Mengurutkan fitur berdasarkan jumlah nilai uniknya",
+        "Mengalikan koefisien fitur dengan rata-rata nilainya"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Idenya sederhana: rusak hubungan fitur dengan target secara acak, lalu lihat seberapa model menderita."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi melatih ulang dari nol; metode ini menilai model yang sudah jadi tanpa pelatihan ulang."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila mengacak satu fitur membuat skor anjlok, model sangat bergantung pada fitur itu. Bila skor nyaris tetap, fitur itu tidak penting bagi model."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira kepentingan fitur sama dengan korelasi mentah. Metode ini mengukur ketergantungan model yang sudah terlatih, termasuk interaksi non-linear."
+        }
+      ],
+      "explain": "Permutation importance mengacak nilai satu fitur pada data validasi sehingga hubungannya dengan target putus, lalu mengukur penurunan skor model. Penurunan besar berarti model sangat mengandalkan fitur tersebut. Metode ini tidak memerlukan pelatihan ulang dan berlaku untuk model apa pun, berbeda dari kepentingan bawaan pohon yang berbasis penurunan impurity. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-026",
+      "subtest": "strategi",
+      "topic": "train-dev-test-split",
+      "stem": "Sebuah tim membangun model klasifikasi foto dokumen dari ponsel warga. Data latih sebagian besar berasal dari pindaian berkualitas tinggi, sedangkan pemakaian nyata adalah foto ponsel yang buram dan miring. Susunan dev set dan test set yang benar adalah …",
+      "options": [
+        "Dev dan test diambil acak dari gabungan semua data agar jumlahnya besar",
+        "Dev dari pindaian bersih dan test dari foto ponsel agar keduanya terwakili",
+        "Dev dan test sama-sama dari pindaian bersih karena labelnya paling rapi",
+        "Dev dan test sama-sama mencerminkan foto ponsel warga seperti pemakaian nyata, dan keduanya berasal dari distribusi yang sama",
+        "Test set tidak diperlukan bila dev set sudah besar"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dev dan test adalah cermin masa depan yang ingin dimenangkan, bukan cermin data yang paling mudah didapat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membedakan distribusi dev dan test; perbedaan itu membuat diagnosis sumber masalah menjadi kabur."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila dev dan test sedistribusi, performa dev bagus tetapi test jelek berarti jelas overfit ke dev. Bila distribusinya beda, kesimpulan itu tidak bisa ditarik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mencampur semua data lalu membagi acak. Dev akan didominasi distribusi yang salah dan tim mengoptimasi hal yang keliru."
+        }
+      ],
+      "explain": "Dev dan test set harus mencerminkan distribusi target pemakaian nyata, dalam hal ini foto ponsel warga, dan keduanya harus berasal dari distribusi yang sama. Data latih boleh berasal dari distribusi lain yang lebih melimpah. Dengan dev dan test sedistribusi, selisih performa keduanya bisa didiagnosis dengan bersih, misalnya sebagai overfit ke dev set. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-027",
+      "subtest": "strategi",
+      "topic": "metrik-tunggal",
+      "stem": "Tim deteksi dokumen palsu berdebat antara precision dan recall; setiap perubahan model menaikkan satu metrik dan menurunkan yang lain sehingga keputusan selalu buntu. Langkah strategi yang dianjurkan adalah …",
+      "options": [
+        "Melaporkan kedua metrik dan membiarkan pimpinan memilih tiap kali",
+        "Menggabungkan precision dan recall menjadi satu metrik angka tunggal, misalnya F1, sebagai patokan optimasi utama",
+        "Memilih metrik yang angkanya paling besar agar laporan terlihat bagus",
+        "Berhenti mengukur dan mengandalkan penilaian visual contoh hasil",
+        "Mengoptimasi precision dan recall bergantian tiap minggu"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Keputusan cepat butuh satu angka penentu; dua angka yang saling tarik membuat setiap iterasi jadi perdebatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi memilih angka terbesar; itu mempercantik laporan, bukan memperbaiki model."
+        },
+        {
+          "lens": "logika",
+          "text": "F1 adalah rata-rata harmonik precision dan recall, sehingga satu angka mewakili tukar-menukar keduanya dan tim bisa membandingkan model secara tegas."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: merasa melaporkan banyak metrik berarti lebih teliti. Tanpa metrik utama, tidak ada kriteria jelas model mana yang lebih baik."
+        }
+      ],
+      "explain": "Menetapkan satu metrik angka tunggal mempercepat loop iterasi: setiap ide bisa dinilai naik atau turun secara tegas. Precision dan recall lazim digabung menjadi F1. Kriteria lain yang penting tetapi cukup memenuhi ambang, seperti kecepatan, diperlakukan sebagai metrik satisficing, bukan ikut dioptimasi tanpa batas. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-028",
+      "subtest": "strategi",
+      "topic": "satisficing-metric",
+      "stem": "Model verifikasi wajah untuk layanan publik harus menjawab dalam waktu maksimal 100 milidetik dan seakurat mungkin. Pembagian peran metrik yang benar adalah …",
+      "options": [
+        "Kecepatan dan akurasi sama-sama dioptimasi tanpa batas",
+        "Akurasi menjadi metrik satisficing dan kecepatan dioptimasi secepat-cepatnya",
+        "Kedua metrik digabung menjadi rata-rata sederhana",
+        "Hanya kecepatan yang diukur karena akurasi sulit dihitung",
+        "Kecepatan menjadi metrik satisficing dengan ambang 100 milidetik, akurasi menjadi metrik optimizing yang dimaksimalkan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bedakan kriteria yang cukup dipenuhi ambangnya dan kriteria yang ingin didorong setinggi mungkin."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi mengoptimasi keduanya tanpa batas; tukar-menukarnya membuat tidak ada keputusan yang tegas."
+        },
+        {
+          "lens": "logika",
+          "text": "Di bawah 100 milidetik pengguna tidak merasakan beda berarti, jadi kecepatan cukup memenuhi ambang. Akurasi yang terus memberi nilai untuk dimaksimalkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengejar kecepatan ekstrem mengorbankan akurasi, padahal melewati ambang kebutuhan tidak menambah manfaat layanan."
+        }
+      ],
+      "explain": "Metrik optimizing adalah satu angka yang dimaksimalkan, di sini akurasi. Metrik satisficing cukup memenuhi ambang yang ditetapkan, di sini waktu jawab maksimal 100 milidetik. Pembagian ini membuat tim fokus mendorong akurasi selama batas kecepatan tidak dilanggar, tanpa membuang usaha mempercepat model jauh melampaui kebutuhan. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-029",
+      "subtest": "strategi",
+      "topic": "error-analysis",
+      "stem": "Error rate model di dev set adalah 10 persen. Tim memeriksa manual 100 contoh yang salah klasifikasi dan menemukan 30 di antaranya adalah foto buram. Kesimpulan kuantitatif yang benar adalah …",
+      "options": [
+        "Memperbaiki foto buram pasti menurunkan error rate menjadi 0 persen",
+        "Foto buram menyumbang 30 persen dari seluruh data dev",
+        "Bila semua error foto buram berhasil diperbaiki, error rate paling banyak turun dari 10 persen menjadi sekitar 7 persen",
+        "Error rate akan turun menjadi 3 persen karena 30 dari 100 contoh diperbaiki",
+        "Kategori foto buram tidak layak diprioritaskan karena hanya 30 contoh"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Persentase kategori di antara error adalah batas atas keuntungan memperbaikinya, bukan janji hasil akhir."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap 30 contoh sama dengan 30 persen seluruh data; penyebutnya adalah contoh yang salah, bukan semua data."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiga puluh persen dari error sebesar 10 persen adalah 3 poin persen. Menghilangkan semuanya menyisakan error sekitar 7 persen."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: membaca hasil error analysis sebagai kepastian. Angka itu batas atas untuk menentukan prioritas, realisasinya biasanya lebih kecil."
+        }
+      ],
+      "explain": "Dari 100 error yang diperiksa, 30 persen berkategori foto buram. Error rate total 10 persen, jadi kategori itu menyumbang paling banyak 0,30 kali 10 persen sama dengan 3 poin persen. Memperbaiki semuanya secara sempurna menurunkan error rate ke sekitar 7 persen, bukan ke nol. Inilah cara error analysis memberi batas atas manfaat tiap kategori untuk menentukan prioritas kerja. Jawaban C.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-030",
+      "subtest": "strategi",
+      "topic": "bias-variance-praktis",
+      "stem": "Model klasifikasi memiliki training error 1 persen dan dev error 11 persen, sedangkan performa manusia terbaik pada tugas yang sama adalah error 0,5 persen. Diagnosis utama dan resep yang tepat adalah …",
+      "options": [
+        "Masalah utama variance; tambah data latih, perkuat regularisasi, atau hentikan pelatihan lebih awal",
+        "Masalah utama bias; perbesar model dan kurangi regularisasi",
+        "Model sudah optimal karena training error mendekati performa manusia",
+        "Data dev pasti salah label semua; ganti dev set",
+        "Tambah fitur acak agar model lebih fleksibel"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bandingkan dua selisih: training error terhadap manusia menunjukkan bias, dev terhadap training menunjukkan variance."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi memperbesar model; model sudah nyaris sempurna di data latih, masalahnya generalisasi ke data baru."
+        },
+        {
+          "lens": "logika",
+          "text": "Selisih training ke manusia hanya 0,5 poin persen, sedangkan selisih dev ke training 10 poin persen. Jurang besar kedua itulah penyakitnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: hanya melihat dev error yang tinggi lalu menyimpulkan model kurang pintar. Tanpa membandingkan training error, diagnosisnya bisa terbalik."
+        }
+      ],
+      "explain": "Avoidable bias kira-kira training error dikurangi optimal error, yaitu 1 persen dikurangi 0,5 persen sama dengan 0,5 poin persen, kecil. Variance kira-kira dev error dikurangi training error, yaitu 11 persen dikurangi 1 persen sama dengan 10 poin persen, besar. Jadi masalahnya variance: tambah data, regularisasi, dropout, atau early stopping. Memperbesar model justru memperparah. Jawaban A.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-031",
+      "subtest": "strategi",
+      "topic": "performa-manusia",
+      "stem": "Untuk tugas membaca hasil rontgen, dokter junior mencapai error 10 persen, dokter senior 3 persen, dan tim dokter yang berdiskusi mencapai 2 persen. Menurut strategi ML yang baik, human-level performance yang dipakai sebagai pembanding adalah …",
+      "options": [
+        "10 persen, karena mewakili pengguna rata-rata",
+        "Rata-rata ketiganya, sekitar 5 persen",
+        "2 persen, karena human-level adalah performa terbaik yang bisa dicapai manusia dan mengestimasi optimal error",
+        "0 persen, karena manusia pada prinsipnya tidak boleh salah",
+        "3 persen, karena senior adalah standar profesi"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pembanding manusia dipakai untuk mengestimasi batas error terendah yang mungkin, jadi yang diambil adalah capaian terbaiknya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi rata-rata dan pengguna biasa; keduanya meremehkan batas yang sebenarnya bisa dicapai."
+        },
+        {
+          "lens": "logika",
+          "text": "Selisih training error terhadap batas optimal menunjukkan avoidable bias. Batas itu didekati performa manusia terbaik, bukan yang rata-rata."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: memakai performa manusia rata-rata membuat tim berhenti terlalu dini karena merasa sudah menyamai manusia."
+        }
+      ],
+      "explain": "Human-level performance didefinisikan sebagai performa terbaik yang dapat dicapai manusia, di sini tim dokter berdiskusi dengan error 2 persen. Angka ini mengestimasi optimal atau Bayes error rate, sehingga selisih training error terhadapnya menunjukkan avoidable bias yang masih bisa diperbaiki. Memakai dokter junior akan membuat target tampak sudah tercapai padahal masih jauh. Jawaban C.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-032",
+      "subtest": "strategi",
+      "topic": "data-mismatch",
+      "stem": "Data latih berasal dari kamera pengawas kota A, sedangkan dev dan test dari kota B. Training error 2 persen tetapi dev error 12 persen. Tim ingin tahu apakah jurang itu karena variance atau karena perbedaan distribusi data. Alat diagnosis yang tepat adalah …",
+      "options": [
+        "Menambah data latih dari kota A sebanyak-banyaknya lalu melihat apakah dev error ikut turun",
+        "Mengganti dev set dengan data kota A agar angka error terlihat membaik",
+        "Menghitung ulang akurasi model dengan metrik penilaian yang berbeda",
+        "Menghapus contoh-contoh dev yang paling sulit agar perbandingan terasa adil",
+        "Membuat training-dev set berdistribusi sama dengan data latih tetapi tidak dipakai melatih, lalu membandingkan error-nya"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Untuk memisahkan dua penyebab, perlu satu set pembanding tambahan yang distribusinya sama dengan data latih tetapi tidak pernah dilatih."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi mengganti dev set; itu menyembunyikan masalah distribusi target, bukan mendiagnosisnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila error training-dev jauh di atas training error, masalahnya variance. Bila error dev jauh di atas training-dev, selisihnya adalah data mismatch."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menyimpulkan variance hanya dari jurang training ke dev, padahal distribusi latih dan dev memang berbeda."
+        }
+      ],
+      "explain": "Training-dev set diambil dari distribusi yang sama dengan data latih tetapi disisihkan dari pelatihan. Selisih training error ke training-dev error mengukur variance, sedangkan selisih training-dev error ke dev error mengukur data mismatch. Tanpa set tambahan ini, kedua penyebab tercampur dalam satu jurang angka dan resep perbaikannya bisa salah arah. Jawaban E.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-033",
+      "subtest": "strategi",
+      "topic": "precision-recall-hitung",
+      "stem": "Model penanda berkas bermasalah menghasilkan confusion matrix: true positive 80, false positive 20, false negative 40, true negative 860. Nilai precision dan recall model adalah …",
+      "options": [
+        "Precision 0,67 dan recall 0,80",
+        "Precision 0,80 dan recall 0,67",
+        "Precision 0,80 dan recall 0,80",
+        "Precision 0,94 dan recall 0,67",
+        "Precision 0,67 dan recall 0,94"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Precision bertanya dari yang ditandai positif berapa yang benar; recall bertanya dari yang benar-benar positif berapa yang tertangkap."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memakai true negative besar untuk mempercantik angka; itu wilayah akurasi, bukan precision dan recall."
+        },
+        {
+          "lens": "logika",
+          "text": "Precision sama dengan 80 dibagi (80 tambah 20). Recall sama dengan 80 dibagi (80 tambah 40)."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan klasik: tertukar penyebut precision dan recall. Ingat precision penyebutnya prediksi positif, recall penyebutnya positif asli."
+        }
+      ],
+      "explain": "Precision sama dengan TP dibagi (TP tambah FP) sama dengan 80 dibagi 100 sama dengan 0,80. Recall sama dengan TP dibagi (TP tambah FN) sama dengan 80 dibagi 120 sama dengan 0,67. True negative 860 tidak masuk kedua rumus itu; ia hanya menggelembungkan akurasi menjadi 94 persen, angka yang menipu untuk tugas penandaan seperti ini. Jawaban B.",
+      "targetSec": 75
+    },
+    {
+      "id": "ds-mlk-034",
+      "subtest": "strategi",
+      "topic": "data-tambahan",
+      "stem": "Learning curve menunjukkan training error 2 persen dan dev error 9 persen, dan kurva dev masih menurun seiring penambahan data latih, sedangkan performa manusia berada di error 1 persen. Keputusan yang paling beralasan adalah …",
+      "options": [
+        "Berhenti menambah data karena training error sudah dekat performa manusia",
+        "Memperkecil model agar training error naik menyamai dev error",
+        "Mengganti metrik agar jurang training dan dev tidak terlihat",
+        "Menambah data latih berdistribusi target, karena masalah utamanya variance dan kurva dev belum mendatar",
+        "Menghapus data latih tersulit agar kurva tampak lebih baik"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jurang dev terhadap training yang besar menandakan variance, dan kurva dev yang masih menurun menandakan data tambahan masih memberi manfaat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi memperkecil model sebagai obat utama; regularisasi dan data tambahan lebih dianjurkan daripada mengecilkan kapasitas."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila kurva dev sudah mendatar jauh di atas target, data tambahan tidak akan menolong. Di sini kurva masih menurun, jadi data adalah tuas yang bekerja."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menambah data untuk semua masalah. Bila avoidable bias yang besar, data tambahan nyaris tidak membantu; modelnya yang harus diperbaiki."
+        }
+      ],
+      "explain": "Training error 2 persen dekat performa manusia 1 persen berarti avoidable bias kecil, sedangkan dev error 9 persen menunjukkan variance besar. Karena kurva dev masih menurun saat data bertambah, menambah data latih yang sesuai distribusi target adalah langkah yang tepat. Sebaliknya, bila masalahnya bias, data tambahan tidak menyelesaikan apa-apa. Jawaban D.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-035",
+      "subtest": "strategi",
+      "topic": "roc-auc",
+      "stem": "Model penilaian risiko kredit memiliki ROC-AUC sebesar 0,90. Interpretasi yang benar adalah …",
+      "options": [
+        "Ada peluang 90 persen skor pemohon gagal bayar lebih tinggi daripada skor pemohon lancar bila keduanya diambil acak",
+        "Model mengklasifikasi 90 persen dari seluruh pemohon dengan benar pada ambang keputusan 0,5",
+        "Sebanyak 90 persen pemohon yang ditolak model sebenarnya memang akan gagal bayar",
+        "Model hanya membuat kesalahan pada 10 persen kasus yang paling sulit dinilai",
+        "Ambang keputusan terbaik untuk model ini adalah skor sebesar 0,90"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "AUC mengukur kualitas pengurutan skor, bukan ketepatan pada satu ambang tertentu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi akurasi pada ambang tertentu; AUC justru merangkum semua ambang sekaligus."
+        },
+        {
+          "lens": "logika",
+          "text": "Kurva ROC memplot true positive rate terhadap false positive rate untuk semua ambang; luas di bawahnya setara peluang pasangan acak terurut dengan benar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: membaca AUC sebagai akurasi. Model ber-AUC tinggi tetap bisa buruk pada ambang yang dipilih sembarangan."
+        }
+      ],
+      "explain": "ROC-AUC 0,90 berarti bila diambil satu pemohon gagal bayar dan satu pemohon lancar secara acak, ada peluang 90 persen model memberi skor risiko lebih tinggi kepada yang gagal bayar. Ini ukuran kualitas ranking lintas semua ambang, bukan akurasi pada ambang 0,5 dan bukan precision. Ambang operasional tetap harus dipilih terpisah sesuai biaya kesalahan. Jawaban A.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-036",
+      "subtest": "strategi",
+      "topic": "mcc",
+      "stem": "Mengapa Matthews correlation coefficient (MCC) sering dianjurkan untuk menilai klasifikasi dengan kelas sangat imbalanced?",
+      "options": [
+        "Karena nilai MCC selalu lebih besar daripada akurasi pada data imbalanced",
+        "Karena MCC dapat dihitung tanpa memerlukan confusion matrix sama sekali",
+        "Karena MCC hanya menghitung true positive sehingga fokus penuh ke kelas langka",
+        "Karena MCC mengabaikan true negative yang jumlahnya sangat besar",
+        "Karena MCC memakai keempat sel confusion matrix: 1 untuk prediksi sempurna, 0 untuk tebakan acak, minus 1 untuk terbalik total"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari metrik yang memperhitungkan semua jenis keputusan benar dan salah sekaligus dalam satu angka berentang jelas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mengabaikan sebagian sel confusion matrix; kekuatan metrik ini justru memakai semuanya."
+        },
+        {
+          "lens": "logika",
+          "text": "MCC adalah korelasi antara label asli dan prediksi. Model yang selalu menebak mayoritas mendapat MCC sekitar 0, bukan angka menipu seperti akurasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira metrik imbalanced cukup fokus ke kelas langka. MCC tetap menghukum kesalahan di kedua kelas secara seimbang."
+        }
+      ],
+      "explain": "MCC memakai TP, TN, FP, dan FN sekaligus dalam satu koefisien korelasi berentang minus 1 sampai 1. Nilai 1 berarti sempurna, 0 setara tebakan acak, minus 1 berarti prediksi selalu terbalik. Model malas yang selalu menebak kelas mayoritas memperoleh MCC mendekati 0, sehingga MCC jujur untuk data imbalanced di mana akurasi menipu. Jawaban E.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-037",
+      "subtest": "strategi",
+      "topic": "cross-validation",
+      "stem": "Dataset klasifikasi berisi 10 persen kelas positif. Saat melakukan k-fold cross-validation, praktik yang dianjurkan adalah stratified k-fold karena …",
+      "options": [
+        "Stratifikasi membuat setiap lipatan berisi salinan data yang sama persis",
+        "Stratifikasi menghilangkan kebutuhan akan data uji terpisah untuk selamanya",
+        "Setiap lipatan mempertahankan proporsi kelas sekitar 10 persen positif sehingga skor antar lipatan sebanding",
+        "Stratifikasi mempercepat pelatihan karena jumlah data yang dipakai lebih sedikit",
+        "Stratifikasi menjamin model yang dihasilkan tidak akan mengalami overfit"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pembagian acak biasa bisa menghasilkan lipatan yang proporsi kelasnya menyimpang jauh, apalagi kelas positifnya langka."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi jaminan tidak overfit; tidak ada skema pembagian data yang memberi jaminan seperti itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan proporsi kelas yang dijaga di tiap lipatan, setiap putaran penilaian mewakili distribusi keseluruhan dan rata-rata skornya lebih dapat dipercaya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengira cross-validation menggantikan test set akhir. Untuk laporan akhir tetap perlu data uji yang tidak disentuh selama pengembangan."
+        }
+      ],
+      "explain": "Stratified k-fold menjaga proporsi kelas di setiap lipatan mendekati proporsi keseluruhan, di sini sekitar 10 persen positif. Tanpa stratifikasi, lipatan tertentu bisa nyaris tanpa contoh positif sehingga skornya liar dan rata-rata cross-validation menyesatkan. Stratifikasi tidak menjamin bebas overfit dan tidak menghapus kebutuhan test set akhir. Jawaban C.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-038",
+      "subtest": "strategi",
+      "topic": "nested-cv",
+      "stem": "Seorang analis memilih hyperparameter terbaik berdasarkan skor cross-validation, lalu melaporkan skor cross-validation terbaik itu sebagai estimasi performa model. Kelemahan cara ini dan perbaikan yang benar adalah …",
+      "options": [
+        "Skor itu optimistis karena data yang sama dipakai memilih dan menilai; gunakan nested cross-validation dengan loop dalam untuk tuning dan loop luar untuk penilaian",
+        "Skor itu pesimistis karena model dilatih dengan data lebih sedikit; laporkan saja apa adanya",
+        "Tidak ada kelemahan selama jumlah lipatannya cukup banyak",
+        "Kelemahannya hanya soal kecepatan; gunakan lipatan yang lebih sedikit",
+        "Perbaikannya adalah memilih hyperparameter secara acak agar adil"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Memilih yang terbaik dari banyak percobaan lalu melaporkan nilai terbaiknya selalu menggelembungkan estimasi, seperti memilih nilai ujian tertinggi sebagai rata-rata kemampuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menambah lipatan; masalahnya bukan jumlah lipatan melainkan pemakaian data yang sama untuk memilih dan menilai."
+        },
+        {
+          "lens": "logika",
+          "text": "Loop dalam memilih hyperparameter, loop luar menilai prosedur pemilihan itu pada data yang tidak ikut memilih. Hasilnya estimasi yang jujur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: merasa cross-validation otomatis jujur. Bila ia dipakai untuk seleksi, skor terbaiknya sudah terkontaminasi seleksi itu sendiri."
+        }
+      ],
+      "explain": "Ketika cross-validation dipakai memilih hyperparameter, skor terbaik yang terpilih bias optimistis karena ikut memenangkan keberuntungan acak lipatan. Nested cross-validation memisahkan peran: loop dalam melakukan tuning, loop luar menilai keseluruhan prosedur pada data yang tidak terlibat pemilihan. Alternatifnya, sisihkan test set akhir yang benar-benar tidak disentuh. Jawaban A.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-039",
+      "subtest": "strategi",
+      "topic": "mcnemar",
+      "stem": "Dua model klasifikasi diuji pada test set yang sama dan akurasinya berbeda tipis. Uji statistik yang tepat untuk menilai apakah perbedaan itu bermakna adalah …",
+      "options": [
+        "Uji-t dua sampel bebas atas akurasi kedua model",
+        "Korelasi Pearson antara skor probabilitas kedua model",
+        "Uji chi-square atas distribusi label test set",
+        "Uji McNemar, yang fokus pada contoh di mana kedua model berbeda pendapat: satu benar dan yang lain salah",
+        "Perbandingan visual kurva learning kedua model"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kedua model menilai contoh yang sama persis, jadi perbandingannya berpasangan dan hanya contoh yang diperselisihkan yang memberi informasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi sampel bebas; data kedua model tidak bebas karena berasal dari test set yang sama."
+        },
+        {
+          "lens": "logika",
+          "text": "Contoh yang sama-sama benar atau sama-sama salah tidak membedakan kedua model. McNemar menguji apakah keunggulan pada contoh yang berbeda pendapat cukup besar dibanding peluang acak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menyimpulkan model lebih baik hanya karena akurasinya unggul tipis. Selisih kecil bisa murni kebetulan."
+        }
+      ],
+      "explain": "Uji McNemar dirancang untuk membandingkan dua pengklasifikasi pada data uji yang sama. Ia hanya memakai contoh diskordan, yaitu yang dijawab benar oleh satu model dan salah oleh model lain, lalu menguji apakah ketimpangan jumlahnya melebihi yang diharapkan dari peluang acak. Contoh yang disepakati kedua model tidak memberi informasi pembeda. Jawaban D.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-040",
+      "subtest": "strategi",
+      "topic": "end-to-end",
+      "stem": "Kapan pendekatan end-to-end learning, yaitu satu model langsung dari input mentah ke output akhir, paling mungkin mengalahkan pipeline komponen buatan tangan?",
+      "options": [
+        "Ketika data berlabel sangat sedikit sehingga pengetahuan domain harus disuntikkan manual",
+        "Ketika data berlabel untuk pasangan input dan output akhir melimpah, sehingga model bisa mempelajari representasi antara sendiri",
+        "Ketika setiap tahap pipeline wajib bisa diaudit satu per satu oleh regulator",
+        "Ketika input berupa tabel kecil dengan fitur yang sudah sangat bermakna",
+        "Ketika waktu pelatihan harus sesingkat mungkin"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model end-to-end mengganti pengetahuan buatan tangan dengan belajar dari data; ia menang bila data untuk belajar itu cukup banyak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi data sedikit; di situlah komponen buatan tangan justru menjadi subsidi informasi yang berharga."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan data input-output yang melimpah, representasi antara yang dipelajari model sering melampaui rancangan manual, seperti pada pengenalan suara modern."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menganggap end-to-end selalu lebih modern dan lebih baik. Tanpa data cukup, ia kalah dari pipeline yang memanfaatkan pengetahuan domain."
+        }
+      ],
+      "explain": "End-to-end learning menang bila data berlabel pasangan input dan output akhir melimpah, karena model bebas mempelajari representasi antara yang optimal, melampaui komponen buatan tangan seperti ekstraksi fitur manual. Bila data sedikit, pengetahuan domain dalam pipeline komponen adalah subsidi informasi yang membuat pendekatan bertahap lebih unggul dan lebih mudah diaudit. Jawaban B.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-041",
+      "subtest": "ml",
+      "topic": "gradient-boosting-xgboost",
+      "stem": "Sebuah tim memakai XGBoost untuk memprediksi keterlambatan pembayaran retribusi. Rekan tim bertanya apa beda mendasar gradient boosting dibanding random forest. Penjelasan yang paling tepat adalah …",
+      "options": [
+        "Gradient boosting membangun pohon secara berurutan, tiap pohon baru memperbaiki sisa kesalahan gabungan sebelumnya",
+        "Gradient boosting membangun semua pohon sekaligus dari sampel acak lalu mengambil suara terbanyak",
+        "Gradient boosting hanya memakai satu pohon sangat dalam yang dipangkas dengan regularisasi",
+        "Gradient boosting mengganti pohon keputusan dengan regresi linear berbobot adaptif",
+        "Gradient boosting melatih pohon pada label yang diacak agar model tidak overfit"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat kata kuncinya: boosting = berurutan dan saling memperbaiki; bagging/random forest = paralel dan dirata-rata."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyebut sampel acak dan suara terbanyak, itu ciri random forest, bukan boosting."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap pohon baru dipasang pada gradien negatif loss, yaitu arah perbaikan kesalahan model gabungan sejauh ini, lalu ditambahkan dengan bobot kecil (learning rate)."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira semua ensemble pohon bekerja dengan cara yang sama, padahal urutan dan target latihnya berbeda."
+        }
+      ],
+      "explain": "Gradient boosting bersifat sekuensial: model awal sederhana, lalu pohon berikutnya fokus pada contoh yang masih salah prediksi. XGBoost menambahkan regularisasi dan optimasi kecepatan di atas ide ini. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-042",
+      "subtest": "ml",
+      "topic": "histogram-boosting",
+      "stem": "Dataset pelatihan berisi 2 juta baris dan 60 fitur numerik. Model gradient boosting klasik terasa sangat lambat mencari titik potong terbaik. Teknik histogram-based boosting mempercepat terutama dengan cara …",
+      "options": [
+        "Menghapus separuh baris data secara acak sebelum pelatihan dimulai",
+        "Mengubah semua fitur numerik menjadi kategori teks berurutan",
+        "Melatih model hanya pada fitur dengan korelasi tertinggi terhadap target",
+        "Mengelompokkan nilai fitur ke dalam sejumlah bin, lalu mencari titik potong hanya antarbin",
+        "Mengganti pohon keputusan dengan jaringan saraf satu lapis tersembunyi"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya memberi petunjuk: histogram berarti nilai dikelompokkan ke bin-bin seperti batang grafik distribusi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuang data atau mengganti jenis model; teknik ini tetap pohon boosting, hanya cara mencari split yang dipercepat."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan misalnya 255 bin per fitur, kandidat titik potong menyusut dari jutaan nilai unik menjadi ratusan batas bin, dan statistik gradien per bin bisa dijumlahkan cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira binning membuang banyak akurasi, padahal kehilangan presisinya kecil dibanding kecepatan yang didapat."
+        }
+      ],
+      "explain": "Histogram-based gradient boosting (misalnya LightGBM dan HistGradientBoosting) membin nilai fitur lebih dulu sehingga pencarian split jauh lebih murah pada data besar. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-043",
+      "subtest": "ml",
+      "topic": "gaussian-mixture-em",
+      "stem": "Analis mengelompokkan pelanggan memakai Gaussian Mixture Model, bukan k-means. Satu pelanggan hasilnya 0,7 untuk klaster hemat dan 0,3 untuk klaster boros. Arti hasil itu dan cara model belajarnya adalah …",
+      "options": [
+        "Pelanggan pasti masuk klaster hemat; angka 0,3 adalah galat pengukuran yang diabaikan",
+        "Angka itu jarak pelanggan ke pusat klaster; model belajar dengan meminimalkan jarak total",
+        "Pelanggan terduplikasi ke dua klaster; model belajar dengan menyalin data yang ambigu",
+        "Hasil itu menunjukkan model gagal konvergen dan harus diganti k-means",
+        "Model memberi peluang keanggotaan lunak; parameter diperbarui bergantian lewat langkah E dan M (EM)"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ciri khas mixture model: keanggotaan berupa probabilitas, bukan label keras satu klaster."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memperlakukan angka sebagai jarak atau galat; jumlahnya 1, tanda distribusi peluang."
+        },
+        {
+          "lens": "logika",
+          "text": "Langkah E menghitung tanggung jawab tiap komponen untuk tiap titik, langkah M memperbarui rata-rata dan kovarians berbobot tanggung jawab itu, diulang sampai stabil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: memaksa hasil lunak menjadi label keras lalu membuang informasi ketidakpastiannya."
+        }
+      ],
+      "explain": "GMM memodelkan data sebagai campuran distribusi Gaussian dan dilatih dengan algoritma EM, sehingga tiap titik punya probabilitas keanggotaan tiap klaster. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-044",
+      "subtest": "ml",
+      "topic": "tsne-vs-pca",
+      "stem": "Seorang analis membuat plot t-SNE dari data pelanggan dan menyimpulkan jarak antar dua gugus yang jauh berarti kedua segmen sangat berbeda, lalu mengukur jarak itu untuk laporan. Kesimpulan yang benar adalah …",
+      "options": [
+        "Benar, jarak antargugus di t-SNE sebanding dengan jarak asli di ruang fitur",
+        "Salah, t-SNE menjaga kedekatan tetangga lokal; jarak dan ukuran gugus antarkelompok tidak bisa ditafsirkan harfiah",
+        "Benar, asalkan perplexity diatur besar agar struktur global terjaga",
+        "Salah, karena t-SNE hanya boleh dipakai untuk data teks, bukan pelanggan",
+        "Benar, karena t-SNE adalah pengembangan PCA yang mempertahankan varians global"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "t-SNE dirancang menonjolkan siapa bertetangga dengan siapa, bukan peta jarak yang akurat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyamakan t-SNE dengan PCA; PCA mempertahankan varians global, t-SNE tidak."
+        },
+        {
+          "lens": "logika",
+          "text": "t-SNE meminimalkan perbedaan distribusi tetangga lokal antara ruang asal dan ruang plot, sehingga struktur global seperti jarak antargugus bisa terdistorsi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membaca plot t-SNE seperti peta geografis dan menarik kesimpulan dari jarak antargugus."
+        }
+      ],
+      "explain": "Untuk struktur global dan jarak yang bermakna gunakan PCA; t-SNE cocok untuk melihat gugus lokal secara kualitatif saja. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-045",
+      "subtest": "ml",
+      "topic": "isolation-forest-anomali",
+      "stem": "Tim audit ingin menandai transaksi pengadaan yang menyimpang tanpa label penipuan historis. Mereka memakai Isolation Forest. Prinsip kerjanya adalah …",
+      "options": [
+        "Mengelompokkan transaksi normal lalu menandai yang paling jauh dari pusat klaster terbesar",
+        "Melatih klasifikasi penipuan dari label yang dibuat dengan aturan manual",
+        "Memisahkan titik dengan potongan acak berulang; titik anomali terisolasi dalam sedikit langkah",
+        "Menghitung jarak ke tetangga terdekat dan menandai yang jaraknya nol",
+        "Merekonstruksi transaksi dengan autoencoder lalu mengukur galat rekonstruksi"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya: isolation = mengisolasi. Titik yang sendirian mudah dipisahkan dari kerumunan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang butuh label penipuan; metode ini tanpa pengawasan, tidak memakai label."
+        },
+        {
+          "lens": "logika",
+          "text": "Pohon acak memotong ruang fitur berulang kali; titik anomali yang jauh dari kerumunan terpisah dalam jalur pendek, dan skor anomali diambil dari rata-rata panjang jalur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira semua deteksi anomali berbasis jarak ke pusat klaster, padahal di sini berbasis kemudahan diisolasi."
+        }
+      ],
+      "explain": "Isolation Forest efektif untuk anomali tanpa label karena titik menyimpang terisolasi lebih cepat oleh potongan acak dibanding titik normal yang rapat. Jawaban C.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-046",
+      "subtest": "ml",
+      "topic": "kalibrasi-probabilitas",
+      "stem": "Model risiko menandai 100 berkas dengan probabilitas bermasalah 0,8, tetapi ternyata hanya 55 berkas yang benar-benar bermasalah. Penilaian dan perbaikan yang tepat adalah …",
+      "options": [
+        "Model terkalibrasi baik karena 55 lebih dari separuh dari 100 berkas",
+        "Model kurang percaya diri; probabilitasnya perlu dinaikkan mendekati 1",
+        "Model pasti overfit; satu-satunya obat adalah menambah kedalaman pohon",
+        "Probabilitas tidak perlu sesuai kenyataan selama urutan peringkat berkas benar",
+        "Model terlalu percaya diri (overconfident); lakukan kalibrasi misalnya Platt scaling atau isotonic regression pada data validasi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalibrasi berarti: dari berkas yang disebut berpeluang 80%, sekitar 80 dari 100 benar-benar kejadian."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang bilang ini baik-baik saja; 55 dari 100 jauh dari janji 80 dari 100."
+        },
+        {
+          "lens": "logika",
+          "text": "Kalibrasi memetakan skor mentah model menjadi probabilitas yang sesuai frekuensi kejadian sebenarnya, dipelajari dari data validasi yang tidak dipakai melatih model dasar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: hanya mengejar AUC atau peringkat, padahal keputusan berbasis ambang probabilitas butuh angka yang jujur."
+        }
+      ],
+      "explain": "Probabilitas 0,8 yang hanya terbukti 55% menunjukkan overconfidence; kalibrasi ulang membuat angka probabilitas bisa dipercaya untuk keputusan. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-047",
+      "subtest": "ml",
+      "topic": "shap-interpretabilitas",
+      "stem": "Pimpinan meminta penjelasan kenapa model menolak satu permohonan kredit tertentu. Analis memakai nilai SHAP. Penjelasan SHAP yang benar adalah …",
+      "options": [
+        "SHAP membagi selisih prediksi permohonan ini dari rata-rata menjadi sumbangan tiap fitur, positif dan negatif",
+        "SHAP menunjukkan fitur terpenting secara global untuk semua permohonan",
+        "SHAP membuktikan fitur penyebab penolakan secara kausal",
+        "SHAP mengganti model rumit dengan pohon keputusan sederhana yang setara",
+        "SHAP hanya bisa dipakai untuk model linear, bukan model pohon"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "SHAP itu penjelasan per kasus: kenapa prediksi orang ini menyimpang dari rata-rata."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi global dan kausal; SHAP menjelaskan model, bukan membuktikan sebab-akibat di dunia nyata."
+        },
+        {
+          "lens": "logika",
+          "text": "Berbasis nilai Shapley dari teori permainan, SHAP menjumlahkan sumbangan tiap fitur hingga tepat sama dengan selisih prediksi dari nilai dasar rata-rata."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membaca sumbangan fitur sebagai bukti kausal, padahal fitur berkorelasi bisa berbagi sumbangan."
+        }
+      ],
+      "explain": "SHAP memberi atribusi aditif per prediksi sehingga alasan penolakan satu permohonan bisa dirinci per fitur, tanpa mengklaim kausalitas. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-048",
+      "subtest": "ml",
+      "topic": "time-series-leakage",
+      "stem": "Model peramalan permintaan layanan memakai fitur rata-rata 7 hari terakhir, tetapi saat pelatihan rata-rata itu dihitung termasuk hari yang sedang diprediksi. Akibat dan perbaikan yang tepat adalah …",
+      "options": [
+        "Tidak masalah, karena rata-rata 7 hari selalu lebih stabil daripada nilai harian",
+        "Model menjadi kurang akurat karena fitur terlalu halus; pakai nilai hari yang sama saja",
+        "Perbaikan cukup dengan mengacak urutan baris sebelum membagi data latih dan uji",
+        "Terjadi kebocoran temporal: fitur mengandung informasi masa depan; geser fitur (lag) agar hanya memakai data sebelum hari prediksi",
+        "Kebocoran hanya terjadi pada data teks, bukan deret waktu"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Aturan deret waktu: saat memprediksi hari ini, hanya data sampai kemarin yang boleh dipakai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi mengacak baris; mengacak deret waktu justru menghancurkan urutan dan memperparah kebocoran."
+        },
+        {
+          "lens": "logika",
+          "text": "Fitur yang memuat target hari yang sama membuat model menghafal jawaban; di produksi informasi itu belum ada sehingga performa anjlok. Solusinya lag dan pembagian data menurut waktu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: membagi data deret waktu secara acak seperti data biasa, sehingga masa depan bocor ke data latih."
+        }
+      ],
+      "explain": "Kebocoran temporal membuat skor validasi menipu; fitur harus digeser ke masa lalu dan validasi mengikuti urutan waktu. Jawaban D.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-049",
+      "subtest": "ml",
+      "topic": "collaborative-filtering",
+      "stem": "Platform pelatihan ASN merekomendasikan kursus dengan collaborative filtering. Pengguna baru yang belum pernah mengambil kursus apa pun tidak mendapat rekomendasi personal. Masalah ini disebut dan diatasi dengan …",
+      "options": [
+        "Overfitting; atasi dengan menambah jumlah kursus di katalog",
+        "Cold start; atasi dengan rekomendasi berbasis konten atau popularitas sampai ada riwayat pengguna",
+        "Data leakage; atasi dengan menghapus riwayat pengguna lama",
+        "Class imbalance; atasi dengan menyeimbangkan jumlah kursus tiap kategori",
+        "Concept drift; atasi dengan melatih ulang model setiap hari"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Collaborative filtering belajar dari pola pengguna lain; pengguna tanpa riwayat tidak punya pola untuk dicocokkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang tidak berhubungan dengan ketiadaan riwayat, seperti imbalance atau leakage."
+        },
+        {
+          "lens": "logika",
+          "text": "Cold start terjadi untuk pengguna atau item baru; jalan keluarnya memakai fitur konten, pertanyaan awal, atau rekomendasi populer sebagai cadangan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira menambah data pengguna lama menyelesaikan masalah pengguna yang benar-benar baru."
+        }
+      ],
+      "explain": "Cold start adalah kelemahan klasik collaborative filtering; pendekatan hibrida berbasis konten menutup celahnya. Jawaban B.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-050",
+      "subtest": "ml",
+      "topic": "association-rules-hitung",
+      "stem": "Dari 1.000 transaksi koperasi, 500 membeli roti, 400 membeli susu, dan 200 membeli keduanya. Untuk aturan roti → susu, nilai support, confidence, dan lift berturut-turut adalah …",
+      "options": [
+        "Support 40%, confidence 20%, lift 0,5",
+        "Support 20%, confidence 50%, lift 1,25",
+        "Support 20%, confidence 40%, lift 1,0",
+        "Support 50%, confidence 40%, lift 2,0",
+        "Support 20%, confidence 40%, lift 2,0"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Support = yang membeli keduanya dibagi semua transaksi. Confidence = yang membeli keduanya dibagi pembeli roti."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi dengan support bukan 200 dari 1.000, yaitu 20%."
+        },
+        {
+          "lens": "logika",
+          "text": "Confidence 200 ÷ 500 = 40%. Lift membandingkan confidence dengan peluang dasar membeli susu 400 ÷ 1.000 = 40%, jadi lift = 40% ÷ 40% = 1,0, artinya tidak ada asosiasi khusus."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira confidence 40% berarti roti mendorong pembelian susu, padahal lift 1,0 menunjukkan keduanya bebas."
+        }
+      ],
+      "explain": "Support 20%, confidence 40%, lift 1,0; lift tepat 1 berarti membeli roti tidak mengubah peluang membeli susu. Jawaban C.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-051",
+      "subtest": "ml",
+      "topic": "semi-supervised-active",
+      "stem": "Tim punya 500 foto berlabel dan 50.000 foto tanpa label untuk klasifikasi kerusakan jalan, anggaran pelabelan tambahan terbatas. Strategi yang paling masuk akal adalah …",
+      "options": [
+        "Buang foto tanpa label karena tidak bisa dipakai melatih model apa pun",
+        "Labeli foto secara acak sampai anggaran habis, tanpa melihat isi foto",
+        "Duplikasi 500 foto berlabel seratus kali agar jumlahnya menyamai data tak berlabel",
+        "Latih model hanya dari foto tak berlabel dan abaikan label yang sudah ada",
+        "Gunakan semi-supervised learning dari data tak berlabel, dan active learning untuk memilih foto paling informatif untuk dilabeli"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dua masalah sekaligus: label sedikit dan anggaran label terbatas. Ada teknik khusus untuk masing-masing."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuang data atau melabeli buta; keduanya menyia-nyiakan sumber daya yang ada."
+        },
+        {
+          "lens": "logika",
+          "text": "Semi-supervised memanfaatkan struktur data tak berlabel, misalnya pseudo-labeling; active learning meminta label untuk contoh yang paling tidak pasti sehingga tiap label memberi informasi maksimal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: melabeli contoh acak yang kebanyakan mudah dan tidak mengajarkan hal baru ke model."
+        }
+      ],
+      "explain": "Kombinasi semi-supervised dan active learning memaksimalkan nilai data tak berlabel dan anggaran pelabelan yang terbatas. Jawaban E.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-052",
+      "subtest": "ml",
+      "topic": "hyperparameter-early-stopping",
+      "stem": "Tim menyetel hyperparameter model boosting. Mereka mempertimbangkan grid search, random search, Bayesian optimization, dan early stopping. Pernyataan yang paling tepat adalah …",
+      "options": [
+        "Random search sering lebih efisien daripada grid bila hanya sedikit hyperparameter yang berpengaruh, dan early stopping menghentikan pelatihan saat validasi berhenti membaik",
+        "Grid search selalu terbaik karena mencoba semua kombinasi tanpa kecuali",
+        "Bayesian optimization tidak memakai hasil percobaan sebelumnya sama sekali",
+        "Early stopping adalah cara memilih learning rate terbesar yang masih stabil",
+        "Hyperparameter boleh disetel langsung pada data uji agar hasilnya optimal"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat dua ide: pencarian acak efisien di ruang besar, dan berhenti saat validasi memburuk mencegah overfit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menyetel di data uji; itu kebocoran yang membuat skor akhir tidak jujur."
+        },
+        {
+          "lens": "logika",
+          "text": "Random search menjelajahi tiap hyperparameter lebih beragam daripada grid dengan anggaran sama; Bayesian memakai model pengganti dari hasil sebelumnya; early stopping memantau metrik validasi dan berhenti sebelum overfit."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menghabiskan anggaran pada grid rapat untuk hyperparameter yang ternyata tidak berpengaruh."
+        }
+      ],
+      "explain": "Random atau Bayesian search plus early stopping adalah praktik penyetelan yang efisien dan aman dari overfit. Jawaban A.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-053",
+      "subtest": "strategi",
+      "topic": "ab-testing-model",
+      "stem": "Model rekomendasi baru diuji A/B: kelompok kontrol 1.000 pengguna menghasilkan 50 konversi, kelompok perlakuan 1.000 pengguna menghasilkan 70 konversi. Kesimpulan yang paling bertanggung jawab adalah …",
+      "options": [
+        "Model baru pasti lebih baik karena konversinya naik dari 5% ke 7%",
+        "Uji harus dihentikan sekarang juga karena hasilnya sudah terlihat jelas",
+        "Kelompok perlakuan harus diberi pengguna yang lebih aktif agar hasilnya meyakinkan",
+        "Kenaikan 2 poin persen perlu diuji signifikansi statistik dan durasi cukup sebelum diputuskan rilis",
+        "Selisih 20 konversi selalu berarti signifikan pada ukuran sampel berapa pun"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Selisih terlihat belum tentu nyata; fluktuasi acak bisa menghasilkan selisih sebesar ini."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memanipulasi pembagian kelompok; pengacakan yang adil adalah syarat uji A/B."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan 1.000 pengguna per kelompok, selisih 5% ke 7% masih dalam rentang yang bisa muncul karena kebetulan; perlu uji statistik, ukuran sampel yang direncanakan, dan menjalankan uji melewati siklus mingguan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menghentikan uji begitu hasil terlihat bagus (peeking), yang menaikkan peluang kesimpulan palsu."
+        }
+      ],
+      "explain": "Kenaikan 2 poin persen adalah sinyal awal, bukan bukti; keputusan rilis menunggu signifikansi dan desain uji yang benar. Jawaban D.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-054",
+      "subtest": "strategi",
+      "topic": "shadow-deployment",
+      "stem": "Sebelum model penilaian risiko baru menggantikan model lama di produksi, tim menjalankannya dalam shadow deployment. Maksudnya adalah …",
+      "options": [
+        "Model baru melayani separuh pengguna secara acak tanpa mereka tahu",
+        "Model baru menerima salinan trafik nyata dan prediksinya dicatat, tetapi keputusan tetap dari model lama",
+        "Model baru dilatih diam-diam memakai data pengguna tanpa izin",
+        "Model lama dimatikan total selama seminggu untuk melihat dampaknya",
+        "Model baru hanya diuji pada data historis yang sudah dibersihkan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Shadow = bayangan: model baru mengikuti trafik nyata tanpa memengaruhi keputusan apa pun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memberi model baru kuasa atas pengguna; itu A/B test atau rilis bertahap, bukan shadow."
+        },
+        {
+          "lens": "logika",
+          "text": "Shadow deployment membandingkan prediksi model baru dengan model lama pada data produksi sebenarnya, menangkap masalah latensi, format data, dan distribusi tanpa risiko ke pengguna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: melompat dari validasi offline langsung ke rilis penuh tanpa melihat perilaku model pada trafik nyata."
+        }
+      ],
+      "explain": "Shadow deployment adalah tahap aman untuk memvalidasi model baru di kondisi produksi sebelum benar-benar dipakai. Jawaban B.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-055",
+      "subtest": "strategi",
+      "topic": "guardrail-metrics",
+      "stem": "Model rekomendasi baru menaikkan klik sebesar 8%, tetapi keluhan pengguna dan waktu muat halaman juga naik. Tim menolak rilis karena guardrail metrics. Maksud guardrail metrics adalah …",
+      "options": [
+        "Metrik utama yang harus dimaksimalkan sebesar-besarnya",
+        "Metrik yang hanya diukur setelah model dirilis penuh",
+        "Metrik penjaga yang tidak boleh memburuk melewati batas, meski metrik utama membaik",
+        "Metrik keamanan untuk mencegah serangan peretasan model",
+        "Metrik pengganti bila metrik utama sulit diukur"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Guardrail = pagar pembatas: boleh melaju, asal tidak keluar jalur keselamatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi metrik utama; guardrail justru metrik pendamping yang membatasi, bukan yang dikejar."
+        },
+        {
+          "lens": "logika",
+          "text": "Metrik utama mengejar tujuan, guardrail menjaga hal yang tidak boleh dikorbankan seperti keluhan, latensi, atau keadilan antar kelompok."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: merayakan kenaikan metrik utama sambil mengabaikan kerusakan di sisi lain yang tidak diukur."
+        }
+      ],
+      "explain": "Guardrail metrics memastikan perbaikan satu sisi tidak dibayar dengan kemunduran sisi lain yang penting. Jawaban C.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-mlk-056",
+      "subtest": "strategi",
+      "topic": "slice-evaluation",
+      "stem": "Akurasi keseluruhan model deteksi dokumen palsu adalah 96%, tetapi untuk dokumen dari daerah terpencil akurasinya hanya 71%. Praktik yang mengungkap masalah ini disebut …",
+      "options": [
+        "Cross-validation berlapis dengan lima lipatan acak",
+        "Kalibrasi probabilitas pada seluruh data uji",
+        "Penambahan data latih dari kelompok mayoritas",
+        "Penghapusan irisan berkinerja rendah dari data uji",
+        "Slice-based evaluation: menilai performa per irisan data seperti wilayah, perangkat, atau kelompok pengguna"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Angka rata-rata menyembunyikan kelompok yang tertinggal; masalah terlihat saat data diiris per kelompok."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menghapus irisan buruk; itu menyembunyikan masalah, bukan memperbaikinya."
+        },
+        {
+          "lens": "logika",
+          "text": "Slice-based evaluation memeriksa metrik pada subkelompok penting sehingga kegagalan terkonsentrasi tidak tertutup rata-rata keseluruhan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: puas dengan satu angka akurasi global padahal layanan gagal untuk segmen tertentu."
+        }
+      ],
+      "explain": "Evaluasi per irisan mengungkap titik lemah model yang tidak terlihat dari metrik keseluruhan. Jawaban E.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-057",
+      "subtest": "strategi",
+      "topic": "label-noise-audit",
+      "stem": "Performa model stagnan meski arsitektur diperbesar. Audit menemukan sekitar 12% label data latih salah karena kesalahan entri petugas. Langkah yang paling berdampak adalah …",
+      "options": [
+        "Membersihkan dan mengaudit label, misalnya memeriksa contoh yang paling tidak disetujui model untuk dilabeli ulang",
+        "Memperbesar model lagi sampai mampu menghafal label yang salah",
+        "Menambah epoch pelatihan agar model belajar lebih dalam dari label salah",
+        "Menghapus data uji yang labelnya berbeda dari prediksi model",
+        "Mengganti metrik evaluasi agar skor terlihat lebih tinggi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model belajar dari label; label yang salah mengajarkan hal yang salah, sebesar apa pun modelnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memoles skor atau menghafal kesalahan; akar masalahnya kualitas label."
+        },
+        {
+          "lens": "logika",
+          "text": "Label noise membatasi plafon performa; audit label terarah, misalnya meninjau contoh berloss tinggi, sering memberi kenaikan lebih besar daripada ganti arsitektur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: terus memperbesar model untuk masalah yang sebenarnya ada di data."
+        }
+      ],
+      "explain": "Kualitas label adalah fondasi; membersihkannya lebih berdampak daripada memperbesar model di atas label yang kotor. Jawaban A.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-mlk-058",
+      "subtest": "strategi",
+      "topic": "cost-sensitive-threshold",
+      "stem": "Model deteksi penipuan: melewatkan satu penipuan (FN) berbiaya Rp50 ribu, alarm palsu (FP) berbiaya Rp1 ribu. Ambang rendah menghasilkan 200 FP dan 10 FN; ambang tinggi menghasilkan 40 FP dan 60 FN. Pilihan ambang yang benar adalah …",
+      "options": [
+        "Ambang tinggi, karena jumlah FP-nya jauh lebih sedikit",
+        "Ambang yang membuat FP sama dengan FN agar seimbang",
+        "Ambang 0,5 selalu optimal untuk semua masalah klasifikasi",
+        "Ambang rendah, karena total biayanya 700 ribu berbanding 3.040 ribu pada ambang tinggi",
+        "Ambang tertinggi yang mungkin agar tidak ada alarm palsu sama sekali"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung total biaya tiap pilihan: jumlah kesalahan dikali biaya per kesalahan, lalu bandingkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang hanya melihat satu jenis kesalahan; keputusan ambang harus menimbang keduanya dengan biayanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Ambang rendah: 200 × 1 + 10 × 50 = 700 ribu. Ambang tinggi: 40 × 1 + 60 × 50 = 3.040 ribu. Karena FN jauh lebih mahal, ambang rendah menang meski FP lebih banyak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: memakai ambang bawaan 0,5 tanpa mempertimbangkan biaya kesalahan yang tidak simetris."
+        }
+      ],
+      "explain": "Ambang optimal ditentukan biaya relatif FP dan FN, bukan angka bawaan 0,5. Jawaban D.",
+      "targetSec": 70
+    },
+    {
+      "id": "ds-mlk-059",
+      "subtest": "strategi",
+      "topic": "fairness-metrics",
+      "stem": "Model seleksi bantuan menerima 40% pendaftar kelompok A dan 15% pendaftar kelompok B. Pernyataan yang tepat tentang metrik keadilan adalah …",
+      "options": [
+        "Model pasti adil karena memakai data yang sama untuk semua pendaftar",
+        "Selisih tingkat penerimaan ini melanggar demographic parity; equal opportunity memeriksa hal berbeda, yaitu tingkat penerimaan di antara yang sebenarnya layak",
+        "Demographic parity dan equal opportunity selalu menghasilkan kesimpulan yang sama",
+        "Keadilan cukup dinilai dari akurasi keseluruhan model",
+        "Selisih penerimaan membuktikan model sengaja dirancang diskriminatif"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dua metrik keadilan menanyakan hal berbeda: hasil akhir per kelompok, versus hasil di antara yang layak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyimpulkan niat diskriminasi; selisih angka adalah sinyal untuk diselidiki, bukan vonis niat."
+        },
+        {
+          "lens": "logika",
+          "text": "Demographic parity menuntut tingkat penerimaan antar kelompok setara; equal opportunity menuntut peluang diterima bagi yang benar-benar layak setara antar kelompok. Keduanya bisa bertentangan dan pilihan metrik adalah keputusan kebijakan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menganggap satu metrik keadilan berlaku universal untuk semua konteks keputusan."
+        }
+      ],
+      "explain": "Memilih metrik keadilan adalah keputusan nilai dan konteks, bukan sekadar teknis. Jawaban B.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-mlk-060",
+      "subtest": "strategi",
+      "topic": "model-card",
+      "stem": "Sebuah instansi akan memakai model prediksi dari vendor. Dokumen model card yang baik terutama berisi …",
+      "options": [
+        "Kode sumber lengkap dan bobot model agar bisa dilatih ulang",
+        "Daftar harga lisensi dan jadwal pembayaran vendor",
+        "Tujuan dan batas pemakaian, data latih, performa per kelompok, keterbatasan, dan pertimbangan etis model",
+        "Nama-nama pengguna yang datanya dipakai melatih model",
+        "Janji tertulis bahwa model tidak akan pernah salah prediksi"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model card seperti label nutrisi: memberi tahu isi, kegunaan, dan batas aman pemakaian model."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang berisi data pribadi pengguna; dokumentasi model tidak boleh membocorkan data latih per orang."
+        },
+        {
+          "lens": "logika",
+          "text": "Model card mendokumentasikan maksud pemakaian, kondisi data latih, hasil evaluasi termasuk per subkelompok, keterbatasan yang diketahui, dan risiko etis agar pemakai tidak menyalahgunakan model di luar konteksnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: menerima model sebagai kotak hitam tanpa dokumentasi batas dan keterbatasannya."
+        }
+      ],
+      "explain": "Model card membuat pemakaian model transparan dan bertanggung jawab, terutama di layanan publik. Jawaban C.",
+      "targetSec": 60
+    }
+  ]
+}

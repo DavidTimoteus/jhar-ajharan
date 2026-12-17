@@ -1,0 +1,2077 @@
+{
+  "id": "ds-big-data-spark-cloud",
+  "name": "Data Science · Big Data, Spark & Cloud",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original big data dan cloud: Spark, Hadoop/HDFS, streaming & Kafka, lakehouse, fondasi cloud, dan SQL (JOIN, window function, CTE, transaksi).",
+  "source": "Soal original disusun dari materi big data (Spark, Hadoop, SQL) dan fondasi cloud hasil studi koleksi The Data Scientist's Toolbox; bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "spark",
+        "name": "Spark & Big Data",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 78
+      },
+      {
+        "id": "cloud",
+        "name": "Cloud & Platform Data",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 54
+      },
+      {
+        "id": "sql",
+        "name": "SQL & Relational Query",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 48
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-bgd-001",
+      "subtest": "spark",
+      "topic": "spark-lahir-iteratif",
+      "stem": "Tim data sebuah BUMN menjalankan k-means 50 putaran di atas data transaksi. Dengan MapReduce, setiap putaran terasa sangat lambat. Apa penyebab utamanya?",
+      "options": [
+        "MapReduce tidak bisa menjalankan algoritma pengelompokan data sama sekali",
+        "Hasil antara tiap putaran wajib ditulis ke disk terdistribusi lalu dibaca lagi",
+        "Jumlah node di cluster MapReduce selalu lebih sedikit daripada kebutuhan",
+        "Data transaksi harus diubah dulu menjadi format gambar sebelum diproses",
+        "Setiap putaran harus menunggu persetujuan manual dari administrator"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat kata kuncinya: algoritma iteratif = data yang sama dibaca berulang-ulang. Cari opsi yang menyebut bolak-balik ke penyimpanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mutlak dan tidak masuk akal, misalnya soal format gambar atau persetujuan manual."
+        },
+        {
+          "lens": "logika",
+          "text": "MapReduce kuat untuk satu lintasan, tetapi tidak punya cara berbagi data di memori antar langkah, jadi state antar putaran materialisasi ke disk."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menyalahkan jumlah node; menambah node tidak menghilangkan biaya tulis-baca disk tiap putaran."
+        }
+      ],
+      "explain": "MapReduce dirancang untuk komputasi satu lintasan. Untuk algoritma iteratif seperti k-means, PageRank, atau gradient descent, hasil antara tiap putaran harus ditulis ke file system terdistribusi (HDFS) beserta replikasinya, lalu dibaca kembali pada putaran berikutnya. Spark lahir untuk menjawab ini: dataset antara bisa disimpan di memori cluster dan dipakai ulang, sehingga putaran berikutnya jauh lebih cepat.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-002",
+      "subtest": "spark",
+      "topic": "rdd-lineage",
+      "stem": "Saat job Spark berjalan, satu node pekerja mati dan partisi data di node itu hilang. Bagaimana Spark memulihkan partisi tersebut?",
+      "options": [
+        "Menyalin partisi yang sama dari replikasi lengkap di semua node lain",
+        "Meminta pengguna mengunggah ulang seluruh dataset dari awal lagi",
+        "Menghentikan job dan menunggu node yang mati menyala kembali",
+        "Menghitung ulang partisi itu dari silsilah transformasi yang membentuknya",
+        "Mengambil partisi cadangan dari arsip tape yang disimpan berkala"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya lineage, artinya silsilah. Spark mencatat asal-usul tiap dataset, bukan menyalinnya ke mana-mana."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuat job berhenti total atau mengunggah ulang; Spark dirancang toleran terhadap kegagalan node."
+        },
+        {
+          "lens": "logika",
+          "text": "RDD itu resilient karena lineage: transformasi yang membentuknya dicatat, jadi partisi yang hilang cukup dihitung ulang dari data induknya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira RDD direplikasi seperti blok HDFS; justru lineage dipilih karena jauh lebih murah daripada replikasi data antara."
+        }
+      ],
+      "explain": "RDD (Resilient Distributed Dataset) tidak direplikasi. Spark mencatat lineage, yaitu graf transformasi yang membentuk RDD tersebut. Bila satu partisi hilang karena node mati, Spark menghitung ulang partisi itu saja dari data induknya. Cara ini jauh lebih murah daripada mereplikasi semua data antara, dan menjadi fondasi toleransi kegagalan Spark.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-003",
+      "subtest": "spark",
+      "topic": "lazy-vs-action",
+      "stem": "Seorang analis menulis rangkaian map, filter, lalu reduceByKey di PySpark, tetapi job belum juga berjalan di cluster. Apa yang kurang?",
+      "options": [
+        "Action seperti count atau collect untuk memicu eksekusi sungguhan",
+        "Transformasi tambahan agar rangkaiannya cukup panjang untuk jalan",
+        "Izin tertulis dari pemilik data sebelum kode boleh dieksekusi",
+        "Konversi seluruh kode menjadi bahasa Scala terlebih dahulu",
+        "Penambahan jeda waktu agar cluster selesai memanaskan mesin"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Transformasi di Spark itu lazy alias malas: hanya menyusun rencana. Cari opsi yang menyebut pemicu eksekusi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi administratif dan bahasa; masalahnya murni soal model eksekusi Spark."
+        },
+        {
+          "lens": "logika",
+          "text": "map, filter, dan reduceByKey adalah transformasi yang hanya membangun graf rencana. Eksekusi baru terjadi saat action dipanggil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menambah transformasi lagi; sepanjang apa pun rangkaiannya, tanpa action tidak ada yang berjalan."
+        }
+      ],
+      "explain": "Transformasi Spark bersifat lazy: map, filter, flatMap, dan reduceByKey hanya membangun graf rencana (lineage) tanpa menjalankan apa pun. Eksekusi sungguhan baru dipicu oleh action seperti count, collect, take, atau saveAsTextFile. Kelazyan ini menguntungkan karena Spark bisa mengoptimasi seluruh graf sebelum benar-benar bekerja.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-004",
+      "subtest": "spark",
+      "topic": "partisi-shuffle",
+      "stem": "Job Spark agregasi per provinsi berjalan lambat dan lalu lintas jaringan cluster sangat tinggi. Istilah apa untuk pemindahan data antar node yang menjadi biaya termahal ini?",
+      "options": [
+        "Cache, yaitu data disimpan di memori agar bisa dipakai berulang kali",
+        "Broadcast, yaitu tabel kecil dikirim sekali ke setiap node pekerja",
+        "Shuffle, yaitu data dikirim ulang antar node agar kunci yang sama berkumpul",
+        "Checkpoint, yaitu hasil antara disimpan permanen ke penyimpanan",
+        "Spill, yaitu data meluber dari memori ke disk lokal node pekerja"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari istilah yang berarti mengocok ulang data lintas node supaya kunci yang sama bertemu di satu tempat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret istilah yang justru mempercepat: menyimpan di memori dan mengirim tabel kecil sekali jalan."
+        },
+        {
+          "lens": "logika",
+          "text": "Operasi seperti groupByKey, join, dan sort memaksa data berpindah node menurut kunci; perpindahan inilah shuffle, biaya termahal di Spark."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar dengan spill; spill itu luberan memori ke disk lokal, bukan perpindahan data antar node."
+        }
+      ],
+      "explain": "Shuffle adalah pemindahan data antar node lewat jaringan agar semua nilai berkunci sama berkumpul di partisi yang sama, misalnya saat groupByKey, join, atau pengurutan. Shuffle melibatkan jaringan, disk, dan serialisasi sekaligus, sehingga menjadi biaya termahal dalam job Spark. Mengurangi shuffle adalah kunci optimasi performa.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-005",
+      "subtest": "spark",
+      "topic": "reducebykey-vs-groupbykey",
+      "stem": "Untuk menghitung total nilai transaksi per pelanggan, cara mana yang paling hemat jaringan di Spark?",
+      "options": [
+        "groupByKey, karena semua nilai dikirim utuh ke satu node untuk dijumlah",
+        "collect, karena seluruh data ditarik ke driver lalu dijumlah di sana",
+        "repartition acak, karena data yang tersebar acak lebih cepat dijumlah",
+        "cache berulang, karena data yang di-cache otomatis terjumlah sendiri",
+        "reduceByKey, karena penjumlahan awal dilakukan dulu di sisi tiap partisi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan mana yang mengurangi data sebelum menyeberang jaringan, bukan sesudah sampai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret cara yang menarik semua data ke satu titik; itu justru membebani jaringan dan memori driver."
+        },
+        {
+          "lens": "logika",
+          "text": "reduceByKey menggabungkan nilai berkunci sama di sisi map terlebih dahulu, sehingga yang menyeberang jaringan hanya hasil gabungan sebagian."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya memilih groupByKey karena terdengar langsung mengelompokkan; padahal ia memindahkan semua nilai mentah."
+        }
+      ],
+      "explain": "reduceByKey melakukan penggabungan awal (combiner) di tiap partisi sebelum shuffle, sehingga data yang menyeberang jaringan jauh lebih sedikit. Sebaliknya groupByKey mengirim semua nilai mentah berkunci sama ke satu reducer. Untuk agregasi seperti total per pelanggan, reduceByKey hampir selalu lebih hemat jaringan dan memori.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-006",
+      "subtest": "spark",
+      "topic": "cache-persist",
+      "stem": "Dataset hasil pembersihan dipakai ulang oleh sepuluh analisis berbeda dalam satu sesi Spark. Langkah apa yang paling tepat?",
+      "options": [
+        "Tulis dataset ke file teks lalu baca ulang dari awal untuk tiap analisis",
+        "Cache dataset itu di memori cluster agar tidak dihitung ulang tiap analisis",
+        "Hapus dataset sesudah analisis pertama agar memori cluster tetap lega",
+        "Kirim dataset ke driver dan simpan sebagai variabel Python biasa saja",
+        "Ubah dataset menjadi gambar agar ukurannya lebih kecil saat disimpan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Data yang sama dipakai berkali-kali: cari opsi yang menyimpannya dekat dengan komputasi, yaitu di memori."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuang atau memindahkan data keluar cluster; itu menambah kerja, bukan menguranginya."
+        },
+        {
+          "lens": "logika",
+          "text": "Cache/persist menyimpan partisi dataset di memori (atau memori plus disk) executor, sehingga analisis berikutnya langsung memakai hasil yang sudah jadi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya meng-cache semua hal tanpa pikir; cache berlebihan mengusir data lain. Di soal ini pemakaian ulangnya jelas sepuluh kali."
+        }
+      ],
+      "explain": "Bila satu dataset dipakai berulang, cache atau persist menyimpannya di memori cluster (dengan pilihan level: memori saja, memori plus disk, ter-serialisasi, dan sebagainya). Analisis berikutnya tidak perlu menghitung ulang dari sumber. Cache hanya layak untuk data yang benar-benar dipakai ulang, karena memori yang dipakai cache mengurangi ruang untuk komputasi.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-007",
+      "subtest": "spark",
+      "topic": "broadcast-accumulator",
+      "stem": "Tabel referensi kode wilayah hanya 2 MB, tetapi dipakai untuk mencocokkan data transaksi 500 GB di Spark. Teknik apa yang paling efisien?",
+      "options": [
+        "Shuffle data transaksi agar berkumpul mengikuti urutan kode wilayah",
+        "Tarik data transaksi ke driver lalu cocokkan baris demi baris di sana",
+        "Salin tabel referensi ke setiap baris transaksi sebelum diproses",
+        "Broadcast tabel kecil itu sekali ke tiap executor untuk join lokal",
+        "Urutkan data transaksi berdasarkan nama pelanggan terlebih dahulu"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tabelnya kecil, datanya raksasa: cari teknik mengirim yang kecil ke tempat data besar berada."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret cara yang memindahkan data 500 GB; yang boleh bergerak adalah tabel 2 MB."
+        },
+        {
+          "lens": "logika",
+          "text": "Broadcast variable mengirim tabel lookup kecil satu kali ke tiap executor, sehingga join bisa dilakukan lokal tanpa shuffle data besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya memilih shuffle karena join memang biasanya shuffle; untuk tabel sekecil ini broadcast jauh lebih murah."
+        }
+      ],
+      "explain": "Broadcast variable mengirim salinan tabel kecil satu kali ke setiap executor. Sesudah itu pencocokan (broadcast hash join) berjalan lokal di tiap partisi tanpa memindahkan data transaksi yang besar lewat jaringan. Pasangannya, accumulator, adalah variabel khusus-tambah untuk penghitung bersama, misalnya menghitung baris rusak, dengan catatan nilainya bisa tidak persis bila task diulang karena kegagalan.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-008",
+      "subtest": "spark",
+      "topic": "driver-executor",
+      "stem": "Dalam arsitektur Spark, apa peran driver?",
+      "options": [
+        "Menjalankan kode pengguna, menyusun graf kerja, dan menjadwalkan task",
+        "Menyimpan seluruh data cluster sebagai cadangan permanen di disknya",
+        "Menghubungkan cluster ke internet agar bisa mengunduh data publik",
+        "Menggantikan cluster manager dalam membagi sumber daya antar aplikasi",
+        "Menulis ulang kode pengguna menjadi bahasa mesin untuk tiap node"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Driver itu otaknya aplikasi Spark; executor yang jadi tangan pekerja di node-node cluster."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi penyimpanan dan jaringan; driver bukan tempat data disimpan."
+        },
+        {
+          "lens": "logika",
+          "text": "Driver membangun graf transformasi dari kode pengguna lalu menjadwalkan task ke executor; executor menjalankan task dan menyimpan partisi cache."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar dengan cluster manager; yang mengalokasikan sumber daya cluster adalah cluster manager seperti YARN atau Kubernetes."
+        }
+      ],
+      "explain": "Aplikasi Spark terdiri dari driver dan executor. Driver menjalankan program pengguna, membangun graf kerja (DAG), dan menjadwalkan task. Executor berjalan di node pekerja: menjalankan task dan menyimpan partisi data yang di-cache. Di atasnya, cluster manager (misalnya YARN atau Kubernetes) mengalokasikan sumber daya untuk aplikasi.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-009",
+      "subtest": "spark",
+      "topic": "dataframe-catalyst",
+      "stem": "Kenapa DataFrame Spark biasanya lebih cepat daripada RDD untuk data terstruktur berbentuk tabel?",
+      "options": [
+        "DataFrame menyimpan data dalam bentuk gambar sehingga lebih ringkas",
+        "DataFrame selalu berjalan di satu node sehingga tidak ada biaya jaringan",
+        "Optimizer Catalyst tahu skema kolom sehingga bisa menyusun ulang rencana query",
+        "RDD dilarang dipakai untuk data berbentuk tabel oleh aturan Spark",
+        "DataFrame melewati tahap eksekusi dan langsung menampilkan hasil akhir"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kuncinya: Spark tahu nama dan tipe kolomnya, jadi ia bisa berpikir sebelum bekerja."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi satu node; DataFrame tetap terdistribusi ke banyak partisi seperti RDD."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena skemanya diketahui, Catalyst bisa mendorong filter ke bawah, memilih strategi join, dan memangkas kolom yang tidak perlu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira kecepatannya dari format penyimpanan; keunggulan utamanya adalah optimasi rencana query."
+        }
+      ],
+      "explain": "DataFrame adalah tabel terdistribusi dengan skema bernama kolom. Karena Spark mengetahui struktur datanya, optimizer Catalyst dapat menyusun ulang rencana query: mendorong filter sedini mungkin, memilih strategi join (broadcast untuk tabel kecil, sort-merge untuk yang besar), dan membuang kolom tak terpakai. Ditambah encoding baris ringkas ala Project Tungsten, DataFrame umumnya mengalahkan RDD untuk data terstruktur.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-010",
+      "subtest": "spark",
+      "topic": "parquet",
+      "stem": "Tim data menyimpan arsip transaksi bertahun-tahun untuk dianalisis per kolom, misalnya hanya kolom nilai dan tanggal. Format file apa yang paling cocok?",
+      "options": [
+        "CSV, karena teks polos selalu paling cepat dibaca mesin analitik",
+        "JSON per baris, karena setiap baris memuat ulang nama semua kolomnya",
+        "File teks bebas, karena tanpa skema mesin lebih leluasa menebak isinya",
+        "Dokumen perkantoran, karena tampilannya rapi saat dibuka manusia",
+        "Parquet, karena kolomner dan terkompresi sehingga hanya kolom perlu yang dibaca"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Analisisnya hanya menyentuh dua kolom dari sekian banyak; cari format yang menyimpan data per kolom."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret format baris seperti CSV dan JSON; membaca dua kolom tetap memaksa membaca seluruh baris."
+        },
+        {
+          "lens": "logika",
+          "text": "Parquet menyimpan data per kolom beserta skema dan kompresi, jadi query hanya membaca kolom yang diminta."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya memilih CSV karena familiar; untuk analitik skala besar CSV boros ruang dan lambat."
+        }
+      ],
+      "explain": "Parquet adalah format file kolomner: data disimpan per kolom, terkompresi, dan skemanya ikut tersimpan. Query yang hanya butuh kolom nilai dan tanggal cukup membaca dua kolom itu, bukan seluruh baris. Karena itu Parquet menjadi standar de facto data lake, kini sering dipasangkan dengan format tabel terbuka seperti Delta atau Iceberg.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-011",
+      "subtest": "spark",
+      "topic": "hdfs-replikasi-hitung",
+      "stem": "Sebuah file 1.024 MB disimpan di HDFS dengan ukuran blok 128 MB dan faktor replikasi 3. Berapa total ruang penyimpanan yang terpakai untuk file itu?",
+      "options": [
+        "1.024 MB, karena replikasi tidak menambah ruang yang terpakai",
+        "3.072 MB, dari 8 blok yang masing-masing disimpan dalam 3 salinan",
+        "1.152 MB, dari 8 blok ditambah satu blok cadangan sebesar 128 MB",
+        "2.048 MB, dari 8 blok yang masing-masing disimpan dalam 2 salinan",
+        "8.192 MB, dari 8 blok yang masing-masing disimpan dalam 8 salinan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung dua langkah: jumlah blok = ukuran file dibagi ukuran blok, lalu kalikan faktor replikasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil yang sama dengan ukuran file; replikasi pasti melipatgandakan ruang."
+        },
+        {
+          "lens": "logika",
+          "text": "1.024 dibagi 128 sama dengan 8 blok. Tiap blok punya 3 salinan, jadi totalnya 8 kali 3 kali 128 MB sama dengan 3.072 MB."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar antara jumlah blok dan faktor replikasi saat mengalikan."
+        }
+      ],
+      "explain": "File 1.024 MB dengan blok 128 MB terpecah menjadi 8 blok. Faktor replikasi 3 berarti tiap blok disimpan di tiga DataNode berbeda, sehingga ada 24 salinan blok dan total ruang terpakai 3 kali 1.024 MB = 3.072 MB. Replikasi inilah yang membuat HDFS tahan kehilangan node sekaligus memberi banyak pilihan lokasi baca.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-012",
+      "subtest": "spark",
+      "topic": "hdfs-namenode",
+      "stem": "Apa tugas NameNode dalam HDFS?",
+      "options": [
+        "Menyimpan isi seluruh file sebagai salinan utama yang paling lengkap",
+        "Menjalankan perhitungan MapReduce untuk semua job yang masuk",
+        "Menghubungkan HDFS ke jaringan internet untuk akses publik",
+        "Menyimpan metadata: peta file ke blok dan lokasi tiap salinan bloknya",
+        "Mengompresi semua file secara otomatis setiap tengah malam"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "NameNode itu katalognya, bukan gudangnya. Data sesungguhnya tinggal di DataNode."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menaruh isi file di NameNode; blok data disimpan DataNode yang tersebar."
+        },
+        {
+          "lens": "logika",
+          "text": "NameNode memegang metadata di memori: file terdiri dari blok apa saja dan salinannya ada di DataNode mana."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira NameNode node terkuat yang mengerjakan komputasi; ia murni pengelola metadata."
+        }
+      ],
+      "explain": "HDFS memisahkan metadata dan data. NameNode menyimpan metadata: struktur direktori, file terpecah menjadi blok apa saja, dan salinan tiap blok berada di DataNode mana. Isi file sendiri disimpan sebagai blok-blok besar di DataNode. Karena metadata terpusat, NameNode menjadi titik kritis yang perlu dijaga ketersediaannya.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-013",
+      "subtest": "spark",
+      "topic": "lokalitas-data",
+      "stem": "Kenapa penjadwal Hadoop/Spark berusaha menjalankan task di node yang menyimpan blok data yang akan diproses?",
+      "options": [
+        "Memindahkan komputasi jauh lebih murah daripada memindahkan data besar",
+        "Node penyimpan data selalu memiliki prosesor paling cepat di cluster",
+        "Aturan lisensi Hadoop melarang data berpindah antar node pekerja",
+        "Task yang jauh dari data akan otomatis dibatalkan oleh sistem",
+        "Data hanya bisa dibaca oleh node yang pertama kali menulisnya"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bandingkan biaya mengirim program kecil ke data raksasa versus mengirim data raksasa ke program."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi larangan dan pembatalan; ini soal efisiensi, bukan aturan kaku."
+        },
+        {
+          "lens": "logika",
+          "text": "Prinsip lokalitas data: jadwalkan komputasi sedekat mungkin ke bloknya, karena jaringan adalah sumber daya yang mahal untuk data besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menyangka ini soal kecepatan prosesor; node mana pun bisa membaca data, hanya saja biayanya berbeda."
+        }
+      ],
+      "explain": "Prinsip lokalitas data adalah fondasi Hadoop dan Spark: memindahkan komputasi (kode kecil) ke node penyimpan data jauh lebih murah daripada memindahkan data berukuran gigabita lewat jaringan. Karena blok HDFS direplikasi ke beberapa node, penjadwal punya beberapa pilihan lokasi dekat untuk menjalankan task.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-014",
+      "subtest": "spark",
+      "topic": "mapreduce-alur",
+      "stem": "Pada contoh klasik menghitung frekuensi kata (word count) dengan MapReduce, apa yang terjadi pada fase shuffle dan sort?",
+      "options": [
+        "Dokumen dipecah menjadi potongan kecil lalu dibagikan ke para mapper",
+        "Setiap mapper menghitung kata di potongannya dan mengeluarkan pasangan",
+        "Semua pasangan kata dan angka berkunci sama dikumpulkan ke reducer yang sama",
+        "Reducer menjumlahkan angka untuk tiap kata menjadi frekuensi akhir",
+        "Hasil akhir ditulis kembali ke HDFS sebagai file keluaran job"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Urutannya map, lalu shuffle dan sort, lalu reduce. Cari opsi yang berada di tengah: pengelompokan menurut kunci."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi pemecahan dokumen dan penjumlahan akhir; itu fase sebelum dan sesudahnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Shuffle dan sort mengelompokkan keluaran semua mapper menurut kunci, sehingga tiap reducer menerima semua nilai untuk kata yang menjadi tanggung jawabnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar dengan kerja mapper; mapper hanya mengeluarkan pasangan kunci-nilai dari potongannya sendiri."
+        }
+      ],
+      "explain": "MapReduce bekerja tiga fase. Map memproses tiap potongan input dan mengeluarkan pasangan kunci-nilai, misalnya kata dan angka satu. Shuffle dan sort mengelompokkan semua nilai berkunci sama ke reducer yang sama. Reduce lalu mengagregasi, misalnya menjumlahkan menjadi frekuensi tiap kata. Model ini sederhana dan tahan gagal, tetapi kaku dan hasil antaranya selalu materialisasi ke disk.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-015",
+      "subtest": "spark",
+      "topic": "yarn",
+      "stem": "Apa perubahan besar yang dibawa YARN ke ekosistem Hadoop?",
+      "options": [
+        "MapReduce diganti bahasa pemrograman baru yang lebih mudah dipelajari",
+        "HDFS tidak lagi membutuhkan replikasi untuk menjaga ketersediaan data",
+        "Semua job kini wajib berjalan di satu node agar lebih mudah diawasi",
+        "Data tidak perlu lagi disimpan di disk karena semua masuk memori",
+        "Manajemen sumber daya cluster dipisah dari model pemrograman MapReduce"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "YARN itu manajer sumber daya; pikirkan apa yang terjadi bila pengelola cluster tidak lagi terikat satu model komputasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menghapus replikasi atau disk; YARN tidak mengubah cara HDFS menyimpan data."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan YARN, Spark dan framework lain bisa berbagi cluster Hadoop yang sama, bukan hanya MapReduce."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira YARN pengganti MapReduce sebagai bahasa; YARN adalah lapisan pengelola sumber daya di bawahnya."
+        }
+      ],
+      "explain": "Hadoop awal mengikat manajemen cluster pada MapReduce. YARN memisahkan keduanya: YARN mengalokasikan CPU dan memori cluster, sedangkan model komputasinya bebas. Akibatnya Spark, Hive, dan framework lain bisa berjalan di cluster yang sama dan berbagi data HDFS. Hadoop pun berubah dari sekadar mesin MapReduce menjadi platform data.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-016",
+      "subtest": "spark",
+      "topic": "hiveql-sql-on-lake",
+      "stem": "Analis yang hanya bisa SQL ingin menganalisis file-file di data lake HDFS tanpa menulis program Java. Solusi klasik dari ekosistem Hadoop untuk itu adalah?",
+      "options": [
+        "Pig Latin, yang wajib ditulis sebagai program Java berhalaman-halaman",
+        "Hive, yang menerjemahkan query HiveQL menjadi job di atas file HDFS",
+        "NameNode, yang bisa menjawab query SQL langsung dari metadatanya",
+        "Accumulator, yang menghitung baris hasil query secara otomatis",
+        "Broadcast variable, yang mengubah file HDFS menjadi tabel SQL"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari alat yang memberi wajah SQL di atas file-file di HDFS, lengkap dengan katalog skemanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret komponen Spark dan HDFS murni; yang dicari adalah lapisan query SQL-nya."
+        },
+        {
+          "lens": "logika",
+          "text": "Hive menyediakan HiveQL mirip SQL plus metastore sebagai katalog skema dan partisi, lalu menerjemahkan query menjadi job komputasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya Pig; Pig Latin adalah bahasa aliran data, bukan SQL, walau sama-sama lapisan tingkat tinggi."
+        }
+      ],
+      "explain": "Hive memberi antarmuka SQL (HiveQL) di atas file di HDFS, lengkap dengan metastore yang mencatat skema tabel dan partisi direktori untuk memangkas pemindaian. Query diterjemahkan menjadi job komputasi di cluster. Pola SQL-di-atas-data-lake ini adalah leluhur Spark SQL, Trino, dan BigQuery; metastore Hive sendiri masih hidup sebagai katalog di banyak platform modern.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-017",
+      "subtest": "spark",
+      "topic": "streaming-microbatch",
+      "stem": "Spark Streaming generasi awal memproses aliran data transaksi yang masuk terus-menerus dengan cara apa?",
+      "options": [
+        "Menunggu aliran berhenti total baru memproses seluruh data sekaligus",
+        "Memproses tiap transaksi satu per satu tanpa pengelompokan apa pun",
+        "Menyimpan aliran ke tape lalu memprosesnya pada akhir bulan",
+        "Memotong aliran menjadi micro-batch kecil lalu memprosesnya berurutan",
+        "Mengirim aliran ke driver untuk dihitung manual oleh analis"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya micro-batch: aliran dipotong-potong kecil menurut waktu, lalu tiap potongan diperlakukan seperti dataset biasa."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menunggu berhenti dan proses manual; streaming justru untuk data yang tidak pernah berhenti."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap interval pendek, data yang masuk dibekukan menjadi satu batch kecil (RDD) lalu diproses dengan operasi Spark biasa."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira streaming berarti per kejadian seketika; generasi awal Spark memakai potongan waktu kecil."
+        }
+      ],
+      "explain": "Spark Streaming klasik memotong aliran data menjadi micro-batch: setiap interval pendek, data yang tiba dikumpulkan menjadi satu RDD lalu diproses berurutan dengan operasi Spark biasa. Konsepnya hidup terus, tetapi API-nya kini digantikan Structured Streaming yang memperlakukan aliran sebagai tabel yang terus bertambah.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-018",
+      "subtest": "spark",
+      "topic": "mllib-dasar",
+      "stem": "Kenapa algoritma machine learning iteratif seperti logistic regression cocok dijalankan di Spark dengan MLlib?",
+      "options": [
+        "Dataset yang sama di-cache di memori dan dipindai berulang tiap putaran",
+        "MLlib menghapus kebutuhan data latih karena model belajar dari udara",
+        "Logistic regression hanya butuh satu lintasan data sehingga sangat ringan",
+        "Spark mengubah model menjadi gambar yang mudah dibagikan ke pimpinan",
+        "MLlib berjalan di satu laptop sehingga tidak perlu cluster sama sekali"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Latihan model itu membaca data yang sama berkali-kali untuk memperbaiki parameter; ingat keunggulan Spark soal data di memori."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi tanpa data latih dan satu laptop; MLlib justru pustaka ML terdistribusi di cluster."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap putaran gradient descent memindai dataset yang sama; cache Spark membuat pemindaian ulang itu murah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira logistic regression satu lintasan; pelatihannya justru iteratif sampai parameter konvergen."
+        }
+      ],
+      "explain": "MLlib adalah pustaka machine learning terdistribusi di atas Spark: klasifikasi, regresi, k-means, collaborative filtering ALS, PCA, dan lain-lain. Algoritma latihnya iteratif, memindai dataset yang sama berulang kali untuk menghitung gradien. Karena Spark men-cache dataset di memori cluster, pemindaian ulang itu jauh lebih murah daripada pola MapReduce yang bolak-balik ke disk.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-019",
+      "subtest": "cloud",
+      "topic": "model-layanan-cloud",
+      "stem": "Sebuah instansi memakai layanan email dan dokumen perkantoran yang sepenuhnya dikelola penyedia; mereka tinggal login dan memakai. Model layanan cloud apa itu?",
+      "options": [
+        "IaaS, menyewa mesin virtual dan mengelolanya sendiri",
+        "PaaS, menyewa platform untuk menjalankan aplikasi buatan sendiri",
+        "SaaS, perangkat lunak jadi yang diakses lewat jaringan",
+        "On-premise, server milik sendiri di ruang server instansi",
+        "Colocation, menitipkan server fisik di pusat data penyedia"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tingkat kendalinya paling kecil: aplikasi sudah jadi, pengguna tinggal memakai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang masih mengurus mesin atau platform; di soal ini tidak ada yang dikelola sendiri."
+        },
+        {
+          "lens": "logika",
+          "text": "SaaS adalah lapisan teratas: penyedia mengelola infrastruktur, platform, sampai aplikasinya; pengguna hanya memakai."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar dengan PaaS; PaaS masih mengharuskan kita menulis dan menyebarkan aplikasi sendiri."
+        }
+      ],
+      "explain": "Model layanan cloud berlapis menurut kendali. IaaS menyewakan infrastruktur dasar seperti mesin virtual dan storage. PaaS menyediakan platform siap pakai untuk menjalankan aplikasi buatan sendiri. SaaS adalah aplikasi jadi yang tinggal dipakai, misalnya email dan dokumen perkantoran berbasis cloud. Makin ke atas, makin sedikit yang dikelola pelanggan.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-020",
+      "subtest": "cloud",
+      "topic": "shared-responsibility",
+      "stem": "Dalam model tanggung jawab bersama (shared responsibility) di cloud, siapa yang bertanggung jawab atas keamanan data dan hak akses pengguna di dalam aplikasi pelanggan?",
+      "options": [
+        "Penyedia cloud sepenuhnya, termasuk kata sandi semua pengguna pelanggan",
+        "Tidak ada pihak, karena data di cloud otomatis aman tanpa pengaturan",
+        "Penyedia jaringan internet yang menghubungkan kantor ke cloud",
+        "Auditor eksternal yang memeriksa laporan keuangan perusahaan",
+        "Pelanggan, karena penyedia menjaga infrastruktur fisik dan platform dasarnya"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Penyedia menjaga keamanan DARI cloud-nya; pelanggan menjaga keamanan DI DALAM cloud-nya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyerahkan kata sandi pengguna ke penyedia; itu selalu urusan pelanggan."
+        },
+        {
+          "lens": "logika",
+          "text": "Penyedia mengamankan gedung, perangkat keras, dan platform dasar; pelanggan mengamankan data, konfigurasi, dan hak aksesnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya merasa pindah ke cloud berarti semua keamanan beres; konfigurasi akses yang longgar tetap kesalahan pelanggan."
+        }
+      ],
+      "explain": "Shared responsibility membagi tugas keamanan. Penyedia cloud bertanggung jawab atas keamanan infrastruktur: gedung pusat data, perangkat keras, dan platform dasar. Pelanggan bertanggung jawab atas yang ia taruh di dalamnya: data, konfigurasi layanan, enkripsi, dan hak akses pengguna. Kebocoran akibat bucket storage yang dibuka publik, misalnya, adalah tanggung jawab pelanggan.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-021",
+      "subtest": "cloud",
+      "topic": "region-az",
+      "stem": "Agar aplikasi layanan publik tetap jalan saat satu gedung pusat data mengalami gangguan listrik total, arsitektur cloud yang tepat adalah?",
+      "options": [
+        "Menaruh semua server di satu rak agar kabelnya pendek dan rapi",
+        "Menyebar aplikasi ke beberapa availability zone dalam satu region",
+        "Menyimpan cadangan hanya di laptop administrator sebagai jaga-jaga",
+        "Memakai satu mesin virtual terbesar yang tersedia di katalog",
+        "Menjadwalkan gangguan listrik agar terjadi di luar jam layanan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Availability zone itu gedung-gedung terpisah dalam satu region; pikirkan penyebaran yang menahan kegagalan satu gedung."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi satu rak dan satu mesin; itu titik kegagalan tunggal."
+        },
+        {
+          "lens": "logika",
+          "text": "Region terdiri dari beberapa availability zone yang terpisah fisik; menyebar aplikasi ke beberapa zona membuat satu gedung tumbang tidak mematikan layanan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya langsung melompat ke banyak region; untuk ketahanan gedung, cukup beberapa zona dalam satu region dan latensinya tetap rendah."
+        }
+      ],
+      "explain": "Infrastruktur cloud tersusun berjenjang: region adalah wilayah geografis, dan di dalamnya ada beberapa availability zone, yaitu gedung pusat data yang terpisah fisik dengan daya dan jaringan sendiri. Menyebar aplikasi ke beberapa zona membuat gangguan satu gedung tidak mematikan layanan. Penyebaran lintas region dipakai untuk kebutuhan yang lebih ekstrem seperti pemulihan bencana wilayah.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-022",
+      "subtest": "cloud",
+      "topic": "iam-least-privilege",
+      "stem": "Prinsip least privilege dalam IAM (Identity and Access Management) berarti?",
+      "options": [
+        "Semua pegawai diberi izin administrator agar tidak terhambat kerja",
+        "Izin diberikan berdasarkan senioritas jabatan di struktur organisasi",
+        "Akun yang jarang dipakai otomatis mendapat izin paling luas",
+        "Setiap akun hanya diberi izin seminimal yang dibutuhkan tugasnya",
+        "Kata sandi dibagikan ke satu tim agar mudah bergantian masuk"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Least artinya paling sedikit; cari opsi yang membatasi izin sesuai kebutuhan tugas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi izin administrator untuk semua; itu kebalikan persis dari prinsipnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Least privilege membatasi dampak bila satu akun bocor, karena akun itu hanya bisa menyentuh sumber daya yang memang tugasnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya merasa izin luas mempercepat kerja; risikonya jauh lebih besar daripada manfaatnya."
+        }
+      ],
+      "explain": "IAM mengatur siapa boleh melakukan apa di cloud. Prinsip least privilege berarti setiap pengguna, peran, dan layanan hanya diberi izin seminimal yang dibutuhkan untuk tugasnya. Bila satu akun bocor, kerusakan terbatas pada ruang lingkup izinnya. Memberi izin administrator ke semua orang adalah pelanggaran klasik prinsip ini.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-023",
+      "subtest": "cloud",
+      "topic": "service-account",
+      "stem": "Sebuah aplikasi pipeline data perlu membaca file dari object storage cloud secara otomatis tanpa manusia login. Identitas apa yang sebaiknya dipakai?",
+      "options": [
+        "Service account khusus dengan izin terbatas pada bucket yang dibutuhkan",
+        "Akun pribadi kepala tim yang kata sandinya dititipkan ke aplikasi",
+        "Akun administrator utama agar aplikasi tidak pernah kekurangan izin",
+        "Akun tamu bersama yang dipakai bergantian oleh semua aplikasi",
+        "Tidak perlu identitas, aplikasi boleh membaca storage tanpa izin"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Aplikasi bukan manusia; cari identitas khusus mesin yang izinnya bisa dibatasi sempit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret akun pribadi dan administrator utama; keduanya melanggar prinsip izin minimal."
+        },
+        {
+          "lens": "logika",
+          "text": "Service account adalah identitas untuk aplikasi/layanan, bisa diberi peran sempit dan diaudit pemakaiannya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya memakai akun pribadi karena cepat; saat orangnya pindah tugas, pipeline ikut bermasalah dan audit jadi kabur."
+        }
+      ],
+      "explain": "Service account adalah identitas cloud untuk aplikasi dan layanan, bukan manusia. Pipeline data sebaiknya memakai service account khusus yang hanya diberi izin membaca bucket yang dibutuhkan. Cara ini aman, bisa diaudit, dan tidak bergantung pada akun pribadi seseorang. Menitipkan kata sandi pribadi ke aplikasi adalah praktik buruk yang harus dihindari.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-024",
+      "subtest": "cloud",
+      "topic": "object-vs-block-storage",
+      "stem": "Untuk menyimpan arsip dokumen dan file data lake berukuran petabita yang diakses lewat API, jenis storage cloud apa yang paling tepat?",
+      "options": [
+        "Block storage, yang berperilaku seperti hard disk untuk satu mesin",
+        "Memori RAM mesin virtual, yang hilang saat mesin dimatikan",
+        "Object storage, yang menyimpan file sebagai objek dengan metadata dan API",
+        "Penyimpanan lokal laptop analis yang paling sering membuka file",
+        "Database relasional, yang menyimpan file sebagai baris tabel biasa"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Arsip raksasa yang diakses lewat API dan tidak butuh perilaku hard disk; cari storage berbasis objek."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret RAM dan laptop; arsip petabita butuh penyimpanan awet dan terdistribusi."
+        },
+        {
+          "lens": "logika",
+          "text": "Object storage seperti S3 atau Cloud Storage dirancang untuk file dalam jumlah dan ukuran sangat besar, diakses lewat API, dengan daya tahan tinggi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya block storage; itu cocoknya jadi disk mesin virtual, bukan arsip data lake."
+        }
+      ],
+      "explain": "Object storage menyimpan data sebagai objek berisi isi file plus metadata, diakses lewat API, dan dirancang untuk skala sangat besar dengan daya tahan tinggi. Inilah fondasi data lake modern. Block storage berperilaku seperti hard disk yang menempel ke satu mesin virtual, cocok untuk disk sistem dan database, bukan arsip petabita.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-025",
+      "subtest": "cloud",
+      "topic": "bigquery-warehouse",
+      "stem": "Apa ciri utama data warehouse cloud seperti BigQuery dibandingkan database transaksional biasa?",
+      "options": [
+        "Dioptimalkan untuk transaksi kecil satu baris yang sangat sering",
+        "Hanya bisa menyimpan data dalam bentuk dokumen teks bebas",
+        "Wajib dikelola manual servernya oleh tim data setiap hari",
+        "Tidak mendukung bahasa SQL sehingga harus memakai API khusus",
+        "Dioptimalkan untuk query analitik besar memindai banyak baris sekaligus"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Warehouse itu untuk analisis: pertanyaan besar atas data historis yang banyak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret ciri database transaksional; itu lawannya, untuk operasi harian satu per satu."
+        },
+        {
+          "lens": "logika",
+          "text": "Data warehouse cloud memisahkan komputasi dan penyimpanan, memindai data kolomner secara masif, dan ditagih menurut pemakaian."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira warehouse tidak bisa SQL; justru SQL adalah bahasa utamanya."
+        }
+      ],
+      "explain": "Data warehouse cloud seperti BigQuery dirancang untuk analitik: query SQL yang memindai jutaan sampai miliaran baris data historis. Komputasi dan penyimpanannya terpisah sehingga bisa diskalakan sendiri-sendiri, dan biayanya mengikuti pemakaian. Database transaksional sebaliknya dioptimalkan untuk banyak transaksi kecil, misalnya mencatat pesanan satu per satu.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-026",
+      "subtest": "cloud",
+      "topic": "pubsub-pipeline",
+      "stem": "Data sensor dan log aplikasi mengalir masuk terus-menerus dan harus diproses beberapa sistem berbeda tanpa saling menunggu. Pola layanan cloud apa yang cocok di tengahnya?",
+      "options": [
+        "Satu file bersama yang ditulis bergantian oleh semua sistem secara manual",
+        "Pub/sub, penerbit mengirim pesan ke topik dan pelanggan mengambilnya sendiri",
+        "Email berantai antar sistem setiap kali ada data baru yang masuk",
+        "Database tunggal yang dikunci total selama satu sistem menulis data",
+        "Jadwal batch bulanan yang mengumpulkan semua data di akhir periode"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Banyak pengirim, banyak penerima, tidak saling menunggu: cari pola terbitkan dan langganan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret cara manual dan penguncian total; aliran data butuh penyangga yang longgar."
+        },
+        {
+          "lens": "logika",
+          "text": "Pub/sub memisahkan penerbit dan pelanggan lewat topik; pesan tersimpan sementara dan tiap pelanggan memproses dengan kecepatannya sendiri."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya batch bulanan; data mengalir butuh pemrosesan mendekati waktu nyata."
+        }
+      ],
+      "explain": "Pub/sub (publish-subscribe) adalah pola pesan: penerbit mengirim pesan ke sebuah topik tanpa tahu siapa penerimanya, dan pelanggan mengambil pesan dari topik itu dengan kecepatan masing-masing. Pola ini menjadi penyangga aliran data sensor dan log, memisahkan sistem pengirim dari banyak sistem pemroses, dan tahan terhadap lonjakan sesaat.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-027",
+      "subtest": "cloud",
+      "topic": "model-harga-cloud",
+      "stem": "Beban komputasi sebuah layanan melonjak hanya saat musim pendaftaran, lalu sepi di bulan lain. Strategi biaya cloud apa yang paling masuk akal?",
+      "options": [
+        "Beli server fisik sebesar beban puncak agar selalu siap sedia",
+        "Pesan kapasitas terbesar selama tiga tahun di muka tanpa kecuali",
+        "Matikan layanan selama musim pendaftaran agar biaya tidak melonjak",
+        "Bayar sesuai pakai untuk lonjakan, tanpa membeli kapasitas puncak permanen",
+        "Bagi beban puncak ke laptop pegawai selama musim pendaftaran"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bebannya musiman; cari model yang mengikuti pemakaian nyata, bukan kapasitas tertinggi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pembelian kapasitas puncak; server itu akan menganggur sebelas bulan."
+        },
+        {
+          "lens": "logika",
+          "text": "Model bayar sesuai pakai membuat biaya mengikuti beban: naik saat musim pendaftaran, turun saat sepi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya memesan kapasitas jangka panjang untuk semua beban; reservasi hanya cocok untuk beban dasar yang stabil."
+        }
+      ],
+      "explain": "Ekonomi cloud bertumpu pada bayar sesuai pakai: sumber daya ditambah saat beban naik dan dilepas saat turun, sehingga tidak perlu membeli kapasitas sebesar puncak yang menganggur di luar musim. Untuk beban dasar yang stabil dan bisa diprediksi, reservasi jangka panjang bisa memberi diskon, tetapi lonjakan musiman lebih cocok ditangani model sesuai pakai.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-028",
+      "subtest": "cloud",
+      "topic": "elastis-autoscaling",
+      "stem": "Apa yang dimaksud skalabilitas elastis (autoscaling) pada aplikasi cloud?",
+      "options": [
+        "Jumlah instance bertambah dan berkurang otomatis mengikuti beban",
+        "Aplikasi bisa dibuka dari perangkat apa pun tanpa instalasi",
+        "Data aplikasi otomatis berpindah negara mengikuti pengguna",
+        "Tampilan aplikasi menyesuaikan ukuran layar secara otomatis",
+        "Biaya cloud otomatis menjadi nol saat aplikasi tidak dipakai"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Elastis itu melar dan menyusut; cari opsi soal jumlah instance yang mengikuti beban."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi tampilan layar dan perangkat; itu soal antarmuka, bukan kapasitas."
+        },
+        {
+          "lens": "logika",
+          "text": "Autoscaling memantau beban lalu menambah instance saat ramai dan menguranginya saat sepi, menjaga kinerja sekaligus biaya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira elastis berarti gratis saat sepi; yang menyusut adalah kapasitasnya, bukan otomatis nol biayanya."
+        }
+      ],
+      "explain": "Autoscaling membuat jumlah instance aplikasi bertambah otomatis saat beban naik dan berkurang saat beban turun, biasanya berdasarkan metrik seperti pemakaian CPU atau panjang antrean. Hasilnya kinerja terjaga saat lonjakan dan biaya tidak terbuang saat sepi. Ini salah satu keunggulan utama arsitektur cloud dibanding server tetap.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-029",
+      "subtest": "cloud",
+      "topic": "compute-storage-terpisah",
+      "stem": "Pola arsitektur data modern di cloud memisahkan komputasi (misalnya cluster Spark sesaat) dari penyimpanan objek. Keuntungan utamanya?",
+      "options": [
+        "Data menjadi tidak perlu dicadangkan karena komputasinya terpisah",
+        "Query tidak lagi membutuhkan bahasa SQL untuk membaca datanya",
+        "Cluster bisa dimatikan sesudah job selesai sementara data tetap tersimpan murah",
+        "Semua job otomatis berjalan lebih cepat tanpa perlu optimasi apa pun",
+        "Penyimpanan objek berubah menjadi database transaksional seketika"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalau komputasi dan data pisah, yang mahal bisa dimatikan saat tidak bekerja."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret janji otomatis tanpa optimasi; pemisahan ini soal fleksibilitas dan biaya."
+        },
+        {
+          "lens": "logika",
+          "text": "Data tinggal di object storage yang murah dan awet; cluster komputasi dinyalakan hanya saat job berjalan lalu dimatikan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira data tak perlu cadangan; daya tahan storage tetap perlu dipahami dan diatur."
+        }
+      ],
+      "explain": "Arsitektur modern memisahkan storage dan compute: data tinggal di object storage yang murah dan tahan lama, sedangkan cluster komputasi seperti Spark dinyalakan hanya selama job berjalan lalu dimatikan. Biaya komputasi tidak lagi menganggur, dan skala keduanya bisa diatur sendiri-sendiri. Pola inilah yang menggantikan cluster Hadoop permanen di banyak organisasi.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-030",
+      "subtest": "cloud",
+      "topic": "pengelolaan-biaya-tagging",
+      "stem": "Tagihan cloud membengkak dan pimpinan bertanya proyek mana yang paling boros. Praktik apa yang membuat pertanyaan itu bisa dijawab?",
+      "options": [
+        "Menghapus semua laporan tagihan lama agar tidak membingungkan",
+        "Memakai satu akun bersama tanpa pembagian agar sederhana",
+        "Mematikan seluruh layanan cloud sampai akhir tahun anggaran",
+        "Memindahkan semua beban ke satu mesin virtual terbesar",
+        "Memberi label/tag biaya pada sumber daya menurut proyek dan tim"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Agar biaya bisa ditelusur per proyek, sumber dayanya harus ditandai sejak awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menghapus laporan; itu menghilangkan bukti, bukan menjawab pertanyaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Tag/label pada sumber daya memungkinkan tagihan dipecah per proyek, tim, atau lingkungan, sehingga pemborosan terlihat sumbernya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya satu akun bersama tanpa tanda; tagihannya memang sederhana, tetapi tidak bisa diatribusikan."
+        }
+      ],
+      "explain": "Pengelolaan biaya cloud dimulai dari visibilitas: beri tag atau label pada sumber daya menurut proyek, tim, dan lingkungan, lalu pecah laporan tagihan berdasarkan tag itu. Dengan begitu pemborosan bisa ditelusur ke pemiliknya dan anggaran per proyek bisa dipantau. Tanpa penandaan, tagihan hanya berupa satu angka besar yang tidak bisa dijelaskan.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-031",
+      "subtest": "sql",
+      "topic": "inner-join",
+      "stem": "Tabel pegawai berisi 5 baris dengan unit_id 10, 10, 20, 30, dan NULL. Tabel unit berisi id 10, 20, dan 40. Berapa baris hasil INNER JOIN kedua tabel pada unit_id = id?\nSELECT * FROM pegawai p JOIN unit u ON p.unit_id = u.id;",
+      "options": [
+        "5 baris, semua pegawai tetap tampil apa pun unitnya",
+        "3 baris, hanya pegawai yang unitnya ditemukan di tabel unit",
+        "6 baris, termasuk unit yang tidak punya pegawai",
+        "2 baris, hanya unit yang pegawainya lebih dari satu",
+        "15 baris, hasil kali seluruh baris kedua tabel"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "INNER JOIN hanya menyimpan pasangan yang cocok di kedua sisi. Hitung pegawai yang unit_id-nya ada di tabel unit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil kali semua baris; itu cross join tanpa syarat pencocokan."
+        },
+        {
+          "lens": "logika",
+          "text": "Unit 10 cocok untuk dua pegawai dan unit 20 untuk satu pegawai; unit 30 dan NULL tidak punya pasangan, jadi totalnya tiga baris."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menghitung semua pegawai; INNER JOIN membuang baris yang tidak menemukan pasangan."
+        }
+      ],
+      "explain": "INNER JOIN hanya menghasilkan baris yang menemukan pasangan di kedua tabel. Pegawai berunit 10 ada dua orang dan berunit 20 satu orang, semuanya cocok. Pegawai berunit 30 tidak ada di tabel unit dan yang unit_id-nya NULL tidak pernah cocok dengan apa pun. Hasilnya 3 baris.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-032",
+      "subtest": "sql",
+      "topic": "left-join",
+      "stem": "Dengan tabel yang sama, apa hasil LEFT JOIN pegawai ke unit?\nSELECT p.nama, u.nama_unit FROM pegawai p LEFT JOIN unit u ON p.unit_id = u.id;",
+      "options": [
+        "3 baris, sama persis seperti hasil INNER JOIN sebelumnya",
+        "6 baris, termasuk unit Hukum yang tidak punya pegawai",
+        "5 baris, dan semua nama_unit terisi lengkap tanpa kecuali",
+        "5 baris, dan 2 di antaranya nama_unit-nya kosong (NULL)",
+        "2 baris, hanya pegawai yang unitnya tidak ditemukan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "LEFT JOIN mempertahankan semua baris tabel kiri; yang tidak menemukan pasangan diisi kosong."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil yang membuang pegawai; mempertahankan tabel kiri adalah inti LEFT JOIN."
+        },
+        {
+          "lens": "logika",
+          "text": "Kelima pegawai tampil; yang berunit 30 dan yang NULL tidak menemukan pasangan sehingga nama_unit-nya NULL, jadi dua baris kosong."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira unit tanpa pegawai ikut tampil; itu wilayah RIGHT atau FULL JOIN."
+        }
+      ],
+      "explain": "LEFT JOIN mempertahankan seluruh baris tabel kiri (pegawai), jadi hasilnya 5 baris. Pegawai yang unitnya ditemukan mendapat nama_unit, sedangkan pegawai berunit 30 dan yang unit_id-nya NULL tidak menemukan pasangan sehingga nama_unit-nya terisi NULL. Ada 2 baris dengan nama_unit kosong.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-033",
+      "subtest": "sql",
+      "topic": "group-by-having",
+      "stem": "Tabel penjualan berisi cabang A nilai 100 dan 200, cabang B nilai 50, cabang C nilai 300, 100, dan 50. Berapa cabang yang lolos query berikut?\nSELECT cabang, SUM(nilai) FROM penjualan GROUP BY cabang HAVING SUM(nilai) > 250;",
+      "options": [
+        "2 cabang, yaitu yang total penjualannya melewati 250",
+        "1 cabang, hanya yang total penjualannya paling besar",
+        "3 cabang, karena semua cabang punya penjualan tercatat",
+        "0 cabang, karena HAVING tidak boleh memakai SUM",
+        "6 cabang, sebanyak baris yang ada di tabel penjualan"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Jumlahkan dulu per cabang, baru saring kelompoknya dengan HAVING."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret jumlah baris mentah; sesudah GROUP BY yang dihitung adalah kelompok cabang."
+        },
+        {
+          "lens": "logika",
+          "text": "Total A adalah 300, B adalah 50, C adalah 450. Yang melewati 250 adalah A dan C, jadi dua cabang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menyaring baris satu per satu seperti WHERE; HAVING menyaring hasil kelompok sesudah agregasi."
+        }
+      ],
+      "explain": "GROUP BY mengelompokkan baris per cabang lalu SUM menjumlahkan nilainya: A = 300, B = 50, C = 450. HAVING menyaring kelompok berdasarkan hasil agregasi itu, sehingga yang totalnya di atas 250 adalah A dan C. Hasilnya 2 cabang. HAVING berbeda dari WHERE yang menyaring baris sebelum pengelompokan.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-034",
+      "subtest": "sql",
+      "topic": "subquery-rata-rata",
+      "stem": "Gaji lima pegawai adalah 4, 6, 8, 10, dan 12 (juta rupiah). Berapa orang yang terpilih oleh query berikut?\nSELECT nama FROM pegawai WHERE gaji > (SELECT AVG(gaji) FROM pegawai);",
+      "options": [
+        "1 orang, hanya yang gajinya paling tinggi di antara semua",
+        "3 orang, termasuk yang gajinya tepat sama dengan rata-rata",
+        "2 orang, yang gajinya berada di atas rata-rata keseluruhan",
+        "5 orang, karena subquery selalu memilih seluruh baris tabel",
+        "0 orang, karena subquery tidak boleh dipakai di klausa WHERE"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung rata-ratanya dulu: jumlah gaji dibagi lima orang. Lalu hitung yang strictly di atas angka itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret yang memasukkan gaji sama dengan rata-rata; syaratnya lebih besar, bukan lebih besar atau sama dengan."
+        },
+        {
+          "lens": "logika",
+          "text": "Rata-rata gaji adalah 40 dibagi 5 sama dengan 8. Yang di atas 8 adalah gaji 10 dan 12, jadi dua orang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menghitung yang di atas median atau memasukkan nilai tengahnya."
+        }
+      ],
+      "explain": "Subquery di dalam WHERE menghitung rata-rata gaji: (4 + 6 + 8 + 10 + 12) dibagi 5 = 8 juta. Query luar memilih pegawai yang gajinya lebih besar dari 8, yaitu yang bergaji 10 dan 12 juta. Hasilnya 2 orang. Subquery seperti ini berguna bila nilai pembandingnya harus dihitung dari data itu sendiri.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-035",
+      "subtest": "sql",
+      "topic": "cte-with",
+      "stem": "Apa kegunaan utama CTE (Common Table Expression) yang diawali kata WITH dalam SQL?",
+      "options": [
+        "Mempercepat semua query secara otomatis tanpa mengubah logikanya",
+        "Menyimpan hasil query permanen sebagai tabel baru di database",
+        "Menggantikan kebutuhan tabel asli karena datanya disalin ke CTE",
+        "Mengenkripsi query agar tidak bisa dibaca oleh administrator",
+        "Memberi nama pada hasil query antara agar query utama lebih mudah dibaca"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "WITH itu seperti memberi nama pada langkah antara, mirip variabel untuk hasil query."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret janji kecepatan otomatis dan penyimpanan permanen; CTE hidup hanya selama query berjalan."
+        },
+        {
+          "lens": "logika",
+          "text": "CTE memecah query rumit menjadi langkah-langkah bernama yang bisa dirujuk query utama, sehingga logikanya terbaca runtut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya mengira CTE tabel permanen; sesudah query selesai, CTE tidak tersimpan di mana pun."
+        }
+      ],
+      "explain": "CTE (Common Table Expression) diawali WITH dan memberi nama pada hasil query antara, misalnya WITH total_per_cabang AS (...). Query utama kemudian membaca nama itu seperti tabel sementara. Kegunaan utamanya adalah keterbacaan dan pemecahan logika bertahap; CTE hanya hidup selama satu query dan tidak menyimpan apa pun secara permanen.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-036",
+      "subtest": "sql",
+      "topic": "window-rank",
+      "stem": "Tiga karyawan bergaji 10, 10, dan 8 juta. Query memakai RANK() OVER (ORDER BY gaji DESC). Peringkat apa yang dihasilkan berurutan untuk ketiganya?",
+      "options": [
+        "1, 2, dan 3 karena peringkat selalu berurutan tanpa lompatan",
+        "1, 1, dan 3 karena dua gaji tertinggi seri di peringkat pertama",
+        "1, 1, dan 2 karena peringkat berikutnya sesudah seri adalah dua",
+        "3, 3, dan 1 karena urutannya dibaca dari gaji terkecil",
+        "1, 2, dan 2 karena dua gaji terendah dianggap seri"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "RANK memberi peringkat sama untuk nilai seri, lalu melompat sejumlah yang seri."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret urutan tanpa lompatan; itu perilaku ROW_NUMBER, bukan RANK."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua gaji 10 seri di peringkat 1, sehingga peringkat berikutnya melompat ke 3 untuk gaji 8."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya tertukar dengan DENSE_RANK yang menghasilkan 1, 1, 2 tanpa lompatan."
+        }
+      ],
+      "explain": "Window function RANK() memberi peringkat sama untuk nilai yang seri, lalu melompat. Dua karyawan bergaji 10 juta sama-sama peringkat 1, dan karyawan bergaji 8 juta menjadi peringkat 3 karena ada dua orang di depannya. Bandingkan dengan DENSE_RANK yang tidak melompat (1, 1, 2) dan ROW_NUMBER yang selalu unik (1, 2, 3).",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-037",
+      "subtest": "sql",
+      "topic": "count-distinct",
+      "stem": "Kolom kota pada tabel pelanggan berisi Jakarta, Jakarta, Bandung, NULL, dan Jakarta. Berapa hasil COUNT(DISTINCT kota)?",
+      "options": [
+        "5, karena seluruh baris tabel ikut terhitung semuanya",
+        "3, karena Jakarta, Bandung, dan NULL dianggap tiga nilai",
+        "4, karena NULL dibuang tetapi duplikat tetap dihitung",
+        "2, karena hanya ada dua kota berbeda dan NULL tidak dihitung",
+        "1, karena kota yang paling sering muncul adalah Jakarta"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "DISTINCT membuang duplikat dulu; sesudah itu hitung nilai unik yang tersisa, dan ingat NULL diabaikan agregasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil yang menghitung NULL sebagai kota; fungsi agregasi mengabaikan NULL."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai uniknya Jakarta dan Bandung; NULL tidak dihitung oleh COUNT, jadi hasilnya dua."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menghitung baris bukan nilai unik, atau memasukkan NULL sebagai kategori."
+        }
+      ],
+      "explain": "COUNT(DISTINCT kota) menghitung jumlah nilai kota yang berbeda. Jakarta muncul tiga kali tetapi dihitung sekali, Bandung sekali, dan NULL diabaikan oleh fungsi agregasi. Hasilnya 2. Kombinasi COUNT dan DISTINCT ini sering dipakai untuk menghitung jumlah pelanggan unik, kota unik, dan sejenisnya.",
+      "targetSec": 45
+    },
+    {
+      "id": "ds-bgd-038",
+      "subtest": "sql",
+      "topic": "null-handling",
+      "stem": "Kolom unit_id berisi satu nilai NULL dari lima baris pegawai. Apa hasil query berikut?\nSELECT COUNT(*) FROM pegawai WHERE unit_id = NULL;",
+      "options": [
+        "0 baris, karena perbandingan dengan NULL harus memakai IS NULL",
+        "1 baris, yaitu pegawai yang unit_id-nya memang kosong",
+        "5 baris, karena NULL dianggap cocok dengan semua nilai",
+        "4 baris, yaitu pegawai yang unit_id-nya terisi nilai",
+        "Query error, karena NULL tidak boleh ditulis di klausa WHERE"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "NULL artinya tidak diketahui; membandingkannya dengan tanda sama dengan tidak pernah menghasilkan benar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil satu baris; itu jawaban untuk IS NULL, bukan sama dengan NULL."
+        },
+        {
+          "lens": "logika",
+          "text": "Perbandingan apa pun dengan NULL menghasilkan tidak diketahui, sehingga tidak ada baris yang lolos saringan WHERE."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya merasa sama dengan NULL itu wajar; SQL menuntut IS NULL dan IS NOT NULL."
+        }
+      ],
+      "explain": "Di SQL, NULL berarti nilai tidak diketahui, dan perbandingan dengan tanda sama dengan tidak pernah bernilai benar, termasuk NULL = NULL. Akibatnya WHERE unit_id = NULL menghasilkan 0 baris. Cara yang benar adalah WHERE unit_id IS NULL. Terkait itu, COUNT(*) menghitung semua baris sedangkan COUNT(unit_id) mengabaikan yang NULL.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-039",
+      "subtest": "sql",
+      "topic": "urutan-eksekusi-sql",
+      "stem": "Query SQL ditulis SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ... LIMIT. Urutan eksekusi logis yang sebenarnya adalah?",
+      "options": [
+        "SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT",
+        "FROM, SELECT, WHERE, GROUP BY, HAVING, LIMIT, ORDER BY",
+        "FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT",
+        "WHERE, FROM, GROUP BY, SELECT, HAVING, ORDER BY, LIMIT",
+        "FROM, WHERE, SELECT, GROUP BY, HAVING, ORDER BY, LIMIT"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Mesin SQL mulai dari mengambil tabelnya dulu, bukan dari kolom yang ditampilkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret urutan yang menaruh SELECT di depan; itu urutan penulisan, bukan eksekusi."
+        },
+        {
+          "lens": "logika",
+          "text": "Data diambil dari FROM, disaring WHERE, dikelompokkan, disaring lagi dengan HAVING, baru kolom dipilih, diurutkan, dan dibatasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menaruh SELECT sebelum GROUP BY; alias kolom SELECT karena itu tidak bisa dipakai di WHERE."
+        }
+      ],
+      "explain": "Urutan eksekusi logis SQL berbeda dari urutan penulisannya: FROM mengambil tabel, WHERE menyaring baris, GROUP BY mengelompokkan, HAVING menyaring kelompok, SELECT memilih kolom, ORDER BY mengurutkan, dan LIMIT membatasi jumlah baris. Memahami urutan ini menjelaskan banyak hal, misalnya kenapa alias di SELECT tidak bisa dirujuk di WHERE.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-040",
+      "subtest": "sql",
+      "topic": "full-join",
+      "stem": "Tabel pegawai 5 baris (unit_id 10, 10, 20, 30, NULL) dan tabel unit 3 baris (id 10, 20, 40). Berapa baris hasil FULL OUTER JOIN kedua tabel pada unit_id = id?",
+      "options": [
+        "3 baris, hanya pasangan yang cocok di kedua tabel saja",
+        "5 baris, hanya seluruh pegawai yang tampil apa pun unitnya",
+        "8 baris, jumlah baris kedua tabel dijumlahkan begitu saja",
+        "4 baris, pasangan cocok ditambah satu unit tanpa pegawai",
+        "6 baris, semua pegawai dan semua unit tampil termasuk yang tak berpasangan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "FULL JOIN mempertahankan kedua sisi: mulai dari pasangan yang cocok, lalu tambahkan sisa tak berpasangan dari kiri dan kanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret hasil INNER dan LEFT saja; FULL JOIN lebih luas dari keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Pasangan cocok ada tiga, pegawai tak berpasangan ada dua, unit tak berpasangan ada satu; totalnya enam baris."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakannya menjumlahkan baris kedua tabel; pasangan yang cocok akan terhitung dua kali."
+        }
+      ],
+      "explain": "FULL OUTER JOIN mempertahankan semua baris dari kedua tabel. Pasangan yang cocok ada 3 baris. Pegawai yang tidak menemukan unit ada 2 orang dan tetap tampil dengan nama_unit NULL. Unit Hukum (id 40) tidak punya pegawai dan tetap tampil dengan kolom pegawai NULL. Totalnya 3 + 2 + 1 = 6 baris.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-041",
+      "subtest": "spark",
+      "topic": "structured-streaming-watermark",
+      "stem": "Layanan Structured Streaming menghitung jumlah transaksi per menit dari data yang sebagian datang terlambat. Watermark 10 menit dipasang pada kolom waktu kejadian. Apa fungsi watermark itu?",
+      "options": [
+        "Menandai batas keterlambatan data yang masih diterima untuk memperbarui hasil agregasi",
+        "Mempercepat jaringan agar semua data tiba tepat waktu tanpa keterlambatan sama sekali",
+        "Menghapus data lama di penyimpanan agar kapasitas disk tidak pernah penuh lagi",
+        "Mengurutkan ulang seluruh data historis setiap kali ada data baru yang masuk",
+        "Menjamin setiap pesan terkirim tepat satu kali dari produsen ke konsumen"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Watermark adalah garis batas waktu kejadian; data yang lebih tua dari garis itu dianggap terlalu telat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret pilihan soal jaringan, disk, dan jaminan pengiriman; ini soal waktu kejadian data."
+        },
+        {
+          "lens": "logika",
+          "text": "Agregasi jendela waktu perlu tahu kapan jendela boleh ditutup; watermark memberi tahu mesin sampai kapan menunggu data telat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Watermark tidak mempercepat data; data yang melewati batas bisa tidak lagi ikut memperbarui agregasi."
+        }
+      ],
+      "explain": "Watermark memberi tahu mesin streaming seberapa telat data masih ditoleransi. Data dengan waktu kejadian lebih lama dari watermark, yaitu waktu kejadian terbesar yang terlihat dikurangi 10 menit, dianggap terlalu telat dan tidak lagi memperbarui agregasi. Dengan begitu state jendela lama bisa dibersihkan dan hasil per menit dapat difinalkan.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-042",
+      "subtest": "spark",
+      "topic": "kafka-cdc-partition-offset",
+      "stem": "Sistem CDC menangkap perubahan tabel pesanan lalu menerbitkannya ke topik Kafka yang memiliki 6 partisi. Agar semua perubahan untuk pesanan yang sama terbaca berurutan, kunci pesan sebaiknya diisi apa?",
+      "options": [
+        "Diisi acak agar beban enam partisi selalu terbagi sama rata setiap saat",
+        "Dikosongkan agar Kafka bebas memilih partisi tercepat untuk tiap pesan",
+        "Diisi id pesanan agar perubahan pesanan sama masuk partisi yang sama",
+        "Diisi nama tabel agar semua perubahan terkumpul dalam satu partisi saja",
+        "Diisi cap waktu agar pesan terurut otomatis di semua partisi sekaligus"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Urutan di Kafka dijamin di dalam satu partisi, bukan antarpartisi; kunci pesan menentukan partisinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kunci acak atau kosong memecah urutan perubahan satu pesanan ke banyak partisi."
+        },
+        {
+          "lens": "logika",
+          "text": "Kunci yang sama selalu diarahkan ke partisi yang sama, sehingga offset-nya berurutan untuk pesanan tersebut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Cap waktu tidak menjamin urutan baca lintas partisi, dan nama tabel menumpuk semua beban ke satu partisi."
+        }
+      ],
+      "explain": "CDC menerbitkan setiap perubahan baris sebagai pesan. Kafka mengurutkan pesan berdasarkan offset di dalam satu partisi saja. Dengan kunci berupa id pesanan, seluruh perubahan pesanan yang sama masuk ke partisi yang sama dan terbaca sesuai urutan kejadiannya, sementara pesanan berbeda tetap tersebar ke partisi lain.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-043",
+      "subtest": "spark",
+      "topic": "lakehouse-delta-iceberg-acid",
+      "stem": "Tim menyimpan tabel analitik di object storage yang murah, tetapi butuh update dan delete baris yang aman seperti database. Format lakehouse seperti Delta Lake atau Apache Iceberg membantu terutama karena apa?",
+      "options": [
+        "Mengubah object storage menjadi database relasional lengkap dengan indeks B-tree",
+        "Menyimpan semua data di memori sehingga tidak perlu lagi menulis ke disk",
+        "Mengompresi file menjadi jauh lebih kecil dibanding format kolom mana pun",
+        "Menghapus kebutuhan skema sehingga kolom boleh berubah tanpa aturan apa pun",
+        "Menambah log transaksi dan metadata versi di atas file data sehingga perubahan bersifat atomik"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "File data tetap tinggal di object storage; yang ditambahkan adalah lapisan transaksi di atasnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ini bukan database baru, bukan penyimpanan memori, dan bukan sekadar soal kompresi."
+        },
+        {
+          "lens": "logika",
+          "text": "Log transaksi mencatat versi tabel; pembaca melihat snapshot yang utuh dan penulis tidak menimpa data setengah jadi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lakehouse tidak menghapus tata kelola skema; perubahan skema tetap diatur dan dicatat."
+        }
+      ],
+      "explain": "Delta Lake dan Iceberg menambahkan log transaksi serta metadata versi di atas file data di object storage. Setiap perubahan dicatat sebagai versi tabel baru secara atomik, sehingga pembaca selalu melihat snapshot yang konsisten dan update atau delete baris dapat dilakukan dengan aman, termasuk perjalanan waktu ke versi lama.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-bgd-044",
+      "subtest": "spark",
+      "topic": "partisi-pruning-bucketing",
+      "stem": "Tabel transaksi dipartisi per tanggal dan di-bucket berdasarkan id pelanggan. Sebuah query hanya membaca transaksi tanggal kemarin untuk pelanggan tertentu. Manfaat utama susunan ini adalah apa?",
+      "options": [
+        "Semua file tetap dibaca, tetapi hasilnya langsung terurut menurut tanggal",
+        "Mesin melewati partisi tanggal lain dan hanya membuka bucket pelanggan terkait",
+        "Data otomatis terduplikasi ke semua node agar query tidak pernah gagal",
+        "Kolom tanggal dan id pelanggan tidak perlu lagi ditulis dalam query",
+        "Ukuran tabel menyusut karena baris duplikat otomatis dihapus setiap hari"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pruning artinya memangkas bagian data yang tidak perlu dibaca sebelum query berjalan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ini bukan soal duplikasi data dan bukan penghapusan baris duplikat secara otomatis."
+        },
+        {
+          "lens": "logika",
+          "text": "Filter tanggal memilih partisi yang relevan, sedangkan bucket mengelompokkan id yang sama ke file tertentu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Partisi yang terlalu rinci, misalnya per jam atau per pelanggan, justru menimbulkan file kecil berlebihan."
+        }
+      ],
+      "explain": "Partisi per tanggal memungkinkan partition pruning: mesin melewati folder tanggal lain tanpa membacanya. Bucketing berdasarkan id pelanggan mengelompokkan baris pelanggan yang sama ke bucket tertentu, sehingga query cukup membuka bucket terkait. Kombinasinya memangkas jumlah data yang dibaca secara besar-besaran.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-045",
+      "subtest": "spark",
+      "topic": "skew-salting-aqe",
+      "stem": "Join Spark sangat lambat karena satu kunci, misalnya id pelanggan grosir raksasa, memiliki jutaan baris sedangkan kunci lain hanya sedikit. Teknik salting dan fitur AQE membantu dengan cara apa?",
+      "options": [
+        "Menghapus baris berkunci besar agar join selesai lebih cepat dari biasanya",
+        "Menambah jumlah executor tanpa mengubah cara data dibagi ke tiap tugas",
+        "Mengubah join menjadi cross join agar semua baris saling bertemu langsung",
+        "Memecah kunci yang menumpuk ke beberapa tugas agar beban kerja lebih merata",
+        "Menyimpan hasil join di cache agar query berikutnya tidak perlu dihitung"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Skew artinya beban timpang; salting menambah penanda acak pada kunci yang panas agar terpecah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menghapus data mengubah hasil join, dan cache tidak memperbaiki join yang sedang berjalan."
+        },
+        {
+          "lens": "logika",
+          "text": "Satu tugas memproses jutaan baris sementara tugas lain menganggur; memecah kunci menyebar beban, dan AQE dapat memecah partisi yang skew saat runtime."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menambah executor saja tidak menolong bila satu tugas tetap memegang kunci raksasa sendirian."
+        }
+      ],
+      "explain": "Data skew membuat satu tugas menjadi penghambat seluruh join. Salting memecah kunci panas dengan menambahkan penanda acak sehingga barisnya tersebar ke beberapa tugas, lalu hasil digabungkan kembali. AQE atau Adaptive Query Execution dapat mendeteksi partisi yang skew saat runtime dan memecahnya secara otomatis.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-bgd-046",
+      "subtest": "spark",
+      "topic": "format-file-parquet-orc-avro",
+      "stem": "Pipeline menerima aliran event yang skemanya sering bertambah kolom baru, lalu data yang sama dianalisis dengan query agregasi besar. Pilihan format yang paling tepat adalah apa?",
+      "options": [
+        "Avro untuk penulisan event baris demi baris, Parquet untuk analisis kolom",
+        "Parquet untuk penulisan event satu-satu, Avro untuk analisis kolom besar",
+        "CSV untuk keduanya karena paling mudah dibaca manusia di editor teks",
+        "JSON untuk keduanya karena skema tidak perlu diatur sama sekali lagi",
+        "ORC untuk penulisan event baris demi baris, CSV untuk analisis kolom"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat arah bacanya: format baris untuk menulis event, format kolom untuk analisis."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "CSV dan JSON boros ruang dan tidak punya statistik kolom untuk melewati data."
+        },
+        {
+          "lens": "logika",
+          "text": "Avro berbasis baris dan ramah evolusi skema; Parquet dan ORC berbasis kolom sehingga query hanya membaca kolom yang perlu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Parquet hebat untuk analitik, tetapi tidak ideal untuk menulis event kecil satu per satu."
+        }
+      ],
+      "explain": "Avro menyimpan data per baris dengan skema yang mudah berevolusi, cocok untuk aliran event yang kolomnya bertambah. Parquet dan ORC menyimpan data per kolom lengkap dengan statistik, sehingga query agregasi hanya membaca kolom yang dibutuhkan dan dapat melewati banyak data. Pola umum: tulis sebagai Avro, analisis sebagai Parquet.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-047",
+      "subtest": "spark",
+      "topic": "airflow-dag-orkestrasi",
+      "stem": "Pipeline harian terdiri dari unduh data, bersihkan, muat ke warehouse, lalu kirim laporan. Di Apache Airflow, susunan ini dinyatakan sebagai DAG terutama agar apa?",
+      "options": [
+        "Semua tugas berjalan bersamaan tanpa urutan demi menghemat waktu total",
+        "Kode pipeline berubah menjadi query SQL yang dijalankan database langsung",
+        "Ketergantungan antar tugas jelas sehingga tugas hanya jalan setelah pendahulunya sukses",
+        "Data tidak perlu lagi disimpan di penyimpanan mana pun selama proses berjalan",
+        "Setiap tugas otomatis menjadi layanan web yang bisa dipanggil pengguna akhir"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "DAG adalah graf tugas beserta panah ketergantungannya, dan tidak boleh mengandung siklus."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bukan menjalankan semua tugas bersamaan; urutan dan syarat sukses justru intinya."
+        },
+        {
+          "lens": "logika",
+          "text": "Laporan tidak boleh terkirim sebelum muat data sukses; kegagalan satu tugas menghentikan tugas turunannya dan dapat diulang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Airflow mengorkestrasi pekerjaan; ia bukan mesin pemroses data besar itu sendiri."
+        }
+      ],
+      "explain": "DAG menyatakan tugas dan ketergantungannya secara eksplisit. Airflow menjadwalkan tugas hanya setelah pendahulunya sukses, mencatat status tiap tugas, dan memungkinkan pengulangan tugas yang gagal tanpa mengulang seluruh pipeline. Inilah beda orkestrasi dengan sekadar menjalankan skrip berurutan.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-048",
+      "subtest": "spark",
+      "topic": "nosql-model-dokumen",
+      "stem": "Aplikasi katalog produk memiliki atribut yang sangat beragam antar kategori, dan pola akses utamanya mengambil satu produk berdasarkan id. Model NoSQL yang paling cocok adalah apa?",
+      "options": [
+        "Graf, karena hubungan antar produk adalah pola akses yang paling utama",
+        "Kolom lebar, karena query selalu memindai seluruh tabel secara berurutan",
+        "Relasional ternormalisasi penuh dengan puluhan tabel penghubung kecil",
+        "Key-value sederhana, karena produk tidak pernah perlu dibaca utuh sekaligus",
+        "Dokumen, karena satu produk tersimpan sebagai satu dokumen fleksibel per id"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cocokkan model data dengan pola aksesnya, bukan sekadar mengikuti tren teknologi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Graf unggul untuk relasi kompleks; kolom lebar unggul untuk pindaian analitik yang besar."
+        },
+        {
+          "lens": "logika",
+          "text": "Dokumen mirip JSON menampung atribut berbeda per kategori dan terbaca utuh hanya dengan satu kunci id."
+        },
+        {
+          "lens": "jebakan",
+          "text": "NoSQL bukan berarti tanpa desain; pola akses tetap harus dirancang sejak awal."
+        }
+      ],
+      "explain": "Model dokumen menyimpan satu produk sebagai satu dokumen fleksibel, sehingga atribut yang berbeda antar kategori tidak memaksa skema kaku dan pengambilan berdasarkan id cukup membaca satu dokumen utuh. Model lain lebih cocok untuk pola akses berbeda: graf untuk relasi, kolom lebar untuk pindaian besar.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-049",
+      "subtest": "cloud",
+      "topic": "container-kubernetes",
+      "stem": "Tim mengemas aplikasi beserta dependensinya ke dalam container, lalu menjalankannya di Kubernetes. Peran utama Kubernetes dalam susunan ini adalah apa?",
+      "options": [
+        "Menulis ulang kode aplikasi agar otomatis menjadi lebih cepat dan hemat",
+        "Menjadwalkan, menjaga jumlah replika, dan mengganti container yang gagal",
+        "Menggantikan database sehingga data tidak perlu disimpan secara persisten",
+        "Mengubah container menjadi mesin virtual lengkap dengan sistem operasi tamu",
+        "Menjamin aplikasi bebas bug karena setiap rilis diuji secara otomatis penuh"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Container adalah paket aplikasinya; Kubernetes adalah pengatur orkestranya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kubernetes bukan mesin virtual, bukan database, dan bukan penguji bug otomatis."
+        },
+        {
+          "lens": "logika",
+          "text": "Kita menyatakan jumlah replika yang diinginkan; pengendali terus menyamakan keadaan nyata, termasuk restart dan penjadwalan ulang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Container berbagi kernel host, berbeda dari mesin virtual yang membawa sistem operasi tamu sendiri."
+        }
+      ],
+      "explain": "Kubernetes mengorkestrasi container: menjadwalkannya ke node yang tersedia, menjaga jumlah replika sesuai deklarasi, mengganti container yang gagal, dan membagi trafik ke replika yang sehat. Container sendiri hanyalah paket aplikasi beserta dependensinya yang berbagi kernel host.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-050",
+      "subtest": "cloud",
+      "topic": "serverless-function",
+      "stem": "Fungsi pemroses unggahan hanya berjalan beberapa menit per hari saat ada berkas masuk. Model serverless seperti function-as-a-service menarik terutama karena apa?",
+      "options": [
+        "Server fisik khusus selalu menyala dan siap melayani kapan pun dibutuhkan",
+        "Kode tidak perlu ditulis karena layanan menebak logika bisnis secara otomatis",
+        "Biaya tetap sama besar berapa pun jumlah pemanggilan fungsi setiap harinya",
+        "Bayar mengikuti pemakaian dan skala naik-turun diatur penyedia secara otomatis",
+        "Fungsi dapat berjalan tanpa batas waktu dan memori seperti server biasa"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Serverless bukan berarti tanpa server, melainkan servernya diurus oleh penyedia."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bukan server yang selalu menyala, dan biayanya bukan tetap berapa pun pemakaiannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Beban yang jarang dan meledak sesaat cocok dibayar per pemanggilan, dan dapat skala ke nol saat sepi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ada batas durasi, memori, dan cold start yang harus diperhitungkan dalam desain."
+        }
+      ],
+      "explain": "Pada model serverless, penyedia menjalankan fungsi hanya saat dipanggil, mengatur skala naik dan turun secara otomatis, dan menagih berdasarkan pemakaian. Beban yang jarang seperti pemroses unggahan menjadi murah karena tidak ada server yang menyala menunggu, dengan catatan batas durasi dan cold start.",
+      "targetSec": 50
+    },
+    {
+      "id": "ds-bgd-051",
+      "subtest": "cloud",
+      "topic": "vpc-subnet-privat",
+      "stem": "Arsitektur cloud menempatkan load balancer di subnet publik, sedangkan database di subnet privat dalam satu VPC. Tujuan utama pemisahan ini adalah apa?",
+      "options": [
+        "Database tidak terjangkau langsung dari internet, hanya lewat lapisan aplikasi",
+        "Database menjadi lebih cepat karena subnet privat selalu memakai jaringan khusus",
+        "Load balancer tidak memerlukan alamat IP publik untuk menerima trafik pengguna",
+        "Semua sumber daya dalam VPC otomatis terenkripsi tanpa pengaturan tambahan",
+        "Subnet privat membuat database kebal terhadap kesalahan konfigurasi akses"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Subnet publik punya rute ke internet; subnet privat tidak punya rute langsung ke sana."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kecepatan jaringan dan enkripsi bukan akibat otomatis dari pemisahan subnet."
+        },
+        {
+          "lens": "logika",
+          "text": "Hanya komponen yang memang harus menerima trafik luar yang diekspos; sisanya bersembunyi di belakangnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Subnet privat tetap membutuhkan aturan keamanan dan rute keluar terkendali, misalnya untuk patch."
+        }
+      ],
+      "explain": "Subnet publik memiliki rute ke internet sehingga cocok untuk load balancer. Database di subnet privat tidak dapat dijangkau langsung dari internet dan hanya menerima koneksi dari lapisan aplikasi di dalam VPC. Pemisahan ini memperkecil permukaan serangan secara mendasar.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-052",
+      "subtest": "cloud",
+      "topic": "load-balancer-autoscaling-lanjutan",
+      "stem": "Layanan web melambat setiap jam sibuk meski CPU belum penuh, karena antrean permintaan menumpuk. Perbaikan autoscaling yang paling tepat adalah apa?",
+      "options": [
+        "Menambah satu server sangat besar agar tidak perlu lagi membagi trafik",
+        "Mematikan health check agar server lambat tetap menerima permintaan baru",
+        "Menambah replika berdasarkan metrik antrean atau latensi, bukan CPU saja",
+        "Mengarahkan semua pengguna ke server yang sama agar sesi tidak berpindah",
+        "Menurunkan jumlah replika saat sibuk supaya biaya cloud tetap terkendali"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Skala harus mengikuti gejala yang dirasakan pengguna, bukan terpaku pada satu metrik saja."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Health check justru melindungi pengguna; menumpuk trafik ke satu server memperparah keadaan."
+        },
+        {
+          "lens": "logika",
+          "text": "CPU bisa terlihat santai sementara antrean panjang; metrik antrean atau latensi memicu replika lebih awal dan load balancer membagi trafik ke replika sehat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Autoscaling membutuhkan waktu menyalakan replika, jadi ambang pemicunya jangan terlalu mepet."
+        }
+      ],
+      "explain": "CPU bukan satu-satunya tanda kejenuhan; antrean dan latensi sering naik lebih dulu. Autoscaling berbasis metrik antrean atau latensi menambah replika sebelum pengguna merasakan kelambatan parah, dan load balancer membagi trafik hanya ke replika yang lolos health check.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-053",
+      "subtest": "cloud",
+      "topic": "backup-rpo-rto",
+      "stem": "Backup database diambil setiap 4 jam dan proses pemulihan penuh membutuhkan 2 jam. Bila bencana terjadi sesaat sebelum backup berikutnya, pernyataan yang benar adalah apa?",
+      "options": [
+        "Data hilang paling banyak 2 jam dan layanan pulih paling lama 4 jam",
+        "Tidak ada data yang hilang karena backup berjalan secara berkala teratur",
+        "Data hilang paling banyak 4 jam dan layanan pulih seketika tanpa jeda",
+        "Layanan pulih paling lama 2 jam dan tidak ada data yang hilang sama sekali",
+        "Data hilang paling banyak 4 jam dan layanan pulih paling lama sekitar 2 jam"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "RPO berbicara soal data yang hilang, RTO soal lama pemulihan; keduanya jangan tertukar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Backup berkala tetap menyisakan celah sejak backup terakhir yang berhasil."
+        },
+        {
+          "lens": "logika",
+          "text": "Celah terburuk adalah jarak antar backup; lama pemulihan adalah waktu restore sampai layanan siap dipakai."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka yang lebih kecil bukan selalu RPO; periksa definisi masing-masing istilah."
+        }
+      ],
+      "explain": "RPO adalah batas data yang boleh hilang: dengan backup setiap 4 jam, bencana sesaat sebelum backup berikutnya menghilangkan data hingga 4 jam terakhir. RTO adalah batas lama pemulihan: restore penuh membutuhkan sekitar 2 jam sampai layanan siap kembali.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-054",
+      "subtest": "cloud",
+      "topic": "enkripsi-kms",
+      "stem": "Data pelanggan dienkripsi saat disimpan di disk dan saat dikirim lewat jaringan, dengan kunci dikelola layanan KMS. Manfaat utama pengelolaan kunci terpusat itu adalah apa?",
+      "options": [
+        "Data tidak perlu lagi dicadangkan karena kunci dapat memulihkan berkas rusak",
+        "Rotasi, pencabutan, dan audit pemakaian kunci dapat diatur dari satu tempat",
+        "Enkripsi menjadi tidak diperlukan lagi untuk data yang sedang dikirim",
+        "Semua pengguna otomatis berhak membaca data karena kunci tersedia terpusat",
+        "Kinerja query meningkat karena kunci tersimpan dekat dengan data pelanggan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Enkripsi at rest melindungi simpanan, in transit melindungi perjalanan; KMS mengurus kuncinya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Enkripsi tidak menggantikan backup dan tidak memberi hak baca kepada semua orang."
+        },
+        {
+          "lens": "logika",
+          "text": "Kunci yang tersebar sulit dirotasi dan diaudit; pengelolaan terpusat membuat kebijakan dan catatan pemakaian konsisten."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Enkripsi yang kuat tetap bocor bila hak akses ke kunci diberikan terlalu longgar."
+        }
+      ],
+      "explain": "KMS memusatkan pengelolaan kunci enkripsi: rotasi berkala, pencabutan akses, dan audit siapa memakai kunci kapan dapat diatur dari satu tempat dengan kebijakan yang konsisten. Enkripsi at rest dan in transit melindungi data, sedangkan KMS memastikan kuncinya sendiri terkelola dengan aman.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-055",
+      "subtest": "sql",
+      "topic": "window-lag-lead",
+      "stem": "Tabel penjualan berisi tanggal 1 nilai 100, tanggal 2 nilai 150, tanggal 3 nilai 120. Query berikut dijalankan:\nSELECT tanggal, nilai - LAG(nilai) OVER (ORDER BY tanggal) AS selisih FROM penjualan;\nBerapa nilai selisih pada tanggal 3?",
+      "options": [
+        "Naik 20 dibanding hari pertama pencatatan penjualan",
+        "Naik 50 dibanding hari sebelumnya dalam tabel penjualan",
+        "Tetap sama karena LAG hanya mengurutkan baris tabel",
+        "Turun 30 dibanding hari sebelumnya dalam tabel penjualan",
+        "Kosong karena baris terakhir tidak memiliki pasangan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "LAG mengambil nilai baris sebelumnya menurut urutan yang ditentukan di dalam OVER."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pembandingnya bukan hari pertama; baris terakhir tetap memiliki baris pendahulu."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai tanggal 3 dikurangi nilai tanggal 2 menghasilkan selisih negatif karena penjualan menurun."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Baris pertama yang hasilnya kosong karena tidak punya pendahulu, bukan baris terakhir."
+        }
+      ],
+      "explain": "LAG(nilai) mengambil nilai baris sebelumnya menurut urutan tanggal. Pada tanggal 3, nilai sebelumnya adalah 150 dari tanggal 2, sehingga selisihnya 120 dikurangi 150 sama dengan negatif 30, artinya penjualan turun 30 dibanding hari sebelumnya.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-056",
+      "subtest": "sql",
+      "topic": "pivot-case-when",
+      "stem": "Tabel transaksi berisi kategori A nilai 100, kategori B nilai 200, dan kategori A nilai 50. Query memakai SUM(CASE WHEN kategori = 'A' THEN nilai ELSE 0 END) sebagai total_a dan pola yang sama untuk total_b. Hasilnya adalah apa?",
+      "options": [
+        "total_a 150 dan total_b 200 dari seluruh baris transaksi",
+        "total_a 100 dan total_b 200 dari baris pertama tiap kategori",
+        "total_a 350 dan total_b 350 dari jumlah semua nilai transaksi",
+        "total_a 50 dan total_b 200 dari baris terakhir tiap kategori",
+        "total_a 150 dan total_b 50 dari sisa nilai setelah pengurangan"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "CASE WHEN memilah nilai ke kolom kategorinya sebelum dijumlahkan oleh SUM."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bukan baris pertama atau terakhir saja; seluruh baris ikut dihitung."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai dari kategori yang tidak cocok diganti nol sehingga tidak ikut menambah total kolom lain."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melupakan ELSE 0 dapat menghasilkan NULL pada kelompok yang tidak punya nilai cocok."
+        }
+      ],
+      "explain": "Teknik pivot dengan CASE WHEN mengubah baris kategori menjadi kolom. Nilai kategori A adalah 100 ditambah 50 sama dengan 150, sedangkan kategori B hanya 200. Baris yang tidak cocok menyumbang nol pada kolom kategori lain sehingga totalnya tidak tercampur.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-057",
+      "subtest": "sql",
+      "topic": "self-join-atasan",
+      "stem": "Tabel pegawai berisi id 1 Direktur atasan_id NULL, id 2 Manajer atasan_id 1, id 3 Staf Ani atasan_id 2, id 4 Staf Budi atasan_id 2. Query self join pegawai p JOIN pegawai a ON p.atasan_id = a.id menghasilkan apa?",
+      "options": [
+        "Empat baris, termasuk Direktur yang berpasangan dengan dirinya sendiri",
+        "Satu baris, hanya pasangan Direktur dan Manajer yang tampil di hasil",
+        "Tiga baris, setiap pegawai yang memiliki atasan tampil beserta nama atasannya",
+        "Dua baris, hanya staf yang tampil karena manajer dianggap bukan pegawai",
+        "Enam baris, semua kombinasi pegawai saling berpasangan satu sama lain"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Self join mempertemukan tabel dengan dirinya sendiri memakai dua alias yang berbeda peran."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bukan semua kombinasi; pasangan harus cocok melalui kolom atasan_id."
+        },
+        {
+          "lens": "logika",
+          "text": "Atasan_id yang kosong tidak menemukan pasangan, sedangkan tiga pegawai lain menemukan atasannya masing-masing."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa alias, database bingung membedakan peran pegawai dan peran atasan dalam tabel yang sama."
+        }
+      ],
+      "explain": "Self join memasangkan tiap pegawai dengan baris atasannya di tabel yang sama. Manajer berpasangan dengan Direktur, Staf Ani dan Staf Budi berpasangan dengan Manajer. Direktur memiliki atasan_id NULL sehingga tidak berpasangan pada inner join. Totalnya tiga baris.",
+      "targetSec": 60
+    },
+    {
+      "id": "ds-bgd-058",
+      "subtest": "sql",
+      "topic": "anti-join-not-exists",
+      "stem": "Tabel pelanggan berisi id 1, 2, dan 3. Tabel pesanan berisi pelanggan_id 1, 1, dan NULL. Query mencari pelanggan yang belum pernah memesan memakai NOT EXISTS. Hasilnya adalah apa?",
+      "options": [
+        "Tidak ada baris, karena NULL membuat seluruh perbandingan menjadi tidak pasti",
+        "Satu baris, hanya pelanggan terakhir yang belum tercatat memesan apa pun",
+        "Tiga baris, semua pelanggan tampil karena pesanan dianggap tidak relevan",
+        "Dua baris, tetapi hanya bila NULL di tabel pesanan dihapus terlebih dahulu",
+        "Dua baris, pelanggan selain id 1 tampil dan NULL tidak mengganggu hasil"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Anti join mencari baris di tabel kiri yang tidak memiliki pasangan di tabel kanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Hasil kosong adalah jebakan pola NOT IN ketika daftar pembanding mengandung NULL."
+        },
+        {
+          "lens": "logika",
+          "text": "NOT EXISTS memeriksa keberadaan pasangan untuk tiap pelanggan, sehingga NULL pada baris lain tidak merusak penilaian."
+        },
+        {
+          "lens": "jebakan",
+          "text": "NOT IN dengan NULL menghasilkan logika tiga nilai dan dapat mengosongkan seluruh hasil."
+        }
+      ],
+      "explain": "Pelanggan 2 dan 3 tidak memiliki pesanan, sehingga NOT EXISTS mengembalikan dua baris tersebut. Baris pesanan dengan pelanggan_id NULL tidak mengganggu karena pemeriksaan dilakukan per pelanggan. Berbeda dengan NOT IN yang akan mengembalikan hasil kosong akibat NULL.",
+      "targetSec": 65
+    },
+    {
+      "id": "ds-bgd-059",
+      "subtest": "sql",
+      "topic": "indeks-query-plan",
+      "stem": "Query pencarian pegawai berdasarkan email terasa lambat pada tabel yang besar. Menambah indeks pada kolom email umumnya berdampak apa?",
+      "options": [
+        "Pencarian tetap memindai semua baris, tetapi hasil query menjadi terurut",
+        "Pencarian lebih cepat lewat struktur indeks, dengan biaya ruang dan tulis tambahan",
+        "Tabel tidak perlu lagi memiliki kunci utama karena email sudah terindeks",
+        "Semua query pada tabel otomatis cepat, apa pun kolom yang dipakai filter",
+        "Data email terduplikasi menjadi tabel baru yang harus disinkronkan manual"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Indeks itu seperti daftar isi buku: langsung melompat ke halaman, bukan membaca semuanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Indeks hanya membantu pola akses yang cocok dengan kolom yang diindeks."
+        },
+        {
+          "lens": "logika",
+          "text": "Query plan berubah dari pindai penuh menjadi pencarian indeks; setiap insert dan update ikut memelihara indeks tersebut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengindeks semua kolom membebani penulisan dan penyimpanan tanpa manfaat yang sepadan."
+        }
+      ],
+      "explain": "Indeks B-tree pada kolom email membuat pencarian berubah dari memindai seluruh tabel menjadi menelusuri struktur indeks yang terurut. Imbalannya adalah ruang penyimpanan tambahan dan biaya pemeliharaan indeks pada setiap penulisan, sehingga indeks dipilih sesuai pola query yang sering berjalan.",
+      "targetSec": 55
+    },
+    {
+      "id": "ds-bgd-060",
+      "subtest": "sql",
+      "topic": "transaksi-isolation-level",
+      "stem": "Transaksi pertama mengubah saldo tetapi belum commit. Transaksi kedua membaca saldo baru itu, lalu transaksi pertama ternyata batal. Fenomena ini dan level isolasi minimum untuk mencegahnya adalah apa?",
+      "options": [
+        "Lost update, dicegah cukup dengan level Read Uncommitted yang paling longgar",
+        "Phantom read, dicegah cukup dengan level Read Committed yang lebih ketat",
+        "Non-repeatable read, dicegah cukup dengan level Repeatable Read yang ketat",
+        "Dirty read, dicegah mulai level Read Committed agar hanya data commit yang terbaca",
+        "Deadlock, dicegah dengan menaikkan level isolasi ke Serializable paling ketat"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Membaca data yang belum commit dan akhirnya batal adalah bacaan yang kotor."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Phantom dan non-repeatable read menyangkut perubahan antar dua bacaan, bukan bacaan belum commit."
+        },
+        {
+          "lens": "logika",
+          "text": "Level yang hanya membaca data ter-commit menutup celah ini; level lebih ketat menangani fenomena lain dengan biaya konkurensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Serializable memang mencegahnya juga, tetapi bukan level minimum yang ditanyakan soal ini."
+        }
+      ],
+      "explain": "Membaca perubahan yang belum commit dan kemudian batal disebut dirty read. Level Read Committed mencegahnya karena transaksi hanya boleh membaca data yang sudah commit. Level yang lebih ketat seperti Repeatable Read dan Serializable menangani fenomena tambahan dengan biaya konkurensi yang lebih besar.",
+      "targetSec": 60
+    }
+  ]
+}

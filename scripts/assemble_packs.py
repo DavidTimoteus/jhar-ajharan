@@ -18,6 +18,7 @@ from bank_tkp import bank_tkp
 from bank_bumn import bank_bumn_tkd, bank_bumn_akhlak, bank_bumn_bhs
 from bank_sumber import bank_cpns_kitalulus, bank_tkd_skillacademy, bank_bhs_dealls
 from bank_original_2026 import bank_cpns_original_2026, bank_bumn_original_2026
+from bank_data_science import bank_data_science
 from build_submateri_index import build_submateri_index
 from text_polish import polish_question_text
 
@@ -138,6 +139,7 @@ def build():
     )
 
     packs += [cpns_2025, bumn_2025, bank_cpns_original_2026(), bank_bumn_original_2026()]
+    packs += bank_data_science()
 
     ext_path = Path(__file__).resolve().parent / "external_packs.json"
     if ext_path.exists():

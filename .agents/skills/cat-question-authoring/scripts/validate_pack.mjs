@@ -15,7 +15,7 @@ const HTML_RE = /<\/?(?:p|div|br|span|b|strong|i|em|u|ul|ol|li|table|tr|td|th|h[
 const LATEX_RE = /\\(?:frac|sqrt|times|div|cdot|text|begin|end)\b|\$\$/;
 const SPOIL_RE = /\b(kunci\s*:\s*[A-E]|jawaban(nya)?\s*(adalah|nya|=|:)\s*[A-E])\b/i;
 
-if (!pack.id || !pack.name || !['cpns', 'bumn'].includes(pack.family)) {
+if (!pack.id || !pack.name || !['cpns', 'bumn', 'toefl', 'toeic', 'programming', 'data'].includes(pack.family)) {
   errors.push('Header pack tidak valid (id/name/family).');
 }
 if (!pack.config || !Array.isArray(pack.config.subtests) || pack.config.subtests.length === 0) {

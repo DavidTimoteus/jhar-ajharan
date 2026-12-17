@@ -1,0 +1,2084 @@
+{
+  "id": "ds-spesialisasi-causal-mlops",
+  "name": "Data Science · Causal, MLOps, BI & Healthcare",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original spesialisasi data science: causal inference (24), MLOps (12), BI & visualisasi (12), dan ML healthcare (12).",
+  "source": "Soal original disusun dari materi causal inference, MLOps, business intelligence, dan ML healthcare hasil studi koleksi The Data Scientist's Toolbox; bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "causal",
+        "name": "Causal Inference",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 72
+      },
+      {
+        "id": "mlops",
+        "name": "MLOps",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 36
+      },
+      {
+        "id": "bi",
+        "name": "BI & Visualisasi Data",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 36
+      },
+      {
+        "id": "health",
+        "name": "ML Healthcare",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 36
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-sps-001",
+      "subtest": "causal",
+      "topic": "korelasi-vs-kausalitas",
+      "stem": "Sebuah dinas menemukan bahwa kecamatan dengan penjualan es krim tinggi juga mencatat kasus tenggelam lebih banyak. Kesimpulan paling tepat dari temuan ini adalah ...",
+      "options": [
+        "Es krim menyebabkan orang lebih berani berenang jauh",
+        "Kasus tenggelam mendorong warga membeli lebih banyak es krim",
+        "Keduanya mungkin sama-sama dipengaruhi musim panas yang terik",
+        "Data tersebut pasti salah catat dan harus dibuang seluruhnya",
+        "Hubungan itu membuktikan keduanya saling menyebabkan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari faktor ketiga yang menggerakkan dua hal sekaligus, misalnya cuaca atau musim."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang langsung mengklaim sebab-akibat hanya dari pola bersamaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua hal yang bergerak bersama belum tentu saling menyebabkan; bisa ada penyebab bersama di belakangnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan klasik: menganggap korelasi otomatis berarti hubungan sebab-akibat."
+        }
+      ],
+      "explain": "Penjualan es krim dan kasus tenggelam sama-sama naik saat musim panas karena orang lebih banyak berenang dan membeli es krim. Ini contoh penyebab bersama (confounder), jadi korelasi saja tidak membuktikan kausalitas. Jawaban C.",
+      "targetSec": 45,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-002",
+      "subtest": "causal",
+      "topic": "potential-outcomes-ate",
+      "stem": "Empat pasien dicatat skor pemulihannya dalam dua skenario: bila diberi obat baru dan bila tidak. Pasien 1: 80 berbanding 70. Pasien 2: 90 berbanding 75. Pasien 3: 60 berbanding 65. Pasien 4: 70 berbanding 60. Berapa efek perlakuan rata-rata (ATE) obat baru itu?",
+      "options": [
+        "7,5 poin",
+        "5,0 poin",
+        "10,0 poin",
+        "2,5 poin",
+        "15,0 poin"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung selisih skor tiap pasien dulu, lalu rata-ratakan keempat selisih itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ada satu pasien yang skornya justru turun, jadi rata-rata pasti di bawah selisih terbesar."
+        },
+        {
+          "lens": "logika",
+          "text": "Efek perlakuan rata-rata adalah rata-rata selisih dua dunia potensial tiap unit: diberi obat dan tidak diberi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan hanya merata-rata kelompok yang terlihat; tiap pasien menyumbang satu selisih."
+        }
+      ],
+      "explain": "Selisih tiap pasien: 80−70=10, 90−75=15, 60−65=−5, 70−60=10. Rata-ratanya (10+15−5+10) ÷ 4 = 30 ÷ 4 = 7,5 poin. Jawaban A.",
+      "targetSec": 60,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-003",
+      "subtest": "causal",
+      "topic": "estimand-ate-att",
+      "stem": "Sebuah program subsidi UMKM hanya diikuti usaha yang mengajukan permohonan. Peneliti ingin tahu efek program khusus bagi usaha yang benar-benar menerima subsidi, bukan bagi seluruh UMKM. Besaran yang tepat diestimasi adalah ...",
+      "options": [
+        "Efek rata-rata bagi seluruh populasi UMKM di wilayah itu",
+        "Efek bagi usaha yang tidak mengajukan permohonan subsidi",
+        "Selisih omzet sebelum dan sesudah program tanpa pembanding",
+        "Efek rata-rata pada kelompok yang benar-benar diobati (ATT)",
+        "Korelasi antara besar subsidi dan omzet usaha penerima"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan siapa yang jadi sasaran pertanyaan: hanya penerima program, bukan semua usaha."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang sasarannya seluruh populasi atau yang tidak menerima program."
+        },
+        {
+          "lens": "logika",
+          "text": "Dalam causal inference, besaran yang mau diestimasi (estimand) harus disebut dulu sebelum memilih metode."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: langsung memilih model padahal belum jelas efek untuk siapa yang dihitung."
+        }
+      ],
+      "explain": "ATT (average treatment effect on the treated) adalah efek rata-rata khusus pada unit yang benar-benar menerima perlakuan. ATE mencakup seluruh populasi termasuk yang tidak akan pernah ikut program. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-004",
+      "subtest": "causal",
+      "topic": "rct-randomisasi",
+      "stem": "Mengapa pengacakan (randomisasi) dalam uji coba terkontrol membuat perbandingan kelompok perlakuan dan kontrol menjadi adil?",
+      "options": [
+        "Karena jumlah peserta kedua kelompok selalu persis sama",
+        "Karena faktor pengganggu tersebar seimbang secara harapan di kedua kelompok",
+        "Karena peserta tidak tahu mereka sedang diteliti sama sekali",
+        "Karena hasil akhir kedua kelompok dijamin akan berbeda nyata",
+        "Karena peneliti bebas memilih siapa masuk kelompok mana"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan apa yang dilakukan undian terhadap perbedaan latar belakang peserta."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memberi peneliti kebebasan memilih atau menjamin hasil tertentu."
+        },
+        {
+          "lens": "logika",
+          "text": "Randomisasi memutus hubungan antara perlakuan dan faktor pengganggu, teramati maupun tidak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Randomisasi menyeimbangkan secara harapan, bukan menjamin dua kelompok identik persis."
+        }
+      ],
+      "explain": "Dengan undian, karakteristik peserta (usia, pendapatan, motivasi, termasuk yang tidak terukur) tersebar seimbang secara harapan di kedua kelompok, sehingga selisih hasil dapat diatribusikan ke perlakuan. Jawaban B.",
+      "targetSec": 50,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-005",
+      "subtest": "causal",
+      "topic": "confounding",
+      "stem": "Data menunjukkan pasien yang menerima obat dosis tinggi lebih sering meninggal daripada pasien dosis rendah. Penjelasan pengganggu (confounding) yang paling masuk akal adalah ...",
+      "options": [
+        "Obat dosis tinggi selalu beracun bagi semua pasien",
+        "Dokter mencatat dosis secara acak tanpa pola apa pun",
+        "Pasien dosis rendah sebenarnya tidak sakit sama sekali",
+        "Rumah sakit kehabisan stok obat dosis rendah saat itu",
+        "Pasien yang lebih parah memang diberi dosis lebih tinggi oleh dokter"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanyakan: siapa yang cenderung mendapat dosis tinggi, dan bagaimana kondisi awalnya?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyimpulkan obatnya berbahaya tanpa memeriksa kondisi awal pasien."
+        },
+        {
+          "lens": "logika",
+          "text": "Confounding terjadi bila faktor ketiga memengaruhi perlakuan sekaligus hasil akhir."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ini jebakan confounding by indication: yang paling sakit mendapat terapi paling agresif."
+        }
+      ],
+      "explain": "Keparahan penyakit memengaruhi dosis yang diberikan sekaligus peluang meninggal. Tanpa mengontrol keparahan, obat dosis tinggi tampak berbahaya padahal pasiennya memang sudah lebih parah sejak awal. Jawaban E.",
+      "targetSec": 50,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-006",
+      "subtest": "causal",
+      "topic": "dag-backdoor",
+      "stem": "Dalam diagram sebab-akibat (DAG), sebuah variabel Z adalah penyebab bersama dari perlakuan X dan hasil Y. Untuk mengestimasi efek X terhadap Y secara valid, perlakuan yang tepat terhadap Z adalah ...",
+      "options": [
+        "Mengabaikan Z karena bukan bagian dari perlakuan",
+        "Mengontrol semua variabel yang ada di diagram tanpa kecuali",
+        "Mengontrol Z agar jalur belakang X ← Z → Y tertutup",
+        "Menjadikan Z sebagai hasil akhir yang diukur ulang",
+        "Menghapus data yang nilai Z-nya paling ekstrem saja"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Gambar panahnya: Z menunjuk ke perlakuan dan ke hasil. Jalur itu harus ditutup."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mengabaikan variabel penyebab bersama atau mengontrol semuanya membabi buta."
+        },
+        {
+          "lens": "logika",
+          "text": "Kriteria backdoor: kontrol variabel yang menutup jalur non-kausal antara perlakuan dan hasil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengontrol semua variabel justru bisa membuka bias baru lewat variabel lain."
+        }
+      ],
+      "explain": "Z adalah confounder: ada jalur belakang X ← Z → Y yang menciptakan asosiasi palsu. Mengontrol Z menutup jalur itu sehingga tersisa efek kausal X ke Y. Jawaban C.",
+      "targetSec": 60,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-007",
+      "subtest": "causal",
+      "topic": "dag-collider",
+      "stem": "Sebuah studi hanya mengambil sampel artis terkenal, lalu menemukan bakat dan ketampanan berkorelasi negatif di antara mereka. Padahal di populasi umum keduanya tidak berhubungan. Fenomena ini terjadi karena ...",
+      "options": [
+        "Ketenaran adalah collider; menyeleksi hanya yang terkenal membuka bias",
+        "Bakat dan ketampanan memang selalu bertolak belakang secara alami",
+        "Sampel artis terlalu kecil sehingga korelasi tidak bisa dihitung",
+        "Peneliti salah mengukur bakat dan ketampanan para artis",
+        "Korelasi negatif selalu muncul pada data orang terkenal"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanyakan: syarat masuk sampelnya apa, dan apakah syarat itu akibat dari dua hal yang diteliti?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap hubungan negatif itu sifat alami kedua sifat tersebut."
+        },
+        {
+          "lens": "logika",
+          "text": "Mengontrol atau menyeleksi berdasarkan akibat bersama dua variabel menciptakan asosiasi palsu di antara keduanya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Collider adalah variabel yang haram dikontrol; mengontrolnya justru membuka jalur bias."
+        }
+      ],
+      "explain": "Ketenaran adalah akibat bersama bakat dan ketampanan (collider). Menyeleksi hanya orang terkenal membuat yang kurang berbakat cenderung sangat tampan dan sebaliknya, sehingga muncul korelasi negatif palsu. Jawaban A.",
+      "targetSec": 60,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-008",
+      "subtest": "causal",
+      "topic": "matching",
+      "stem": "Dalam evaluasi program pelatihan kerja tanpa pengacakan, metode matching bekerja dengan cara ...",
+      "options": [
+        "Mengacak ulang peserta ke kelompok program dan nonprogram",
+        "Menghapus peserta program yang hasilnya paling rendah",
+        "Membandingkan peserta program dengan rata-rata nasional",
+        "Memasangkan tiap peserta dengan nonpeserta yang karakteristiknya mirip",
+        "Mengalikan hasil peserta dengan bobot peluang ikut program"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan mencari kembaran bagi tiap peserta dari kelompok yang tidak ikut."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang melibatkan pengacakan ulang atau penghapusan data sepihak."
+        },
+        {
+          "lens": "logika",
+          "text": "Matching meniru eksperimen dengan membandingkan unit yang mirip pada variabel pengganggu teramati."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Matching hanya menyeimbangkan variabel yang teramati; pengganggu tak terukur tetap mengancam."
+        }
+      ],
+      "explain": "Matching memasangkan setiap peserta dengan nonpeserta yang mirip usia, pendidikan, pengalaman, dan sebagainya, lalu membandingkan hasilnya. Asumsinya: setelah karakteristik teramati disamakan, keikutsertaan seolah acak. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-009",
+      "subtest": "causal",
+      "topic": "propensity-score",
+      "stem": "Propensity score dalam studi observasional adalah ...",
+      "options": [
+        "Skor kepuasan peserta setelah mengikuti program selesai",
+        "Peluang seorang unit menerima perlakuan berdasarkan karakteristiknya",
+        "Nilai akhir yang diprediksi model untuk kelompok kontrol",
+        "Peringkat unit dari yang paling layak menerima bantuan",
+        "Selisih hasil antara kelompok perlakuan dan kontrol"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya mengandung kata propensity: kecenderungan untuk menerima perlakuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang bicara hasil akhir atau kepuasan; ini soal peluang sebelum perlakuan."
+        },
+        {
+          "lens": "logika",
+          "text": "Satu angka peluang ini merangkum banyak karakteristik, sehingga pencocokan jadi lebih sederhana."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Propensity score bukan skor kualitas unit, melainkan peluang ia diobati."
+        }
+      ],
+      "explain": "Propensity score adalah peluang unit menerima perlakuan mengingat karakteristik teramatinya. Unit dengan skor mirip dapat dicocokkan, distratifikasi, atau dibobot agar kelompok perlakuan dan kontrol sebanding. Jawaban B.",
+      "targetSec": 50,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-010",
+      "subtest": "causal",
+      "topic": "instrumental-variable",
+      "stem": "Peneliti ingin mengukur efek lama sekolah terhadap gaji, tetapi kemampuan bawaan tidak teramati. Jarak rumah ke sekolah dipakai sebagai instrumen. Syarat kunci instrumen yang sah adalah ...",
+      "options": [
+        "Instrumen harus berkorelasi kuat dengan gaji secara langsung",
+        "Instrumen harus bisa diubah sendiri oleh responden penelitian",
+        "Instrumen harus sama untuk semua responden yang diteliti",
+        "Instrumen harus diukur setelah gaji responden diketahui",
+        "Instrumen memengaruhi gaji hanya lewat lama sekolah, bukan jalur lain"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Instrumen yang baik mendorong perlakuan, tetapi tidak menyentuh hasil lewat jalan pintas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuat instrumen berhubungan langsung dengan hasil akhir."
+        },
+        {
+          "lens": "logika",
+          "text": "Dua syarat instrumen: relevan (menggerakkan perlakuan) dan exclusion restriction (hanya lewat perlakuan)."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Instrumen lemah atau yang punya jalur langsung ke hasil membuat estimasi menyesatkan."
+        }
+      ],
+      "explain": "Jarak ke sekolah memengaruhi lama sekolah (relevansi) dan diasumsikan tidak memengaruhi gaji kecuali lewat pendidikan (exclusion restriction). Efek yang teridentifikasi adalah efek pada compliers, yaitu yang lama sekolahnya berubah karena jarak. Jawaban E.",
+      "targetSec": 65,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-011",
+      "subtest": "causal",
+      "topic": "difference-in-differences",
+      "stem": "Kota P menjalankan program digitalisasi layanan, Kota Q tidak. Skor kepuasan warga Kota P naik dari 60 menjadi 75, sedangkan Kota Q naik dari 55 menjadi 62 pada periode yang sama. Berapa estimasi efek program menurut metode difference-in-differences?",
+      "options": [
+        "15 poin",
+        "7 poin",
+        "8 poin",
+        "13 poin",
+        "20 poin"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung kenaikan tiap kota, lalu kurangkan kenaikan kota pembanding dari kota program."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kenaikan kota program saja belum efek bersih, karena kota pembanding juga ikut naik."
+        },
+        {
+          "lens": "logika",
+          "text": "Metode ini membandingkan perubahan dengan perubahan, dengan asumsi tren keduanya sejajar tanpa program."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: memakai selisih akhir kedua kota sebagai efek, padahal titik awalnya berbeda."
+        }
+      ],
+      "explain": "Kenaikan Kota P = 75−60 = 15. Kenaikan Kota Q = 62−55 = 7. Efek DiD = 15−7 = 8 poin, dengan asumsi tanpa program tren Kota P akan sejajar Kota Q (parallel trends). Jawaban C.",
+      "targetSec": 60,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-012",
+      "subtest": "causal",
+      "topic": "regression-discontinuity",
+      "stem": "Beasiswa diberikan kepada siswa dengan nilai ujian minimal 80. Peneliti membandingkan siswa bernilai 79 dan 81 untuk mengukur efek beasiswa. Desain ini disebut regression discontinuity dan kredibel karena ...",
+      "options": [
+        "Siswa tepat di sekitar ambang 80 pada dasarnya mirip, bedanya hanya status beasiswa",
+        "Siswa bernilai 81 pasti jauh lebih pintar daripada yang bernilai 79",
+        "Ambang 80 dipilih peneliti setelah melihat hasil akhir siswa",
+        "Semua siswa di atas 80 otomatis lulus ke jenjang berikutnya",
+        "Nilai ujian tidak berhubungan sama sekali dengan peluang beasiswa"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fokus pada siswa yang mepet ambang: selisih nilainya kecil, tetapi status bantuannya berlawanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap siswa di atas ambang jauh lebih unggul secara bawaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Di sekitar cutoff, perlakuan berubah tajam sedangkan karakteristik lain berubah mulus, menyerupai pengacakan lokal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Hasilnya hanya berlaku lokal di sekitar ambang, bukan untuk siswa bernilai sangat tinggi atau rendah."
+        }
+      ],
+      "explain": "Siswa 79 dan 81 hampir identik kemampuannya; yang membedakan hanyalah beasiswa. Selisih hasil di sekitar ambang dapat diatribusikan ke beasiswa, selama siswa tidak memanipulasi nilai agar melewati ambang. Jawaban A.",
+      "targetSec": 60,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-013",
+      "subtest": "causal",
+      "topic": "synthetic-control",
+      "stem": "Satu provinsi menerapkan kebijakan pajak baru dan tidak ada provinsi lain yang cukup mirip sebagai pembanding tunggal. Metode synthetic control mengatasi masalah ini dengan ...",
+      "options": [
+        "Mengacak provinsi lain untuk ikut menerapkan kebijakan yang sama",
+        "Memakai rata-rata nasional sebagai satu-satunya pembanding",
+        "Menghapus data provinsi tersebut sebelum kebijakan berjalan",
+        "Membangun provinsi pembanding buatan dari gabungan berbobot provinsi donor",
+        "Mengganti data yang hilang dengan nilai tahun sebelumnya"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan meracik satu pembanding dari potongan banyak daerah donor agar mirip sebelum kebijakan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memakai satu pembanding kasar atau mengubah data aslinya."
+        },
+        {
+          "lens": "logika",
+          "text": "Bobot donor dipilih agar lintasan pembanding buatan meniru provinsi perlakuan sebelum kebijakan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kecocokan sebelum kebijakan yang buruk membuat perbandingan sesudahnya tidak meyakinkan."
+        }
+      ],
+      "explain": "Synthetic control membentuk unit pembanding sebagai kombinasi berbobot provinsi-provinsi donor yang lintasan pra-kebijakannya meniru provinsi perlakuan. Selisih sesudah kebijakan adalah estimasi efeknya. Jawaban D.",
+      "targetSec": 60,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-014",
+      "subtest": "causal",
+      "topic": "fixed-effects-panel",
+      "stem": "Data panel perusahaan selama 10 tahun dianalisis dengan fixed effects. Keunggulan utama pendekatan ini adalah ...",
+      "options": [
+        "Menghilangkan kebutuhan mengumpulkan data lebih dari satu tahun",
+        "Membuang pengaruh ciri perusahaan yang tetap dari waktu ke waktu",
+        "Menjamin tidak ada faktor pengganggu yang berubah antarwaktu",
+        "Membuat semua perusahaan memiliki ukuran yang sama persis",
+        "Mengubah data panel menjadi data potong lintang biasa"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan perbandingan di dalam perusahaan yang sama dari tahun ke tahun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menjanjikan bebas dari segala pengganggu, termasuk yang berubah."
+        },
+        {
+          "lens": "logika",
+          "text": "Fixed effects memakai variasi dalam unit yang sama, sehingga ciri tetap unit terserap habis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pengganggu yang berubah antarwaktu, misalnya guncangan pasar tahunan, tidak ikut hilang."
+        }
+      ],
+      "explain": "Fixed effects membandingkan perusahaan dengan dirinya sendiri antarwaktu, sehingga ciri tetap seperti budaya perusahaan atau lokasi terserap. Pengganggu yang berubah antarwaktu tetap harus ditangani terpisah. Jawaban B.",
+      "targetSec": 55,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-015",
+      "subtest": "causal",
+      "topic": "placebo-test-sensitivity",
+      "stem": "Setelah menemukan efek program, peneliti menjalankan placebo test dengan menggeser tanggal mulai program ke dua tahun lebih awal, saat program belum ada. Hasil placebo yang meyakinkan adalah ...",
+      "options": [
+        "Efek placebo sama besar dengan efek program sebenarnya",
+        "Efek placebo jauh lebih besar daripada efek sebenarnya",
+        "Efek placebo tidak bisa dihitung dari data yang tersedia",
+        "Efek placebo berubah-ubah tanda setiap kali dihitung ulang",
+        "Efek placebo mendekati nol karena program memang belum berjalan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Placebo berarti perlakuan pura-pura; pada masa tanpa program, efeknya seharusnya tidak ada."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menunjukkan efek besar pada masa program belum berjalan."
+        },
+        {
+          "lens": "logika",
+          "text": "Uji placebo memeriksa apakah metode menemukan efek palsu di tempat yang seharusnya kosong."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Efek placebo yang besar menandakan tren atau bias lain, bukan keberhasilan program."
+        }
+      ],
+      "explain": "Jika metode menemukan efek besar sebelum program ada, kemungkinan ada tren berbeda atau bias yang menyamar sebagai efek. Placebo mendekati nol memperkuat kredibilitas temuan utama, dilengkapi analisis sensitivitas terhadap pengganggu tersembunyi. Jawaban E.",
+      "targetSec": 60,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-016",
+      "subtest": "causal",
+      "topic": "simpson-paradox",
+      "stem": "Dua program pelatihan, P dan Q, dinilai dari tingkat kelulusan. Materi mudah: P meluluskan 45 dari 50 peserta, Q meluluskan 160 dari 200. Materi sulit: P meluluskan 60 dari 200, Q meluluskan 10 dari 50. Secara total Q tampak lebih baik. Penjelasan yang benar adalah ...",
+      "options": [
+        "Program Q memang lebih baik di semua tingkat kesulitan materi",
+        "Data kelulusan kedua program pasti salah catat sebagian",
+        "Tingkat kelulusan tidak bisa dibandingkan antarprogram pelatihan",
+        "P unggul di tiap tingkat, tetapi peserta Q kebanyakan mengambil materi mudah",
+        "Materi sulit seharusnya tidak dihitung dalam penilaian program"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung persentase tiap tingkat dulu, lalu perhatikan komposisi peserta tiap program."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyimpulkan keunggulan menyeluruh hanya dari angka total."
+        },
+        {
+          "lens": "logika",
+          "text": "Paradoks Simpson: arah perbandingan total bisa berbalik setelah data dipecah per kelompok."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka total menipu bila komposisi kelompok yang dibandingkan sangat berbeda."
+        }
+      ],
+      "explain": "Materi mudah: P 45÷50 = 90%, Q 160÷200 = 80%. Materi sulit: P 60÷200 = 30%, Q 10÷50 = 20%. P unggul di kedua tingkat, tetapi total P 105÷250 = 42% kalah dari Q 170÷250 = 68% karena peserta Q kebanyakan di materi mudah. Jawaban D.",
+      "targetSec": 75,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-017",
+      "subtest": "mlops",
+      "topic": "reproducibility-versioning",
+      "stem": "Model prediksi yang sama menghasilkan angka berbeda saat dilatih ulang sebulan kemudian, dan tim tidak bisa menelusuri penyebabnya. Praktik MLOps yang paling langsung mencegah masalah ini adalah ...",
+      "options": [
+        "Mencatat versi data, kode, parameter, dan lingkungan training setiap eksperimen",
+        "Melatih model hanya pada malam hari saat server sedang sepi",
+        "Menyimpan model akhir saja tanpa catatan proses pembuatannya",
+        "Menggunakan komputer yang sama persis untuk semua pelatihan",
+        "Menghapus eksperimen lama agar tidak membingungkan tim"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan apa saja yang harus dibekukan agar hasil training bisa diulang persis."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membuang catatan proses; tanpa jejak, penyebab selisih tak terlacak."
+        },
+        {
+          "lens": "logika",
+          "text": "Reproducibility menuntut versi data, kode, parameter, dan environment tercatat bersama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menyimpan model akhir saja tidak cukup; tanpa versi datanya, hasil tak bisa direproduksi."
+        }
+      ],
+      "explain": "Setiap eksperimen harus mencatat versi dataset, kode, hyperparameter, random seed, dan library yang dipakai. Dengan jejak itu, perbedaan hasil bisa ditelusuri dan model bisa dibuat ulang persis. Jawaban A.",
+      "targetSec": 50,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-018",
+      "subtest": "mlops",
+      "topic": "ci-cd-continuous-training",
+      "stem": "Dalam CI/CD untuk machine learning, tahap continuous training berarti ...",
+      "options": [
+        "Model dilatih terus-menerus tanpa pernah dihentikan sama sekali",
+        "Kode aplikasi diuji otomatis setiap ada perubahan yang masuk",
+        "Model langsung dirilis ke pengguna tanpa pengujian apa pun",
+        "Pipeline melatih ulang model secara otomatis saat data atau kode berubah",
+        "Server produksi diganti baru setiap kali model selesai dilatih"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Selain kode, apa lagi yang berubah dan memicu pelatihan ulang di dunia ML?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menghilangkan pengujian atau sekadar mengganti perangkat keras."
+        },
+        {
+          "lens": "logika",
+          "text": "ML menambah satu pemicu khas: data baru. Pipeline harus melatih, menguji, lalu merilis model."
+        },
+        {
+          "lens": "jebakan",
+          "text": "CI/CD ML bukan hanya soal kode; data dan model ikut berversi dan teruji."
+        }
+      ],
+      "explain": "Continuous training adalah pipeline otomatis yang melatih ulang model ketika data baru tiba atau kode berubah, lalu menguji dan merilisnya bila lolos gerbang kualitas. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-019",
+      "subtest": "mlops",
+      "topic": "data-drift-concept-drift",
+      "stem": "Model deteksi penipuan menurun akurasinya. Investigasi menunjukkan pola transaksi nasabah berubah total sejak ada fitur pembayaran baru, dan hubungan antara pola transaksi dan penipuan pun bergeser. Fenomena ini paling tepat disebut ...",
+      "options": [
+        "Data drift saja, karena yang berubah hanya sebaran masukan model",
+        "Concept drift, karena hubungan antara masukan dan target ikut berubah",
+        "Training-serving skew, karena kode pelatihan dan produksi berbeda",
+        "Overfitting, karena model menghafal data latih terlalu dalam",
+        "Label leakage, karena informasi masa depan bocor ke data latih"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bedakan: yang berubah sebaran datanya saja, atau makna di balik polanya juga?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal kebocoran label dan hafalan data latih; ini soal perubahan di produksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Data drift mengubah sebaran masukan; concept drift mengubah hubungan masukan ke target."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Keduanya sering datang bersamaan, tetapi pergeseran hubungan adalah ciri concept drift."
+        }
+      ],
+      "explain": "Bila pola yang dulu menandakan penipuan kini perilaku normal nasabah, hubungan masukan-target berubah: itu concept drift. Data drift hanya perubahan sebaran masukan tanpa perubahan hubungan. Jawaban B.",
+      "targetSec": 60,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-020",
+      "subtest": "mlops",
+      "topic": "monitoring-produksi",
+      "stem": "Setelah model dirilis ke produksi, pemantauan (monitoring) yang paling penting dilakukan adalah ...",
+      "options": [
+        "Memastikan warna grafik dashboard tetap sesuai panduan merek",
+        "Menghitung jumlah baris kode model setiap minggu sekali",
+        "Memeriksa apakah server menyala pada jam kerja saja",
+        "Membandingkan ukuran file model dengan versi sebelumnya",
+        "Memantau kualitas prediksi, drift data, dan metrik bisnis secara berkala"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model produksi bisa membusuk diam-diam; apa yang harus diawasi agar ketahuan?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi kosmetik dan administratif yang tidak menyentuh kualitas prediksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Monitoring ML mengawasi masukan, keluaran, dan dampak bisnis, bukan hanya server hidup."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Server menyala bukan berarti model sehat; akurasi bisa runtuh tanpa alarm."
+        }
+      ],
+      "explain": "Monitoring yang benar melacak drift data masukan, distribusi prediksi, akurasi saat label tiba, latensi, dan metrik bisnis. Penurunan memicu penyelidikan atau pelatihan ulang. Jawaban E.",
+      "targetSec": 50,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-021",
+      "subtest": "mlops",
+      "topic": "training-serving-skew",
+      "stem": "Model tampil hebat saat pengujian offline, tetapi buruk di produksi. Ternyata fitur rata-rata transaksi 7 hari di pelatihan dihitung dari data lengkap, sedangkan di produksi dihitung dari data yang sering terlambat masuk. Masalah ini disebut ...",
+      "options": [
+        "Concept drift karena perilaku nasabah berubah mendadak",
+        "Data leakage karena label masa depan masuk ke pelatihan",
+        "Training-serving skew karena fitur pelatihan dan produksi tidak konsisten",
+        "Overfitting karena model terlalu kompleks untuk datanya",
+        "Underfitting karena model terlalu sederhana untuk pola data"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bandingkan cara fitur yang sama dihitung di dua tempat: saat latih dan saat melayani."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal kompleksitas model; masalahnya ada di ketidakkonsistenan fitur."
+        },
+        {
+          "lens": "logika",
+          "text": "Skew terjadi bila logika atau ketersediaan fitur berbeda antara pelatihan dan produksi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skor offline yang tinggi menipu bila fitur produksinya tidak sama dengan fitur latih."
+        }
+      ],
+      "explain": "Training-serving skew adalah perbedaan distribusi atau perhitungan fitur antara pelatihan dan penyajian. Model belajar dari fitur versi lengkap, lalu menerima fitur versi terlambat di produksi sehingga kinerjanya jatuh. Jawaban C.",
+      "targetSec": 60,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-022",
+      "subtest": "mlops",
+      "topic": "feature-store",
+      "stem": "Feature store dalam arsitektur ML berfungsi utama untuk ...",
+      "options": [
+        "Menyimpan definisi fitur yang sama agar dipakai konsisten saat training dan serving",
+        "Menyimpan file model berukuran besar agar mudah diunduh tim lain",
+        "Menggantikan seluruh database transaksi perusahaan yang lama",
+        "Menampilkan dashboard fitur kepada manajemen setiap pagi",
+        "Menghapus fitur yang jarang dipakai dari semua pipeline data"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat masalah skew: satu definisi fitur untuk dua kebutuhan, latih dan layani."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menjadikannya sekadar gudang file atau pengganti database transaksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Feature store menyediakan fitur berversi, siap pakai untuk pelatihan batch maupun prediksi online."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa sumber fitur bersama, tiap tim menghitung fitur sendiri dan hasilnya tak konsisten."
+        }
+      ],
+      "explain": "Feature store adalah repositori fitur terpusat dengan definisi tunggal dan berversi, melayani pelatihan (offline) dan prediksi real-time (online) secara konsisten sehingga skew berkurang. Jawaban A.",
+      "targetSec": 55,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-023",
+      "subtest": "mlops",
+      "topic": "deployment-batch-online",
+      "stem": "Sebuah bank ingin skor risiko kredit dihitung untuk seluruh nasabah setiap malam untuk laporan pagi, dan juga skor instan saat nasabah mengajukan pinjaman di aplikasi. Arsitektur deployment yang tepat adalah ...",
+      "options": [
+        "Hanya batch malam hari, pengajuan aplikasi menunggu besok pagi",
+        "Hanya online real-time, laporan pagi dihitung manual oleh analis",
+        "Tidak perlu deployment, model cukup dijalankan di laptop analis",
+        "Batch untuk laporan berkala dan online untuk keputusan seketika",
+        "Batch setiap menit untuk semua nasabah tanpa kecuali"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada dua kebutuhan berbeda: massal berkala dan seketika per pengajuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang mengorbankan salah satu kebutuhan atau membebani sistem tanpa perlu."
+        },
+        {
+          "lens": "logika",
+          "text": "Batch efisien untuk volume besar terjadwal; online untuk latensi rendah per permintaan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memaksakan satu pola untuk dua kebutuhan berujung lambat atau boros biaya."
+        }
+      ],
+      "explain": "Skor massal terjadwal cocok dengan batch inference, sedangkan keputusan pengajuan butuh online inference berlatensi rendah. Keduanya bisa memakai model yang sama dari registry. Jawaban D.",
+      "targetSec": 55,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-024",
+      "subtest": "mlops",
+      "topic": "rollback-model",
+      "stem": "Model versi baru yang baru dirilis ternyata menaikkan keluhan nasabah dalam dua jam pertama. Langkah MLOps yang paling tepat adalah ...",
+      "options": [
+        "Menunggu seminggu untuk memastikan keluhan benar-benar naik",
+        "Rollback ke versi model sebelumnya yang terbukti stabil, lalu investigasi",
+        "Menghapus seluruh riwayat versi model agar tidak membingungkan",
+        "Melatih model baru dari nol langsung di server produksi",
+        "Mematikan layanan sampai model sempurna selesai dibuat"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Versi lama yang stabil masih tersimpan; gunakan untuk menghentikan dampak buruk dulu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membiarkan dampak berjalan atau menghapus jejak versi."
+        },
+        {
+          "lens": "logika",
+          "text": "Registry model berversi memungkinkan rollback cepat, investigasi menyusul setelah layanan aman."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan memperbaiki model langsung di produksi saat pengguna sedang terdampak."
+        }
+      ],
+      "explain": "Rollback ke versi sebelumnya menghentikan kerugian dengan cepat karena model lama terdaftar dan teruji. Setelah layanan stabil, tim menginvestigasi penyebab versi baru bermasalah. Jawaban B.",
+      "targetSec": 50,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-025",
+      "subtest": "bi",
+      "topic": "oltp-vs-olap",
+      "stem": "Perbedaan mendasar sistem OLTP dan OLAP adalah ...",
+      "options": [
+        "OLTP untuk analisis, OLAP untuk transaksi harian kasir",
+        "OLTP hanya dipakai bank, OLAP hanya dipakai toko ritel",
+        "OLTP menyimpan gambar, OLAP menyimpan angka transaksi",
+        "OLTP dan OLAP sebenarnya sistem yang sama persis",
+        "OLTP mencatat transaksi operasional, OLAP menganalisis data historis"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat kepanjangannya: transaction processing lawan analytical processing."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menukar peran keduanya atau membatasi pada satu industri."
+        },
+        {
+          "lens": "logika",
+          "text": "OLTP dioptimalkan untuk banyak transaksi kecil cepat; OLAP untuk kueri analitik besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menjalankan analisis berat di database transaksi bisa mengganggu operasional harian."
+        }
+      ],
+      "explain": "OLTP menangani transaksi operasional harian (input pesanan, pembayaran) dengan banyak tulis kecil. OLAP menangani analisis historis (tren penjualan per kuartal) dengan kueri baca besar di data warehouse. Jawaban E.",
+      "targetSec": 50,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-026",
+      "subtest": "bi",
+      "topic": "star-schema",
+      "stem": "Dalam star schema data warehouse, tabel fakta berada di tengah dan dikelilingi tabel dimensi. Ciri utama tabel fakta adalah ...",
+      "options": [
+        "Berisi nama dan alamat pelanggan secara lengkap",
+        "Berisi daftar kategori produk yang dijual perusahaan",
+        "Berisi ukuran numerik transaksi dan kunci ke tabel dimensi",
+        "Berisi kalender hari libur nasional selama sepuluh tahun",
+        "Berisi struktur organisasi dan jabatan karyawan perusahaan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fakta itu angka yang diukur: jumlah, nilai, durasi. Sisanya konteks."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berisi deskripsi kualitatif; itu wilayah tabel dimensi."
+        },
+        {
+          "lens": "logika",
+          "text": "Tabel fakta menyimpan measure dan foreign key; dimensi menyimpan konteks deskriptifnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan memasukkan atribut deskriptif berulang ke tabel fakta; tempatnya di dimensi."
+        }
+      ],
+      "explain": "Tabel fakta berisi ukuran numerik yang dianalisis (jumlah terjual, nilai transaksi) plus kunci asing ke dimensi seperti waktu, produk, dan pelanggan. Bentuknya menyerupai bintang. Jawaban C.",
+      "targetSec": 50,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-027",
+      "subtest": "bi",
+      "topic": "fakta-vs-dimensi",
+      "stem": "Pada model dimensional penjualan, manakah yang paling tepat menjadi tabel dimensi?",
+      "options": [
+        "Dimensi produk berisi nama, kategori, dan merek produk",
+        "Jumlah unit terjual pada setiap transaksi penjualan",
+        "Nilai rupiah dari setiap transaksi penjualan harian",
+        "Diskon yang diberikan pada setiap transaksi penjualan",
+        "Biaya kirim yang dibayar pada setiap transaksi penjualan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dimensi menjawab pertanyaan siapa, apa, di mana, kapan; fakta menjawab berapa."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi berupa angka transaksi; angka yang dijumlahkan adalah fakta."
+        },
+        {
+          "lens": "logika",
+          "text": "Atribut deskriptif untuk memfilter dan mengelompokkan analisis adalah dimensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Harga satuan bisa jadi fakta atau atribut, tetapi nama dan kategori jelas dimensi."
+        }
+      ],
+      "explain": "Nama, kategori, dan merek produk adalah konteks deskriptif untuk mengelompokkan penjualan, jadi masuk dimensi produk. Unit, nilai, diskon, dan ongkir adalah ukuran numerik di tabel fakta. Jawaban A.",
+      "targetSec": 50,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-028",
+      "subtest": "bi",
+      "topic": "dashboard-hierarchy",
+      "stem": "Prinsip hierarki visual pada dashboard eksekutif yang baik adalah ...",
+      "options": [
+        "Semua grafik dibuat sama besar agar terlihat adil dan seimbang",
+        "Grafik paling rumit diletakkan paling atas agar menarik perhatian",
+        "Warna mencolok dipakai di semua elemen tanpa pengecualian",
+        "Angka kunci terpenting tampil paling menonjol di posisi atas",
+        "Judul dashboard disembunyikan agar ruang grafik lebih luas"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Mata membaca dari atas dan tertarik pada yang terbesar; manfaatkan urutan itu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyamaratakan semua elemen atau menyembunyikan konteks."
+        },
+        {
+          "lens": "logika",
+          "text": "Hierarki visual menuntun perhatian: ringkasan dulu, detail pendukung menyusul di bawah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dashboard penuh grafik sama penting sama dengan tidak ada yang penting."
+        }
+      ],
+      "explain": "Dashboard yang baik menaruh KPI utama besar di atas, lalu grafik pendukung dan detail di bawahnya, sehingga eksekutif menangkap kondisi dalam hitungan detik sebelum menggali detail. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-029",
+      "subtest": "bi",
+      "topic": "pilih-grafik-tepat",
+      "stem": "Manajer ingin melihat tren penjualan bulanan selama tiga tahun dan membandingkan pola musiman antar tahun. Jenis grafik yang paling tepat adalah ...",
+      "options": [
+        "Diagram lingkaran dengan 36 irisan untuk tiap bulan",
+        "Grafik garis dengan satu garis untuk setiap tahun",
+        "Diagram batang tunggal berisi total penjualan tiga tahun",
+        "Peta sebaran tanpa sumbu waktu sama sekali",
+        "Tabel angka mentah tanpa visualisasi apa pun"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tren sepanjang waktu dan perbandingan pola: pikirkan garis yang berjalan mengikuti bulan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menghilangkan dimensi waktu atau memecah data jadi irisan tak terbaca."
+        },
+        {
+          "lens": "logika",
+          "text": "Grafik garis unggul untuk tren; garis per tahun membuat pola musiman mudah dibandingkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Diagram lingkaran untuk 36 kategori tidak terbaca dan tidak menunjukkan tren."
+        }
+      ],
+      "explain": "Grafik garis dengan sumbu bulan dan satu garis per tahun memperlihatkan tren sekaligus pola musiman yang berulang. Diagram lingkaran cocok hanya untuk komposisi beberapa kategori. Jawaban B.",
+      "targetSec": 50,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-030",
+      "subtest": "bi",
+      "topic": "lod-expression",
+      "stem": "Di Tableau, LOD expression FIXED berguna ketika analis ingin ...",
+      "options": [
+        "Mengubah warna grafik secara otomatis mengikuti tema dashboard",
+        "Menghapus filter yang dipasang pengguna pada dashboard",
+        "Menggabungkan dua sumber data dari server yang berbeda",
+        "Mempercepat koneksi internet saat membuka workbook besar",
+        "Menghitung agregat pada level tertentu terlepas dari detail tampilan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "LOD itu level of detail: hitung di level yang ditentukan, bukan level yang sedang ditampilkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal warna, koneksi, dan penggabungan sumber data."
+        },
+        {
+          "lens": "logika",
+          "text": "FIXED mengunci perhitungan pada dimensi pilihan, misalnya total per pelanggan di tampilan per transaksi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa LOD, agregat mengikuti granularitas tampilan dan sering menghasilkan angka yang salah konteks."
+        }
+      ],
+      "explain": "FIXED LOD menghitung agregat pada level dimensi yang ditentukan analis, misalnya total belanja per pelanggan, meskipun tampilan sedang dirinci per transaksi atau terfilter sebagian. Jawaban E.",
+      "targetSec": 60,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-031",
+      "subtest": "bi",
+      "topic": "blend-vs-join",
+      "stem": "Perbedaan utama data blending dan join di Tableau adalah ...",
+      "options": [
+        "Blending hanya untuk data Excel, join hanya untuk database",
+        "Join dilakukan setelah agregasi, blending sebelum agregasi",
+        "Join menggabungkan baris sebelum agregasi, blending menggabungkan hasil agregat",
+        "Blending selalu lebih cepat daripada join dalam semua situasi",
+        "Join dan blending menghasilkan angka yang selalu identik"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan urutannya: gabung dulu baru jumlahkan, atau jumlahkan dulu baru gabung."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membatasi pada jenis file atau menjanjikan kecepatan mutlak."
+        },
+        {
+          "lens": "logika",
+          "text": "Join bekerja di level baris; blending bekerja di level hasil agregat tiap sumber."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Salah memilih bisa menggandakan angka karena grain kedua sumber berbeda."
+        }
+      ],
+      "explain": "Join menggabungkan tabel di level baris sebelum agregasi, cocok bila grain sama. Blending mengagregasi tiap sumber dulu lalu menggabungkan hasilnya, berguna untuk sumber beda grain atau beda database. Jawaban C.",
+      "targetSec": 60,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-032",
+      "subtest": "bi",
+      "topic": "kpi-metrik-bisnis",
+      "stem": "Sebuah KPI yang baik untuk memantau kinerja layanan pelanggan adalah ...",
+      "options": [
+        "Persentase tiket selesai dalam batas waktu layanan (SLA) per minggu",
+        "Jumlah total tiket yang pernah masuk sejak perusahaan berdiri",
+        "Warna dominan pada dashboard laporan layanan pelanggan",
+        "Nama petugas dengan masa kerja paling lama di tim layanan",
+        "Jumlah halaman dokumen prosedur layanan yang dimiliki tim"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "KPI harus terukur, terkait tujuan, dan bisa ditindaklanjuti dari waktu ke waktu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang tidak berubah bermakna atau tidak terkait kinerja layanan."
+        },
+        {
+          "lens": "logika",
+          "text": "Metrik yang baik punya definisi jelas, target, dan periode pantau yang teratur."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka kumulatif sejak dulu selalu naik dan tidak memberi sinyal perbaikan atau kemunduran."
+        }
+      ],
+      "explain": "Persentase tiket selesai dalam SLA per minggu terukur, terkait langsung tujuan layanan, dan bisa dipantau trennya untuk tindakan perbaikan. Angka kumulatif historis tidak memberi sinyal kinerja saat ini. Jawaban A.",
+      "targetSec": 50,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-033",
+      "subtest": "health",
+      "topic": "data-klinis-missing",
+      "stem": "Dalam data rekam medis elektronik, hasil laboratorium pasien sering kosong. Penjelasan yang paling tepat mengenai kekosongan ini adalah ...",
+      "options": [
+        "Laboratorium selalu lupa menginput hasil pemeriksaan pasien",
+        "Pemeriksaan hanya dipesan bila dokter mencurigai kondisi tertentu, jadi kekosongan pun bermakna",
+        "Data kosong berarti hasil pemeriksaan pasien pasti normal",
+        "Pasien menolak semua pemeriksaan laboratorium yang ditawarkan",
+        "Sistem rumah sakit menghapus data lama setiap akhir bulan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Di data klinis, yang tidak diukur pun bercerita: siapa yang biasanya diperiksa?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menganggap kosong berarti normal atau sekadar kelalaian input."
+        },
+        {
+          "lens": "logika",
+          "text": "Missing di data klinis sering tidak acak; keputusan memesan tes dipengaruhi kondisi pasien."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengisi nilai kosong dengan rata-rata begitu saja bisa menghapus sinyal klinis penting."
+        }
+      ],
+      "explain": "Tes laboratorium dipesan berdasarkan kecurigaan klinis, sehingga pasien yang diperiksa berbeda sistematis dari yang tidak. Kekosongan data bersifat informatif (missing not at random) dan harus ditangani hati-hati. Jawaban B.",
+      "targetSec": 60,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-034",
+      "subtest": "health",
+      "topic": "label-design-leakage",
+      "stem": "Model prediksi readmisi rumah sakit memakai fitur jumlah obat saat pulang dan lama rawat total, padahal prediksi harus dibuat saat pasien baru masuk. Kesalahan desain ini disebut ...",
+      "options": [
+        "Overfitting karena model terlalu menghafal data pelatihan",
+        "Dataset shift karena rumah sakit lain berbeda karakteristiknya",
+        "Label noise karena sebagian label readmisi tercatat salah",
+        "Class imbalance karena pasien readmisi jauh lebih sedikit",
+        "Kebocoran label karena fitur memakai informasi dari masa depan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Periksa waktu: fitur itu tersedia saat prediksi dibuat, atau baru diketahui belakangan?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal ketidakseimbangan kelas dan perbedaan rumah sakit."
+        },
+        {
+          "lens": "logika",
+          "text": "Fitur harus hanya memakai informasi yang tersedia pada saat prediksi dilakukan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Akurasi offline yang fantastis sering tanda kebocoran informasi masa depan."
+        }
+      ],
+      "explain": "Jumlah obat saat pulang dan lama rawat total baru diketahui di akhir perawatan, bukan saat pasien masuk. Memakainya adalah kebocoran label (leakage) yang membuat performa offline menipu. Jawaban E.",
+      "targetSec": 60,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-035",
+      "subtest": "health",
+      "topic": "risk-stratification",
+      "stem": "Tujuan utama stratifikasi risiko (risk stratification) dalam layanan kesehatan adalah ...",
+      "options": [
+        "Mengurutkan pasien berdasarkan abjad nama untuk administrasi",
+        "Menentukan tarif rawat inap berdasarkan kemampuan membayar",
+        "Mengelompokkan pasien menurut peluang hasil buruk agar intervensi tepat sasaran",
+        "Mengganti seluruh keputusan dokter dengan skor dari model",
+        "Mengurangi jumlah pasien yang datang ke rumah sakit"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Stratifikasi berarti memilah ke lapisan risiko; untuk apa lapisan itu dipakai?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi administratif dan tarif; ini soal memprioritaskan perhatian klinis."
+        },
+        {
+          "lens": "logika",
+          "text": "Sumber daya terbatas diarahkan ke pasien berisiko tertinggi yang paling diuntungkan intervensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skor risiko membantu prioritas, bukan menggantikan penilaian klinis dokter."
+        }
+      ],
+      "explain": "Stratifikasi risiko mengelompokkan pasien berdasarkan peluang kejadian buruk (misalnya readmisi atau komplikasi) sehingga pemantauan dan intervensi difokuskan ke yang paling membutuhkan. Jawaban C.",
+      "targetSec": 50,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-036",
+      "subtest": "health",
+      "topic": "dataset-shift-rs",
+      "stem": "Model deteksi pneumonia akurat di rumah sakit pertama, tetapi kinerjanya jatuh saat dipakai di rumah sakit lain dengan mesin rontgen dan populasi pasien berbeda. Fenomena ini adalah ...",
+      "options": [
+        "Overfitting pada data latih rumah sakit pertama semata",
+        "Kebocoran label dari data masa depan rumah sakit lain",
+        "Ketidakseimbangan kelas pada data pelatihan awal",
+        "Dataset shift karena distribusi data di lokasi baru berbeda",
+        "Kesalahan penamaan file citra di rumah sakit lain"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model sama, tempat berbeda, data berubah: pergeseran apa yang terjadi?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal kebocoran label dan penamaan file; ini soal perbedaan distribusi."
+        },
+        {
+          "lens": "logika",
+          "text": "Perbedaan alat, populasi, dan praktik antar rumah sakit menggeser distribusi data dari data latih."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Validasi di satu rumah sakit tidak menjamin kinerja di rumah sakit lain."
+        }
+      ],
+      "explain": "Dataset shift terjadi ketika distribusi data produksi berbeda dari data pelatihan, misalnya karena alat pencitraan, demografi, atau praktik klinis yang berbeda antar rumah sakit. Validasi eksternal dan kalibrasi ulang diperlukan. Jawaban D.",
+      "targetSec": 55,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-037",
+      "subtest": "health",
+      "topic": "fairness-bias-klinis",
+      "stem": "Model alokasi sumber daya kesehatan memakai riwayat biaya pengobatan sebagai proksi kebutuhan medis. Kelompok pasien tertentu yang historisnya kurang terlayani jadi terprediksi kurang membutuhkan. Masalah utamanya adalah ...",
+      "options": [
+        "Bias proksi: biaya mencerminkan akses layanan, bukan kebutuhan medis sebenarnya",
+        "Model terlalu akurat sehingga tidak perlu diaudit lagi",
+        "Data biaya pengobatan terlalu mahal untuk dikumpulkan",
+        "Kelompok pasien tersebut memang selalu lebih sehat",
+        "Sumber daya kesehatan memang tidak perlu dibagi adil"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanyakan: biaya pengobatan mengukur kebutuhan, atau mengukur seberapa mudah seseorang dilayani?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyalahkan kesehatan kelompok atau menolak audit keadilan."
+        },
+        {
+          "lens": "logika",
+          "text": "Label proksi yang bias mewariskan ketidakadilan historis ke dalam keputusan model."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Akurasi keseluruhan yang tinggi bisa menyembunyikan ketidakadilan antar kelompok."
+        }
+      ],
+      "explain": "Biaya pengobatan adalah proksi yang bias: kelompok dengan akses buruk mengeluarkan biaya lebih kecil untuk kebutuhan yang sama, sehingga model meremehkan kebutuhan mereka. Audit fairness per kelompok wajib dilakukan. Jawaban A.",
+      "targetSec": 65,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-038",
+      "subtest": "health",
+      "topic": "interpretability-dokter",
+      "stem": "Mengapa interpretabilitas sangat penting untuk model AI yang membantu diagnosis di rumah sakit?",
+      "options": [
+        "Agar model terlihat canggih di mata manajemen rumah sakit",
+        "Agar dokter dapat memeriksa alasan rekomendasi dan menangkap kesalahan model",
+        "Agar pasien tidak perlu lagi berkonsultasi dengan dokter",
+        "Agar model bisa dilatih lebih cepat dengan data yang sedikit",
+        "Agar rumah sakit tidak perlu menyimpan rekam medis pasien"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dokter bertanggung jawab atas keputusan; apa yang ia butuhkan dari model selain angka?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menghilangkan peran dokter atau sekadar soal kecepatan latih."
+        },
+        {
+          "lens": "logika",
+          "text": "Penjelasan memungkinkan verifikasi klinis, membangun kepercayaan, dan mendeteksi kegagalan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kotak hitam yang akurat tetap berisiko bila alasannya tidak bisa diperiksa saat salah."
+        }
+      ],
+      "explain": "Dokter perlu memahami faktor yang mendorong rekomendasi model untuk memverifikasi kewajaran klinisnya, menjelaskan ke pasien, dan menangkap kasus di mana model keliru. Interpretabilitas adalah syarat kepercayaan dan keselamatan. Jawaban B.",
+      "targetSec": 55,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-039",
+      "subtest": "health",
+      "topic": "regulasi-alat-medis-ai",
+      "stem": "Perangkat lunak AI yang mengklaim dapat mendiagnosis penyakit dari citra medis umumnya harus melalui proses regulasi karena ...",
+      "options": [
+        "Semua perangkat lunak wajib didaftarkan sebagai alat medis",
+        "Rumah sakit dilarang memakai perangkat lunak apa pun",
+        "Dokter tidak diperbolehkan memakai bantuan komputer",
+        "Citra medis hanya boleh dilihat oleh radiolog senior",
+        "Kesalahan diagnosis berdampak langsung pada keselamatan pasien"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Klaim diagnosis menyentuh keselamatan pasien; itu wilayah pengawasan alat kesehatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi larangan mutlak yang tidak masuk akal bagi praktik kedokteran modern."
+        },
+        {
+          "lens": "logika",
+          "text": "Regulator menilai keamanan dan efektivitas perangkat lunak yang memengaruhi keputusan klinis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Aplikasi kebugaran umum berbeda kelas risikonya dengan alat bantu diagnosis."
+        }
+      ],
+      "explain": "Perangkat lunak dengan klaim diagnosis dikategorikan alat kesehatan dan harus membuktikan keamanan serta efektivitasnya lewat proses regulasi, karena kesalahannya dapat membahayakan pasien. Jawaban E.",
+      "targetSec": 55,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-040",
+      "subtest": "health",
+      "topic": "privasi-data-pasien",
+      "stem": "Sebelum data pasien dipakai melatih model, langkah perlindungan privasi yang paling tepat adalah ...",
+      "options": [
+        "Menghapus nama pasien saja, sisanya dibiarkan apa adanya",
+        "Menyimpan data di komputer pribadi peneliti agar cepat diakses",
+        "De-identifikasi menyeluruh, pembatasan akses, dan persetujuan sesuai aturan",
+        "Membagikan data mentah ke publik agar riset lebih transparan",
+        "Mengganti nama pasien dengan nama samaran yang mudah ditebak"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Nama bukan satu-satunya penanda identitas; tanggal, lokasi, dan diagnosis langka pun bisa membuka jati diri."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang menyebar data mentah atau menyimpannya tanpa pengamanan."
+        },
+        {
+          "lens": "logika",
+          "text": "Privasi pasien dilindungi de-identifikasi, kontrol akses, audit, dan dasar hukum pemakaian data."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menghapus nama saja tidak cukup; kombinasi atribut lain bisa mengidentifikasi ulang pasien."
+        }
+      ],
+      "explain": "Data kesehatan harus dide-identifikasi secara menyeluruh (termasuk tanggal dan penanda tidak langsung), aksesnya dibatasi dan diaudit, serta pemakaiannya memiliki dasar persetujuan atau izin etik sesuai regulasi. Jawaban C.",
+      "targetSec": 60,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-041",
+      "subtest": "causal",
+      "topic": "g-formula",
+      "stem": "Seorang peneliti ingin memperkirakan hasil bila seluruh pasien mengikuti strategi pengobatan tertentu selama 12 bulan, padahal kondisi pasien berubah tiap bulan dan memengaruhi dosis berikutnya. Metode yang paling tepat adalah ...",
+      "options": [
+        "Rumus g (g-formula) yang mensimulasikan perjalanan tiap pasien bulan demi bulan di bawah strategi tersebut",
+        "Regresi biasa dengan memasukkan semua variabel bulanan sebagai kovariat sekaligus",
+        "Menghitung rata-rata hasil pasien yang kebetulan patuh penuh saja",
+        "Menghapus pasien yang dosisnya pernah berubah dari analisis",
+        "Membandingkan pasien di awal dan akhir tanpa memperhatikan perubahan di tengah"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya: strategi berkelanjutan dan kondisi berubah-ubah yang saling memengaruhi dosis berikutnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret cara yang membuang pasien atau hanya mengambil yang patuh, karena itu menimbulkan bias seleksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Rumus g mensimulasikan dunia tandingan: tiap bulan kondisi diprediksi dari riwayat, lalu strategi diterapkan, sampai akhir masa ikutan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: memasukkan variabel perantara yang dipengaruhi pengobatan sebelumnya ke regresi biasa justru memblokir sebagian efek dan membuka bias."
+        }
+      ],
+      "explain": "Ini masalah pengobatan yang berubah menurut waktu dengan confounder yang juga dipengaruhi pengobatan sebelumnya. Rumus g (parametric g-formula) menanganinya dengan simulasi berurutan di bawah strategi yang ditetapkan. Jawaban A.",
+      "targetSec": 75,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-042",
+      "subtest": "causal",
+      "topic": "ipw-marginal-structural",
+      "stem": "Dalam studi observasional, peluang seorang pasien menerima terapi sangat bergantung pada usia dan komorbiditasnya. Pembobotan invers peluang terapi (IPW) bertujuan ...",
+      "options": [
+        "Menghapus pasien berpeluang kecil agar sampel terlihat rapi",
+        "Menciptakan populasi semu tempat terapi seolah teracak terhadap karakteristik pasien",
+        "Menaikkan jumlah sampel agar uji statistik lebih signifikan",
+        "Mengganti data yang hilang dengan nilai rata-rata populasi",
+        "Memastikan semua pasien menerima dosis yang sama persis"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bayangkan tiap pasien diberi bobot sebesar 1 dibagi peluang ia menerima terapi yang benar-benar ia terima."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi soal menghapus pasien, mengisi data hilang, dan menyamakan dosis; itu bukan tujuan pembobotan."
+        },
+        {
+          "lens": "logika",
+          "text": "Pasien yang jarang menerima terapinya mewakili banyak orang serupa, jadi bobotnya besar; hasilnya populasi semu yang seimbang seperti hasil pengacakan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: bobot ekstrem dari peluang mendekati nol membuat estimasi tidak stabil, bukan berarti datanya harus dibuang sembarangan."
+        }
+      ],
+      "explain": "IPW membentuk pseudo-populasi tempat terapi tidak lagi bergantung pada confounder terukur, meniru pengacakan; kerangka modelnya disebut marginal structural model. Jawaban B.",
+      "targetSec": 70,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-043",
+      "subtest": "causal",
+      "topic": "causal-forest-cate",
+      "stem": "Sebuah program pelatihan kerja rata-rata menaikkan penghasilan peserta, tetapi pemerintah ingin tahu kelompok mana yang paling terbantu. Pendekatan yang paling sesuai adalah ...",
+      "options": [
+        "Menghitung satu efek rata-rata untuk semua peserta lalu menerapkannya ke semua kelompok",
+        "Mengelompokkan peserta berdasarkan hasil akhir yang paling tinggi",
+        "Mengestimasi efek per subkelompok (CATE), misalnya dengan causal forest",
+        "Menghapus peserta yang penghasilannya tidak berubah",
+        "Membandingkan peserta dengan bukan peserta tanpa penyesuaian apa pun"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pertanyaannya bukan efek rata-rata, melainkan efek yang berbeda-beda antar kelompok."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang memaksakan satu angka rata-rata ke semua orang atau mengelompokkan dari hasil akhir."
+        },
+        {
+          "lens": "logika",
+          "text": "CATE adalah efek rata-rata bersyarat pada ciri peserta; causal forest mencarinya dengan pohon yang membelah data menurut perbedaan efek, bukan perbedaan hasil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: subkelompok yang ditemukan dari data yang sama bisa tampak meyakinkan padahal hanya kebetulan; perlu validasi terpisah."
+        }
+      ],
+      "explain": "Heterogenitas efek ditangkap oleh CATE; causal forest adalah salah satu estimatornya untuk menemukan siapa yang paling terbantu. Jawaban C.",
+      "targetSec": 65,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-044",
+      "subtest": "causal",
+      "topic": "front-door-do-calculus",
+      "stem": "Pengaruh iklan terhadap pembelian diduga tercemar confounder tak terukur, tetapi seluruh pengaruh iklan berjalan lewat klik, dan klik tidak punya confounder tak terukur terhadap pembelian. Jalur identifikasi yang mungkin dipakai adalah ...",
+      "options": [
+        "Mengabaikan confounder karena klik mudah diukur",
+        "Menjadikan klik sebagai variabel kontrol dalam regresi biasa",
+        "Mengacak ulang data pembelian secara manual",
+        "Kriteria front-door: efek dihitung lewat mediator klik dengan bantuan do-calculus",
+        "Menghapus konsumen yang tidak pernah mengklik iklan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cari mediator yang menangkap seluruh pengaruh perlakuan dan bersih dari confounder tak terukur."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi mengontrol mediator di regresi biasa; itu justru memotong jalur pengaruh yang ingin diukur."
+        },
+        {
+          "lens": "logika",
+          "text": "Front-door memakai dua mata rantai: iklan memengaruhi klik secara teridentifikasi, lalu klik memengaruhi pembelian dengan iklan sebagai instrumennya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: front-door gugur bila ada pengaruh langsung iklan ke pembelian yang tidak lewat klik."
+        }
+      ],
+      "explain": "Kriteria front-door dari Pearl memungkinkan identifikasi efek total lewat mediator meski ada confounder tak terukur antara perlakuan dan hasil, asalkan syarat jalurnya terpenuhi. Jawaban D.",
+      "targetSec": 80,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-045",
+      "subtest": "causal",
+      "topic": "mediasi-direct-indirect",
+      "stem": "Program gizi sekolah menaikkan nilai ujian. Sebagian kenaikan terjadi karena anak lebih jarang absen, sebagian lagi langsung dari konsentrasi yang membaik. Pembagian efek seperti ini disebut analisis ...",
+      "options": [
+        "Sensitivitas terhadap confounder tak terukur",
+        "Transportabilitas antar populasi",
+        "Kontrol negatif untuk mendeteksi bias",
+        "Pembobotan invers peluang perlakuan",
+        "Mediasi: efek tidak langsung lewat kehadiran dan efek langsung di luar jalur itu"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan ada jalur perantara yang meneruskan sebagian pengaruh program ke hasil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membahas bias tersembunyi atau pemindahan hasil ke populasi lain; soal ini soal jalur pengaruh."
+        },
+        {
+          "lens": "logika",
+          "text": "Efek total dipecah menjadi efek tidak langsung lewat mediator (kehadiran) dan efek langsung yang tidak melewati mediator tersebut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: mengontrol mediator begitu saja di regresi tidak otomatis memberi efek langsung yang sah bila ada confounder mediator-hasil."
+        }
+      ],
+      "explain": "Analisis mediasi memecah efek total menjadi jalur langsung dan tidak langsung lewat mediator. Jawaban E.",
+      "targetSec": 60,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-046",
+      "subtest": "causal",
+      "topic": "transportability",
+      "stem": "Uji klinis obat dilakukan di kota besar dengan pasien muda, lalu hasilnya ingin dipakai untuk kabupaten dengan pasien jauh lebih tua. Persoalan utama yang harus diperiksa adalah ...",
+      "options": [
+        "Apakah efek obat dapat dipindahkan (transportability) mengingat perbedaan sebaran usia dan faktor pengubah efek",
+        "Apakah nama obat mudah diucapkan pasien kabupaten",
+        "Apakah jumlah pasien uji klinis genap atau ganjil",
+        "Apakah rumah sakit kabupaten memakai merek komputer yang sama",
+        "Apakah hasil uji klinis sudah diterbitkan di jurnal berbahasa Inggris"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Populasi asal dan populasi tujuan berbeda pada faktor yang bisa mengubah besar efek."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi remeh soal nama, komputer, dan bahasa jurnal; fokus pada perbedaan komposisi populasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Transportability menanyakan syarat agar efek dari populasi sumber sah digeneralisasi ke populasi target, biasanya dengan menimbang ulang menurut pengubah efek."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: hasil uji klinis yang valid di dalam (internal) belum tentu berlaku di populasi yang komposisinya berbeda."
+        }
+      ],
+      "explain": "Perbedaan usia adalah pengubah efek potensial, jadi pemindahan hasil harus diperiksa dan disesuaikan, bukan diasumsikan. Jawaban A.",
+      "targetSec": 60,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-047",
+      "subtest": "causal",
+      "topic": "negative-control",
+      "stem": "Peneliti menduga ada bias tersembunyi dalam studi pengaruh suplemen terhadap daya ingat. Ia lalu memeriksa pengaruh suplemen terhadap warna mata, yang secara biologis tidak mungkin berubah oleh suplemen. Pemeriksaan ini disebut ...",
+      "options": [
+        "Analisis mediasi jalur langsung",
+        "Kontrol negatif untuk mendeteksi bias yang tersisa",
+        "Uji klinis acak tersamar ganda",
+        "Estimasi efek heterogen per subkelompok",
+        "Penyesuaian front-door lewat mediator"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hasil pembanding dipilih yang mustahil dipengaruhi perlakuan, jadi hubungan apa pun menandakan bias."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi yang membahas jalur mediator atau subkelompok; ini alat diagnosis bias."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila suplemen tampak berhubungan dengan warna mata, struktur bias yang sama kemungkinan mencemari hasil utama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: kontrol negatif yang bersih tidak membuktikan hasil utama bebas bias, hanya tidak menemukan tanda bias lewat jalur itu."
+        }
+      ],
+      "explain": "Negative control outcome dipakai sebagai alarm: efek yang mustahil muncul menandakan confounding atau bias pengukuran yang tersisa. Jawaban B.",
+      "targetSec": 55,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-048",
+      "subtest": "causal",
+      "topic": "e-value-sensitivity",
+      "stem": "Sebuah studi observasional menemukan risiko relatif (RR) sebesar 2,0 antara paparan dan penyakit. Nilai E (E-value) untuk temuan ini kira-kira 3,41. Makna angka tersebut adalah ...",
+      "options": [
+        "Penyakit pasti disebabkan paparan dengan peluang 3,41 kali lipat",
+        "Sampel harus ditambah 3,41 kali agar hasil signifikan",
+        "Confounder tak terukur harus berhubungan dengan paparan dan penyakit masing-masing minimal sekuat RR 3,41 untuk menjelaskan habis temuan itu",
+        "Risiko absolut penyakit naik sebesar 3,41 persen poin",
+        "Hasil studi salah karena E-value lebih besar dari RR"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "E-value menjawab: seberapa kuat bias tersembunyi harus bekerja untuk menghapus temuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret tafsir kepastian sebab-akibat dan soal menambah sampel; ini ukuran ketahanan terhadap confounder tak terukur."
+        },
+        {
+          "lens": "logika",
+          "text": "Rumusnya RR + akar(RR × (RR − 1)) = 2 + akar(2) ≈ 3,41; makin besar, makin sulit temuan dijelaskan oleh confounder tersembunyi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: E-value besar bukan bukti kausalitas, hanya menunjukkan bias penjelas harus sangat kuat."
+        }
+      ],
+      "explain": "E-value 3,41 berarti confounder tak terukur perlu kaitan minimal RR 3,41 ke paparan maupun penyakit, di atas kovariat terukur, untuk meniadakan asosiasi. Jawaban C.",
+      "targetSec": 75,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-049",
+      "subtest": "mlops",
+      "topic": "model-registry-lineage",
+      "stem": "Tim menemukan model produksi berperilaku aneh, tetapi tidak ada yang tahu versi data dan kode mana yang melatihnya. Fasilitas MLOps yang mencegah kekacauan ini adalah ...",
+      "options": [
+        "Dashboard grafik yang lebih berwarna",
+        "Menambah jumlah server inferensi",
+        "Menghapus model lama setiap minggu",
+        "Model registry dengan lineage: versi model tercatat bersama data, kode, parameter, dan metrik pelatihannya",
+        "Mengganti nama file model dengan tanggal hari ini"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Masalahnya ketertelusuran: model mana dilatih dari apa, kapan, dan oleh siapa."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi kosmetik dan penambahan server; yang dibutuhkan catatan asal-usul yang rapi."
+        },
+        {
+          "lens": "logika",
+          "text": "Registry menyimpan tiap versi model beserta lineage-nya sehingga versi produksi bisa diaudit dan dikembalikan dengan pasti."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: nama file bertanggal bukan versioning; tanpa catatan data dan parameter, model tidak bisa direproduksi."
+        }
+      ],
+      "explain": "Model registry plus lineage membuat setiap versi model terlacak ke data, kode, dan metriknya. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-050",
+      "subtest": "mlops",
+      "topic": "canary-deployment-model",
+      "stem": "Model rekomendasi baru akan menggantikan model lama di aplikasi belanja. Cara peluncuran paling aman adalah ...",
+      "options": [
+        "Langsung mengganti untuk semua pengguna pada jam sibuk",
+        "Menguji model baru hanya di laptop pengembang",
+        "Menjalankan model baru tanpa pencatatan hasil",
+        "Mengumumkan model baru sebelum diuji sama sekali",
+        "Canary deployment: model baru melayani sebagian kecil trafik dulu, metrik dipantau, lalu porsi dinaikkan bertahap"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Prinsipnya membatasi ledakan dampak bila model baru ternyata bermasalah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret peluncuran total mendadak dan pengujian tanpa data produksi nyata."
+        },
+        {
+          "lens": "logika",
+          "text": "Trafik kecil memberi bukti perilaku model di dunia nyata; bila metrik bisnis dan teknis sehat, porsi diperbesar, bila tidak, dikembalikan cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: metrik offline yang bagus tidak menjamin perilaku online; itulah gunanya tahap canary."
+        }
+      ],
+      "explain": "Canary deployment membatasi risiko dengan paparan bertahap sambil memantau metrik nyata. Jawaban E.",
+      "targetSec": 50,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-051",
+      "subtest": "mlops",
+      "topic": "data-validation-schema-drift",
+      "stem": "Suatu pagi akurasi model turun tajam. Pemeriksaan menunjukkan kolom harga yang biasanya bilangan kini berisi teks seperti Rp50rb karena perubahan sistem sumber. Pencegahan yang tepat adalah ...",
+      "options": [
+        "Validasi data otomatis di pintu masuk pipeline: skema, tipe, rentang, dan distribusi diperiksa, data menyimpang ditahan dan memicu alarm",
+        "Melatih ulang model dengan data rusak agar terbiasa",
+        "Menghapus kolom harga dari model selamanya",
+        "Menambah lapisan jaringan saraf agar model lebih pintar",
+        "Menunggu sampai pengguna mengeluh baru memeriksa"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kerusakan datang dari perubahan bentuk data, bukan dari modelnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi melatih dengan data rusak atau menunggu keluhan; masalah harus tertangkap di pintu masuk."
+        },
+        {
+          "lens": "logika",
+          "text": "Kontrak data dan validasi skema membuat perubahan tipe atau rentang terdeteksi sebelum mencemari pelatihan dan inferensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: schema drift berbeda dari data drift; yang berubah bentuknya, bukan sekadar sebarannya."
+        }
+      ],
+      "explain": "Validasi data otomatis dengan alarm adalah pagar terhadap schema drift dari sistem sumber. Jawaban A.",
+      "targetSec": 55,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-052",
+      "subtest": "mlops",
+      "topic": "gpu-serving-batching-biaya",
+      "stem": "Layanan inferensi model bahasa di GPU terasa lambat dan tagihan melonjak karena setiap permintaan diproses satu per satu. Perbaikan yang paling masuk akal adalah ...",
+      "options": [
+        "Membeli GPU sebanyak mungkin tanpa mengubah cara pemrosesan",
+        "Mengumpulkan permintaan dalam batch kecil agar GPU bekerja paralel, sambil memantau biaya per seribu permintaan",
+        "Memproses permintaan lebih lambat agar GPU tidak panas",
+        "Menghapus pencatatan penggunaan GPU",
+        "Memindahkan semua inferensi ke spreadsheet"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "GPU unggul memproses banyak hal sekaligus; permintaan tunggal membuatnya menganggur."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret opsi menambah perangkat membabi buta sebelum memperbaiki pemanfaatannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Batching menaikkan throughput dan menurunkan biaya satuan, dengan tukar tambah latensi tunggu yang harus dijaga; biaya per permintaan dipantau sebagai metrik utama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: batch terlalu besar menaikkan latensi; ukuran batch adalah keseimbangan kecepatan dan biaya."
+        }
+      ],
+      "explain": "Batching inferensi plus pemantauan biaya satuan adalah kunci serving GPU yang efisien. Jawaban B.",
+      "targetSec": 60,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-053",
+      "subtest": "bi",
+      "topic": "grafik-heatmap-sankey-funnel",
+      "stem": "Tim pemasaran punya 10.000 pengunjung, 2.500 mendaftar, dan 500 akhirnya membeli. Grafik dan angka yang paling tepat untuk menunjukkan perjalanan tahap demi tahap ini adalah ...",
+      "options": [
+        "Diagram lingkaran dengan tiga irisan sama besar",
+        "Grafik garis tanpa sumbu yang jelas",
+        "Funnel chart; konversi tahap terakhir 500 ÷ 2.500 = 20 persen",
+        "Heatmap jam kunjungan per hari",
+        "Diagram sankey aliran dana antar rekening"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Datanya tahapan berurutan yang menyusut; hitung konversi antar tahap, bukan dari awal saja."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret grafik untuk pola jam atau aliran dana; soal ini soal tahapan konversi."
+        },
+        {
+          "lens": "logika",
+          "text": "Funnel menampilkan penyusutan tiap tahap; 500 dari 2.500 pendaftar berarti 20 persen yang lanjut membeli."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: konversi total 500 ÷ 10.000 = 5 persen berbeda dari konversi antar tahap; jangan tertukar."
+        }
+      ],
+      "explain": "Funnel chart memang dirancang untuk tahapan konversi, dan tahap terakhirnya 20 persen. Jawaban C.",
+      "targetSec": 55,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-054",
+      "subtest": "bi",
+      "topic": "small-multiples",
+      "stem": "Analis harus membandingkan tren penjualan 24 provinsi selama 12 bulan tanpa membuat satu grafik penuh garis bertumpuk. Teknik visualisasi yang paling tepat adalah ...",
+      "options": [
+        "Satu grafik garis dengan 24 warna berbeda",
+        "Diagram lingkaran 24 irisan untuk tiap bulan",
+        "Tabel angka mentah tanpa grafik sama sekali",
+        "Small multiples: panel grafik kecil yang seragam, satu panel per provinsi dengan skala sumbu yang sama",
+        "Grafik batang 3D dengan efek bayangan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Banyak seri yang polanya ingin dibandingkan secara adil dan cepat oleh mata."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret grafik bertumpuk warna-warni dan efek 3D yang mengaburkan perbandingan."
+        },
+        {
+          "lens": "logika",
+          "text": "Panel-panel kecil berskala sama membuat pola tiap provinsi terbaca dan mudah dibandingkan antar panel."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: skala sumbu yang berbeda antar panel menyesatkan perbandingan; samakan skalanya."
+        }
+      ],
+      "explain": "Small multiples adalah teknik klasik membandingkan banyak seri secara jernih. Jawaban D.",
+      "targetSec": 50,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-055",
+      "subtest": "bi",
+      "topic": "anotasi-storytelling-data",
+      "stem": "Dashboard penjualan menunjukkan penurunan tajam pada Maret. Agar pengambil keputusan paham, langkah storytelling data yang paling membantu adalah ...",
+      "options": [
+        "Menambah lebih banyak warna mencolok pada semua grafik",
+        "Menghapus data Maret agar tren terlihat naik",
+        "Menampilkan semua angka mentah dalam satu layar penuh",
+        "Mengganti judul dashboard dengan singkatan teknis",
+        "Memberi anotasi pada titik penurunan, misalnya menandai awal kebijakan baru, dan menuliskan pesan utama sebagai judul"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Angka saja tidak bercerita; konteks pada titik pentingnya yang membuat grafik bermakna."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret penghapusan data dan hiasan warna; yang dibutuhkan penjelasan konteks."
+        },
+        {
+          "lens": "logika",
+          "text": "Anotasi peristiwa dan judul berupa pesan utama memandu pembaca dari melihat pola menuju memahami sebab dan tindak lanjut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: anotasi harus faktual dan terverifikasi, bukan tebakan sebab yang ditempel pada grafik."
+        }
+      ],
+      "explain": "Anotasi konteks plus judul pesan utama adalah inti storytelling data yang jujur. Jawaban E.",
+      "targetSec": 50,
+      "key": 4
+    },
+    {
+      "id": "ds-sps-056",
+      "subtest": "bi",
+      "topic": "semantic-layer-governance",
+      "stem": "Tiga divisi melaporkan angka pendapatan aktif yang berbeda-beda karena masing-masing menghitung dengan definisi sendiri di spreadsheet. Solusi jangka panjangnya adalah ...",
+      "options": [
+        "Semantic layer atau metrics layer: definisi metrik resmi didefinisikan sekali di tengah dan dipakai semua dashboard, dengan tata kelola aksesnya",
+        "Melarang semua divisi membuat laporan",
+        "Memilih angka terbesar sebagai yang paling benar",
+        "Mengganti semua spreadsheet dengan presentasi manual",
+        "Menambah divisi keempat untuk menjadi penengah angka"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Masalahnya bukan alatnya, melainkan definisi metrik yang tidak tunggal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret larangan melapor dan pemilihan angka terbesar; yang dibutuhkan satu definisi resmi bersama."
+        },
+        {
+          "lens": "logika",
+          "text": "Metrics layer menyimpan definisi, rumus, dan pemilik metrik secara terpusat sehingga self-service BI tetap konsisten dan terkelola."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: dashboard yang indah di atas definisi yang berantakan hanya mempercepat penyebaran angka yang salah."
+        }
+      ],
+      "explain": "Semantic layer dengan governance menyelesaikan perbedaan definisi metrik antar divisi. Jawaban A.",
+      "targetSec": 60,
+      "key": 0
+    },
+    {
+      "id": "ds-sps-057",
+      "subtest": "health",
+      "topic": "nlp-klinis-negasi",
+      "stem": "Catatan dokter berbunyi: pasien menyangkal nyeri dada, tidak ada demam, kemungkinan pneumonia perlu disingkirkan. Sistem NLP klinis yang hanya mencari kata kunci akan keliru karena ...",
+      "options": [
+        "Catatan dokter selalu ditulis dalam bahasa Inggris",
+        "Negasi dan ketidakpastian mengubah makna: nyeri dada dan demam justru dinyatakan tidak ada, pneumonia baru dugaan",
+        "Kata pasien terlalu sering muncul dalam catatan",
+        "Dokter tidak pernah menulis diagnosis dalam catatan",
+        "Teks bebas tidak mengandung informasi medis apa pun"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan kata menyangkal, tidak ada, dan kemungkinan di depan istilah medisnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret anggapan teks bebas tidak berguna; justru di sanalah banyak informasi klinis berada."
+        },
+        {
+          "lens": "logika",
+          "text": "NLP klinis harus mendeteksi negasi, ketidakpastian, dan konteks keluarga agar entitas yang disebut tidak otomatis dianggap dialami pasien."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: pencocokan kata kunci tanpa konteks menghasilkan label penyakit palsu yang berbahaya."
+        }
+      ],
+      "explain": "Negasi dan ketidakpastian adalah tantangan inti ekstraksi informasi dari catatan klinis. Jawaban B.",
+      "targetSec": 55,
+      "key": 1
+    },
+    {
+      "id": "ds-sps-058",
+      "subtest": "health",
+      "topic": "rl-sepsis-offline",
+      "stem": "Peneliti melatih agen reinforcement learning dari data historis ICU untuk menyarankan dosis cairan dan obat penopang tekanan darah pada sepsis. Kekhawatiran terbesar sebelum dipakai ke pasien adalah ...",
+      "options": [
+        "Agen terlalu cepat menghitung saran dosis",
+        "Data historis jumlahnya terlalu banyak",
+        "Policy belajar dari data lama yang bias oleh keputusan dokter, dan tindakannya belum pernah teruji aman secara prospektif",
+        "Komputer ICU tidak memiliki layar berwarna",
+        "Pasien sepsis tidak membutuhkan pemantauan tekanan darah"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Agen tidak pernah berinteraksi langsung dengan pasien; ia meniru pola data masa lalu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret kekhawatiran remeh soal perangkat; ini soal keamanan keputusan klinis."
+        },
+        {
+          "lens": "logika",
+          "text": "Offline RL mewarisi bias kebijakan dokter lama dan bisa menyarankan tindakan di luar pengalaman data; evaluasi keamanan dan uji prospektif wajib sebelum klinis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: performa bagus di simulasi data historis bukan bukti aman untuk pasien nyata."
+        }
+      ],
+      "explain": "Bias data historis dan ketiadaan uji prospektif adalah risiko utama RL sepsis dari data offline. Jawaban C.",
+      "targetSec": 65,
+      "key": 2
+    },
+    {
+      "id": "ds-sps-059",
+      "subtest": "health",
+      "topic": "dynamic-treatment-regime",
+      "stem": "Untuk penyakit kronis, dokter menyesuaikan terapi tiap kunjungan berdasarkan respons pasien sebelumnya. Kerangka pemodelan yang sesuai untuk mencari urutan keputusan terbaik adalah ...",
+      "options": [
+        "Satu model klasifikasi statis dari data kunjungan pertama saja",
+        "Mengabaikan riwayat respons dan selalu memberi terapi yang sama",
+        "Mengelompokkan pasien hanya berdasarkan usia",
+        "Dynamic treatment regime: aturan keputusan berurutan yang memetakan riwayat pasien ke tindakan tiap tahap, dievaluasi dengan g-methods",
+        "Mengacak terapi tiap kunjungan tanpa pencatatan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Keputusannya berurutan dan bergantung pada riwayat yang terus bertambah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret model statis satu kunjungan; perjalanan penyakit dan respons terapi berubah menurut waktu."
+        },
+        {
+          "lens": "logika",
+          "text": "Dynamic treatment regime merumuskan strategi adaptif multi-tahap; g-methods menilai strategi itu dari data observasional longitudinal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: menilai tiap tahap secara terpisah mengabaikan bahwa tindakan awal mengubah keadaan tahap berikutnya."
+        }
+      ],
+      "explain": "Strategi terapi adaptif berurutan adalah ranah dynamic treatment regime dan g-methods. Jawaban D.",
+      "targetSec": 70,
+      "key": 3
+    },
+    {
+      "id": "ds-sps-060",
+      "subtest": "health",
+      "topic": "diagnosis-kalibrasi-risiko",
+      "stem": "Model diagnosis banding memberi probabilitas penyakit 20 persen pada sekelompok 100 pasien, tetapi ternyata 35 pasien benar-benar sakit. Kesimpulan paling tepat adalah ...",
+      "options": [
+        "Model sangat akurat karena probabilitasnya rendah",
+        "Model pasti salah total dan tidak mengandung sinyal apa pun",
+        "Probabilitas harus selalu dijumlahkan menjadi 200 persen",
+        "Kejadian 35 dari 100 membuktikan penyakitnya menular",
+        "Model tidak terkalibrasi: risiko sebenarnya 35 persen, jauh di atas prediksi 20 persen, sehingga probabilitasnya meremehkan risiko"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bandingkan probabilitas yang dijanjikan model dengan frekuensi kejadian nyatanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Coret tafsir penularan dan penjumlahan probabilitas; ini soal kesesuaian angka prediksi dengan kenyataan."
+        },
+        {
+          "lens": "logika",
+          "text": "Kalibrasi berarti dari pasien berprediksi 20 persen, sekitar 20 persen yang benar-benar sakit; 35 persen menunjukkan underestimasi risiko."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan: model bisa pandai mengurutkan pasien berisiko (diskriminasi) tetapi tetap buruk kalibrasinya untuk keputusan klinis."
+        }
+      ],
+      "explain": "Selisih 20 persen prediksi versus 35 persen kejadian adalah mis-kalibrasi yang meremehkan risiko pasien. Jawaban E.",
+      "targetSec": 65,
+      "key": 4
+    }
+  ]
+}

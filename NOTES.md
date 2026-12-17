@@ -10,6 +10,11 @@
 - **Penyimpanan:** IndexedDB (`jhar-ajharan` DB; stores `attempts`, `packs`, `kv`). Snapshot ekspor/impor `.json` untuk pindah perangkat tanpa akun.
 - **Tema:** default ikut sistem (`prefers-color-scheme`), override manual via localStorage `ja-theme` (system/light/dark).
 
+## Jalur Data Science (family `data`, 2026-12-17)
+- 5 paket original @60 soal (total 300): `ds-fondasi-python-statistika` (python/stats), `ds-ml-klasik-strategi` (ml/strategi), `ds-deep-learning-cv` (dl/cv), `ds-big-data-spark-cloud` (spark/cloud/sql), `ds-spesialisasi-causal-mlops` (causal/mlops/bi/health). Semua binary 5/0, kunci seimbang 12/12/12/12/12 per paket, soal hitung terverifikasi programatik.
+- Sumber kebenaran: JSON di `public/packs/ds-*.json`; `scripts/bank_data_science.py` memuatnya kembali ke `assemble_packs.py` agar katalog tidak kehilangan paket saat regenerasi. Ubah soal = sunting JSON + naikkan `version` + validator skill + `npm run verify`.
+- Validator skill menerima family track terdaftar (cpns, bumn, toefl, toeic, programming, data). Label subtes jalur data hidup di `src/lib/tracks.ts`.
+
 ## Alur Operasional
 1. **Generate/update soal:** sunting `scripts/bank_*.py` → naikkan `version` di `scripts/assemble_packs.py` → `python scripts/assemble_packs.py` → `npm run verify` → commit.
 2. **Update online:** app tarik dari `https://raw.githubusercontent.com/DavidTimoteus/jhar-ajharan/master/public/packs/index.json` (branch **master**, bukan main — pernah 404, sudah difix di commit 691d7a0).

@@ -474,5 +474,83 @@
       "tkp"
     ],
     "note": "248 soal terstruktur mengacu 21 subtes kisi-kisi resmi SKD terbaru: termasuk Kecukupan Data, Penguatan/Pelemahan Argumen, Pola Tabel, Cerita Tabel, Pilar Kebangsaan, dan 6 Aspek TKP dengan Cara Mudah & Cara Baku."
+  },
+  {
+    "id": "ds-fondasi-python-statistika",
+    "name": "Data Science · Fondasi Python & Statistika",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-fondasi-python-statistika.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "python",
+      "stats"
+    ],
+    "note": "60 soal fondasi data science: 30 Python/NumPy/pandas (mutability, comprehension, decorator, generator, OOP, broadcasting, groupby, async, scraping) dan 30 statistika & probabilitas (Bayes, distribusi, CLT, inferensi, regresi, Markov, ANOVA)."
+  },
+  {
+    "id": "ds-ml-klasik-strategi",
+    "name": "Data Science · Machine Learning Klasik & Strategi",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-ml-klasik-strategi.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "ml",
+      "strategi"
+    ],
+    "note": "60 soal original machine learning klasik (k-NN, pohon, ensemble, SVM, clustering, PCA, gradient boosting) dan evaluasi & strategi proyek ML (metrik, error analysis, bias-variance, A/B testing, fairness)."
+  },
+  {
+    "id": "ds-deep-learning-cv",
+    "name": "Data Science · Deep Learning & Computer Vision",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-deep-learning-cv.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "dl",
+      "cv"
+    ],
+    "note": "60 soal original deep learning dan computer vision: aktivasi, backpropagation, optimizer, transformer, GAN, diffusion, CNN, deteksi, segmentasi, dan etika biometrik."
+  },
+  {
+    "id": "ds-big-data-spark-cloud",
+    "name": "Data Science · Big Data, Spark & Cloud",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-big-data-spark-cloud.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "spark",
+      "cloud",
+      "sql"
+    ],
+    "note": "60 soal original big data dan cloud: Spark, Hadoop/HDFS, streaming & Kafka, lakehouse, fondasi cloud, dan SQL (JOIN, window function, CTE, transaksi)."
+  },
+  {
+    "id": "ds-spesialisasi-causal-mlops",
+    "name": "Data Science · Causal, MLOps, BI & Healthcare",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-spesialisasi-causal-mlops.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "causal",
+      "mlops",
+      "bi",
+      "health"
+    ],
+    "note": "60 soal original spesialisasi data science: causal inference (24), MLOps (12), BI & visualisasi (12), dan ML healthcare (12)."
   }
 ]
