@@ -130,6 +130,19 @@
       "bankCount": 74
     },
     {
+      "id": "ai-agent",
+      "group": "Kecerdasan Buatan",
+      "title": "AI hingga AI Agent",
+      "subtitle": "Dari agen rasional sampai agent modern",
+      "desc": "Jalur utuh kecerdasan buatan: fondasi AI dan machine learning, deep learning, transformer, LLM dan alignment, prompting, RAG, tool use, agent ReAct, multi-agent, sampai evaluasi dan keamanan. Materi disusun dari paper, buku, jurnal, dan kuliah terbuka Harvard, MIT, Stanford, dan Berkeley.",
+      "icon": "🤖",
+      "color": "#7c5cfc",
+      "kind": "json",
+      "file": "ai-agent.json",
+      "lessonCount": 12,
+      "bankCount": 180
+    },
+    {
       "id": "bahasa-indonesia",
       "group": "Umum",
       "title": "Bahasa Indonesia",

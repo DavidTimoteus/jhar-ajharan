@@ -32,9 +32,12 @@ export { blockType } from './belajar-blocks-core';
 
 export {
   hashSeed,
+  isPreSkipped,
   localDateKey,
+  markPreOutcome,
   mulberry32,
   pickDaily,
+  preScoreText,
   reviewDelayDays,
   seededShuffle,
   type BelajarQuestion,
@@ -117,7 +120,10 @@ export interface LessonProgress {
   lessonId: string;
   subjectId: string;
   attempts: number;
-  preScore: number; // 0-100, attempt terakhir
+  // 0-100 attempt terakhir; null bila pre-test dilewati (lihat preSkipped).
+  // Data lama selalu angka dan tanpa preSkipped -> terbaca tidak dilewati.
+  preScore: number | null;
+  preSkipped?: boolean; // true bila pre-test attempt terakhir dilewati
   postScore: number; // 0-100, attempt terakhir
   bestPostScore: number;
   weakTopics: string[];

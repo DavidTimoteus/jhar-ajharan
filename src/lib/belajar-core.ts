@@ -88,9 +88,55 @@ export function pickDaily(
   };
 }
 
-/** Interval review berjarak: ada salah -> besok, benar semua -> 3 hari, sempurna pre+post -> 7 hari. */
-export function reviewDelayDays(preCorrect: number, postCorrect: number, total: number): number {
+/**
+ * Interval review berjarak: ada salah di post -> besok, post sempurna -> 3 hari,
+ * sempurna pre+post -> 7 hari.
+ *
+ * `preCorrect === null` berarti pre-test dilewati. Skip tidak dihukum (post
+ * sempurna tetap 3 hari, sama seperti pre tidak sempurna) tapi juga tidak
+ * diuntungkan: bonus 7 hari hanya untuk yang membuktikan sudah menguasai
+ * sejak pre-test, jadi tanpa data pre tidak ada dasar memberi interval terpanjang.
+ */
+export function reviewDelayDays(
+  preCorrect: number | null,
+  postCorrect: number,
+  total: number,
+): number {
   if (postCorrect < total) return 1;
-  if (preCorrect >= total) return 7;
+  if (preCorrect !== null && preCorrect >= total) return 7;
   return 3;
+}
+
+/**
+ * Penandaan hasil pre-test untuk progres tersimpan.
+ * Dilewati -> preScore null + preSkipped true (bukan 0: skor 0 asli dari yang
+ * mengerjakan tetap beda dari yang melewati, dan tidak ada delta menyesatkan).
+ * Data lama di IndexedDB tidak punya preSkipped dan preScore-nya selalu angka,
+ * jadi tetap terbaca sebagai "tidak dilewati".
+ */
+export function markPreOutcome(
+  preCorrect: number,
+  preTotal: number,
+  skipped: boolean,
+): { preScore: number | null; preSkipped: boolean } {
+  if (skipped) return { preScore: null, preSkipped: true };
+  return {
+    preScore: Math.round((preCorrect / (preTotal || 1)) * 100),
+    preSkipped: false,
+  };
+}
+
+/** True bila attempt terakhir melewati pre-test. Data lama (tanpa field) = false. */
+export function isPreSkipped(
+  progress: { preScore?: number | null; preSkipped?: boolean } | null | undefined,
+): boolean {
+  return progress?.preSkipped === true || progress?.preScore === null;
+}
+
+/** Teks skor pre untuk daftar/jalur: angka, atau "dilewati" — jangan pernah angka palsu. */
+export function preScoreText(
+  progress: { preScore?: number | null; preSkipped?: boolean } | null | undefined,
+): string {
+  if (isPreSkipped(progress)) return 'dilewati';
+  return typeof progress?.preScore === 'number' ? String(progress.preScore) : '—';
 }

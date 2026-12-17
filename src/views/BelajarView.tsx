@@ -2,12 +2,15 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Screen } from '../lib/store';
 import {
   dueLessons,
+  isPreSkipped,
   loadBelajarIndex,
   loadBelajarProgress,
   loadBelajarSubject,
   loadKisiBank,
   localDateKey,
+  markPreOutcome,
   pickDaily,
+  preScoreText,
   reviewDelayDays,
   saveLessonProgress,
   subjectLessons,
@@ -136,8 +139,9 @@ export default function BelajarView({ initialSubjectId, initialLessonId, go }: P
         <span className="pill pill-belajar">Mode Belajar</span>
         <h1>Belajar selangkah demi selangkah</h1>
         <p>
-          Tiap pelajaran dimulai pre-test, lalu materi, lalu post-test. Soalnya dirombak
-          setiap hari, dan pelajaran yang sudah selesai dijadwalkan untuk diulang.
+          Tiap pelajaran dimulai pre-test (boleh dilewati), lalu materi, lalu post-test.
+          Soalnya dirombak setiap hari, dan pelajaran yang sudah selesai dijadwalkan
+          untuk diulang.
         </p>
       </header>
 
@@ -157,6 +161,7 @@ export default function BelajarView({ initialSubjectId, initialLessonId, go }: P
                   <strong>{p.lessonId.replace(/^kisi-/, '').replace(/-/g, ' ')}</strong>
                   <span>
                     {meta?.title ?? p.subjectId} · skor post terakhir {p.postScore}
+                    {isPreSkipped(p) ? ' · pre-test dilewati' : ''}
                   </span>
                 </button>
               );
@@ -271,7 +276,7 @@ function SubjectPath({
                     <strong>{l.title}</strong>
                     <span>
                       {p?.completed
-                        ? `post ${p.postScore}${due ? ' · ⏰ review hari ini' : ''}`
+                        ? `post ${p.postScore} · pre ${preScoreText(p)}${due ? ' · ⏰ review hari ini' : ''}`
                         : state === 'active'
                           ? 'mulai di sini'
                           : 'belum dibuka · tetap bisa diklik'}
@@ -305,6 +310,7 @@ function LessonFlow({
   const [cursor, setCursor] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [preAnswers, setPreAnswers] = useState<(number | null)[]>([]);
+  const [preSkipped, setPreSkipped] = useState(false);
   const [postAnswers, setPostAnswers] = useState<(number | null)[]>([]);
   const [saved, setSaved] = useState(false);
 
@@ -333,12 +339,14 @@ function LessonFlow({
       ),
     ];
     const prev = progress[lesson.id];
-    const delay = reviewDelayDays(preCorrect, postOk, total);
+    // Skip = preCorrect null: delay murni dari post (sempurna 3 hari, ada
+    // salah 1 hari); bonus 7 hari tetap khusus pre+post sempurna.
+    const delay = reviewDelayDays(preSkipped ? null : preCorrect, postOk, total);
     const next = await saveLessonProgress({
       lessonId: lesson.id,
       subjectId: subject.id,
       attempts: (prev?.attempts ?? 0) + 1,
-      preScore: Math.round((preCorrect / (daily.pre.length || 1)) * 100),
+      ...markPreOutcome(preCorrect, daily.pre.length, preSkipped),
       postScore: Math.round((postOk / total) * 100),
       bestPostScore: Math.max(prev?.bestPostScore ?? 0, Math.round((postOk / total) * 100)),
       weakTopics: weak,
@@ -370,6 +378,16 @@ function LessonFlow({
     }
   };
 
+  // Lewati pre-test: jawaban parsial dibuang, langsung materi. Post-test
+  // tetap jalan normal dan hasil ditandai dilewati (bukan skor 0).
+  const skipPreTest = () => {
+    setPreSkipped(true);
+    setPreAnswers([]);
+    setPicked(null);
+    setCursor(0);
+    setPhase('materi');
+  };
+
   const steps: { id: Phase; label: string }[] = [
     { id: 'pre', label: 'Pre-test' },
     { id: 'materi', label: 'Materi' },
@@ -387,11 +405,21 @@ function LessonFlow({
         <h1>{lesson.title}</h1>
         <RichText text={lesson.goal} className="belajar-goal" />
         <ol className="belajar-steps" aria-label="Tahap pelajaran">
-          {steps.map((s, i) => (
-            <li key={s.id} className={i < stepIdx ? 'is-done' : i === stepIdx ? 'is-active' : ''}>
-              {i < stepIdx ? '✓' : i + 1} {s.label}
-            </li>
-          ))}
+          {steps.map((s, i) => {
+            const skippedStep = s.id === 'pre' && preSkipped && i < stepIdx;
+            return (
+              <li
+                key={s.id}
+                className={
+                  skippedStep ? 'is-skipped' : i < stepIdx ? 'is-done' : i === stepIdx ? 'is-active' : ''
+                }
+              >
+                <span aria-hidden="true">{skippedStep ? '↷' : i < stepIdx ? '✓' : i + 1}</span>{' '}
+                {s.label}
+                {skippedStep ? ' (dilewati)' : ''}
+              </li>
+            );
+          })}
         </ol>
       </header>
 
@@ -414,6 +442,18 @@ function LessonFlow({
           <div className="belajar-progress" aria-hidden="true">
             <span style={{ width: `${((cursor + 1) / questions.length) * 100}%` }} />
           </div>
+          {phase === 'pre' && (
+            <div className="belajar-skip-row">
+              <button
+                type="button"
+                className="btn btn-secondary belajar-skip-pre"
+                aria-label="Lewati pre-test, langsung ke materi"
+                onClick={skipPreTest}
+              >
+                Lewati pre-test →
+              </button>
+            </div>
+          )}
           <RichText text={current.q.stem} className="belajar-stem" />
           <div className="exam-options" role="radiogroup" aria-label="Pilihan jawaban">
             {current.options.map((opt, i) => {
@@ -484,11 +524,18 @@ function LessonFlow({
 
       {phase === 'materi' && (
         <section className="belajar-material" aria-label="Materi pelajaran">
-          {preAnswers.length > 0 && (
-            <p className="belajar-pre-score num">
-              Skor pre-test: {preCorrect}/{daily.pre.length}. Jawaban yang tadi belum ketemu
-              akan terjawab di materi ini.
+          {preSkipped ? (
+            <p className="belajar-pre-score is-skipped">
+              Pre-test dilewati — langsung ke materi. Post-test tetap dikerjakan setelah
+              ini untuk mengukur hasil belajarmu.
             </p>
+          ) : (
+            preAnswers.length > 0 && (
+              <p className="belajar-pre-score num">
+                Skor pre-test: {preCorrect}/{daily.pre.length}. Jawaban yang tadi belum
+                ketemu akan terjawab di materi ini.
+              </p>
+            )
           )}
           {(lesson.blocks ?? []).map((block, bi) => (
             <div key={bi}>
@@ -549,21 +596,37 @@ function LessonFlow({
       {phase === 'hasil' && (
         <section className="belajar-result" aria-label="Hasil pelajaran">
           <h2>{postCorrect >= daily.post.length ? 'Sempurna! 🎉' : 'Pelajaran selesai'}</h2>
-          <div className="belajar-score-row num">
-            <div>
-              <span>Pre-test</span>
-              <strong>
-                {preCorrect}/{daily.pre.length}
-              </strong>
+          {preSkipped ? (
+            <>
+              <div className="belajar-score-row num">
+                <div>
+                  <span>Post-test</span>
+                  <strong>
+                    {postCorrect}/{daily.post.length}
+                  </strong>
+                </div>
+              </div>
+              <p className="belajar-result-note">
+                Pre-test dilewati, jadi tidak ada skor awal untuk dibandingkan.
+              </p>
+            </>
+          ) : (
+            <div className="belajar-score-row num">
+              <div>
+                <span>Pre-test</span>
+                <strong>
+                  {preCorrect}/{daily.pre.length}
+                </strong>
+              </div>
+              <div aria-hidden="true">→</div>
+              <div>
+                <span>Post-test</span>
+                <strong>
+                  {postCorrect}/{daily.post.length}
+                </strong>
+              </div>
             </div>
-            <div aria-hidden="true">→</div>
-            <div>
-              <span>Post-test</span>
-              <strong>
-                {postCorrect}/{daily.post.length}
-              </strong>
-            </div>
-          </div>
+          )}
           {progress[lesson.id]?.weakTopics?.length ? (
             <p>
               Konsep yang masih perlu diulang:{' '}
@@ -576,7 +639,11 @@ function LessonFlow({
             Review berikutnya dijadwalkan{' '}
             {new Date(
               Date.now() +
-                reviewDelayDays(preCorrect, postCorrect, daily.post.length || 1) *
+                reviewDelayDays(
+                  preSkipped ? null : preCorrect,
+                  postCorrect,
+                  daily.post.length || 1,
+                ) *
                   24 *
                   60 *
                   60 *
@@ -596,6 +663,7 @@ function LessonFlow({
                 setCursor(0);
                 setPicked(null);
                 setPreAnswers([]);
+                setPreSkipped(false);
                 setPostAnswers([]);
                 setSaved(false);
               }}
