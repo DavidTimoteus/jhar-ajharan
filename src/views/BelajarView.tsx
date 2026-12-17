@@ -20,6 +20,7 @@ import {
 } from '../lib/belajar';
 import InteractiveDiagram from '../components/InteractiveDiagrams';
 import RichText from '../components/RichText';
+import BelajarBlockView, { BelajarMicroCheckView } from '../components/BelajarBlocks';
 
 interface Props {
   initialSubjectId?: string;
@@ -98,6 +99,7 @@ export default function BelajarView({ initialSubjectId, initialLessonId, go }: P
   if (subject && lesson) {
     return (
       <LessonFlow
+        key={lesson.id}
         subject={subject}
         lesson={lesson}
         progress={progress}
@@ -298,21 +300,19 @@ function LessonFlow({
   onDone: (p: BelajarProgress) => void;
   onBack: () => void;
 }) {
-  const [bankReady, setBankReady] = useState((lesson.bank?.length ?? 0) > 0);
+  const [bankReady, setBankReady] = useState(false);
   const [phase, setPhase] = useState<Phase>('pre');
   const [cursor, setCursor] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [preAnswers, setPreAnswers] = useState<(number | null)[]>([]);
   const [postAnswers, setPostAnswers] = useState<(number | null)[]>([]);
-  const [microPicked, setMicroPicked] = useState<Record<number, number>>({});
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if ((lesson.bank?.length ?? 0) === 0) {
-      loadKisiBank(lesson)
-        .then(() => setBankReady(true))
-        .catch(() => setBankReady(true));
-    }
+    // Selalu muat/gabung bank: pelajaran boleh punya bank[] DAN bankRefs.
+    loadKisiBank(lesson)
+      .then(() => setBankReady(true))
+      .catch(() => setBankReady(true));
   }, [lesson]);
 
   const daily = useMemo(
@@ -490,43 +490,21 @@ function LessonFlow({
               akan terjawab di materi ini.
             </p>
           )}
-          {lesson.blocks.map((block, bi) => (
-            <article key={bi} className="belajar-block">
-              <h2>{block.heading}</h2>
-              <RichText text={block.body} />
-              {block.example && (
-                <div className="belajar-example">
-                  <strong>Contoh</strong>
-                  <RichText text={block.example} />
-                </div>
-              )}
-              {lesson.microChecks
+          {(lesson.blocks ?? []).map((block, bi) => (
+            <div key={bi}>
+              <BelajarBlockView block={block} />
+              {(lesson.microChecks ?? [])
                 .filter((m) => m.afterBlock === bi)
-                .map((m, mi) => {
-                  const key = bi * 10 + mi;
-                  const sel = microPicked[key];
-                  return (
-                    <div key={mi} className="belajar-micro">
-                      <strong>Cek cepat</strong>
-                      <RichText text={m.prompt} />
-                      <div className="belajar-micro-options">
-                        {m.options.map((opt, oi) => (
-                          <button
-                            key={oi}
-                            type="button"
-                            className={`chip-btn ${sel === oi ? (oi === m.answerIndex ? 'is-correct' : 'is-wrong') : ''}`}
-                            onClick={() => setMicroPicked({ ...microPicked, [key]: oi })}
-                          >
-                            {opt}
-                          </button>
-                        ))}
-                      </div>
-                      {sel !== undefined && <RichText text={m.feedback} className="belajar-micro-feedback" />}
-                    </div>
-                  );
-                })}
-            </article>
+                .map((m, mi) => (
+                  <BelajarMicroCheckView key={mi} check={m} />
+                ))}
+            </div>
           ))}
+          {(lesson.microChecks ?? [])
+            .filter((m) => m.afterBlock < 0 || m.afterBlock >= (lesson.blocks?.length ?? 0))
+            .map((m, mi) => (
+              <BelajarMicroCheckView key={`sisa-${mi}`} check={m} />
+            ))}
           {lesson.videoSources && lesson.videoSources.length > 0 && (
             <div className="belajar-video-sources">
               <strong>Sumber belajar video</strong>

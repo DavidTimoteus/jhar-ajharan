@@ -1,71 +1,180 @@
 {
   "id": "bahasa-indonesia",
   "title": "Bahasa Indonesia",
-  "subtitle": "Ejaan, kalimat, paragraf, dan diksi yang benar",
-  "desc": "Mata pelajaran ini melatih ejaan sesuai PUEBI, penyusunan kalimat efektif, pemahaman paragraf, serta pemilihan kata baku dan diksi yang tepat menurut KBBI.",
+  "subtitle": "Ejaan, kata, kalimat, dan paragraf yang benar",
+  "desc": "Tujuh pelajaran Bahasa Indonesia: ejaan EYD Edisi V, tanda baca, kata baku dan diksi, imbuhan, kalimat efektif, paragraf dan ide pokok, serta ringkasan dan parafrase — dengan visual, contoh bertahap, dan latihan di tengah materi.",
   "icon": "Aa",
   "color": "#7c5cfc",
-  "version": 1,
+  "version": 2,
   "units": [
     {
-      "id": "bi-unit-1",
-      "title": "Fondasi Bahasa",
+      "id": "bi-unit-ejaan",
+      "title": "Ejaan",
       "lessons": [
         {
           "id": "bi-ejaan-puebi",
-          "title": "Ejaan & PUEBI Dasar",
-          "goal": "Peserta dapat menerapkan huruf kapital, tanda baca, penulisan kata, gabungan kata, dan angka sesuai PUEBI dalam kalimat sehari-hari.",
+          "title": "Ejaan & EYD Edisi V",
+          "goal": "Menerapkan huruf kapital, penulisan kata, gabungan kata, angka, dan partikel sesuai EYD Edisi V yang berlaku.",
           "blocks": [
             {
-              "heading": "Huruf kapital: nama diri, bukan kata umum",
-              "body": "Huruf kapital dipakai pada awal kalimat dan pada **nama diri**: nama orang, geografi, lembaga, hari, bulan, dan hari raya. Kata umum tetap huruf kecil, termasuk nama jabatan yang tidak diikuti nama orang atau nama pengganti yang jelas. Jadi, ==direktur== ditulis kecil bila hanya menyebut jabatannya, tetapi menjadi kapital bila melekat pada nama orang tertentu. Nama geografi juga kapital pada unsur namanya, sedangkan kata generik seperti sungai, gunung, dan jalan mengikuti aturan nama geografi dalam pedoman. Kuncinya: tanyakan apakah kata itu menunjuk satu nama khusus atau sekadar jenis benda dan jabatan.",
-              "example": "Benar: Rapat dipimpin direktur perusahaan itu. Benar pula: Direktur Sari memimpin rapat. Salah: Rapat dipimpin Direktur perusahaan itu."
+              "type": "teks",
+              "heading": "Pedoman yang berlaku: EYD Edisi V",
+              "body": "Rambu lalu lintas yang berlaku adalah rambu terbaru, bukan yang sudah diganti di persimpangan. Pedoman ejaan yang berlaku sekarang adalah **EYD Edisi V** (2022), yang menggantikan nama PUEBI; kaidah dasarnya umumnya tetap. Huruf kapital dipakai pada awal kalimat dan **nama diri** — orang, geografi, lembaga, hari, bulan, hari raya — sedangkan kata umum dan jabatan tanpa nama orang tetap huruf kecil."
             },
             {
-              "heading": "Tanda baca: memandu jeda dan makna",
-              "body": "Tanda baca bukan hiasan; ia menunjukkan jeda, batas kalimat, dan hubungan antarbagian kalimat. **Koma** dipakai antara lain dalam perincian dan sesudah anak kalimat yang mendahului induk kalimat, misalnya kalimat yang diawali ==karena, ketika,== atau ==jika==. Tanda titik mengakhiri kalimat berita, tanda tanya mengakhiri kalimat tanya, dan tanda seru menandai perintah atau seruan yang kuat. Titik dua dipakai sebelum perincian yang dijelaskan, sedangkan tanda petik mengapit petikan langsung. Kata ulang ditulis dengan **tanda hubung**, seperti anak-anak dan buku-buku.",
-              "example": "Benar: Karena hujan deras, kami menunda keberangkatan. Salah: Karena hujan deras kami, menunda keberangkatan."
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi dengan penulisan yang benar: \"Sari membaca buku di ___ pada hari Senin.\"",
+              "feedback": "Perpustakaan adalah kata umum, bukan nama diri, jadi huruf kecil: perpustakaan.",
+              "options": [
+                "Perpustakaan",
+                "perpustakaan",
+                "PerpustakaAn",
+                "PERPUSTAKAAN"
+              ],
+              "answerIndex": 1
             },
             {
+              "type": "contoh",
+              "heading": "Memperbaiki ejaan selangkah demi selangkah",
+              "steps": [
+                {
+                  "label": "Tandai nama diri",
+                  "body": "Sari dan Senin adalah nama diri; buku dan perpustakaan kata umum."
+                },
+                {
+                  "label": "Terapkan kapital seperlunya",
+                  "body": "Hasilnya: \"Sari membaca buku di perpustakaan pada hari Senin.\""
+                },
+                {
+                  "label": "Periksa jabatan",
+                  "body": "\"Direktur PT Maju membuka rapat\" kapital karena melekat nama lembaga; \"direktur membuka rapat\" kecil karena hanya jabatan."
+                }
+              ],
+              "coba": {
+                "prompt": "Penulisan yang benar adalah …",
+                "options": [
+                  "sungai Ciliwung",
+                  "Sungai ciliwung",
+                  "Sungai Ciliwung",
+                  "sungai ciliwung"
+                ],
+                "answerIndex": 2,
+                "feedback": "Unsur nama geografi ditulis kapital: Sungai Ciliwung."
+              }
+            },
+            {
+              "type": "teks",
               "heading": "di- dan ke-: awalan melekat, kata depan terpisah",
-              "body": "Kata **di, ke,** dan **dari** sebagai kata depan yang menunjukkan tempat atau arah ditulis terpisah dari kata yang mengikutinya: di rumah, ke sekolah, dari kantor. Sebaliknya, **di-** dan **ke-** sebagai awalan ditulis serangkai dengan kata dasarnya: ditulis, dibaca, kedua, ketua. Cara mengujinya sederhana: bila di atau ke dapat diganti atau menunjukkan lokasi dan tujuan, ia kata depan. Bila membentuk kata kerja pasif atau bilangan tingkat, ia awalan. Ungkapan seperti ==di antara== dan ==ke dalam== tetap ditulis terpisah karena di dan ke di sana kata depan.",
-              "example": "Benar: Surat itu ditulis di kantor. Salah: Surat itu di tulis dikantor."
+              "body": "Kancing baju melekat pada kainnya, sedangkan gantungan di dinding berdiri sendiri terpisah dari baju. **di, ke, dari** sebagai kata depan penunjuk tempat/arah ditulis terpisah: di rumah, ke sekolah. **di-** dan **ke-** sebagai awalan ditulis serangkai: ditulis, dibaca, kedua, ketua. Ungkapan di antara dan ke dalam tetap terpisah karena di/ke di sana kata depan."
             },
             {
-              "heading": "Gabungan kata dan angka",
-              "body": "Gabungan kata yang sudah lazim umumnya ditulis terpisah, seperti **kerja sama, tanda tangan,** dan **bertanggung jawab**, kecuali bentuk yang sudah dianggap satu kata dalam kamus. Awalan serapan seperti **antar-, pra-,** dan **pasca-** ditulis serangkai: antarkota, prasejarah, pascasarjana. Bilangan pada awal kalimat ditulis dengan huruf, misalnya ==Dua puluh peserta hadir==, bukan angka. Lambang bilangan dipakai untuk waktu, ukuran, dan nilai uang dengan pemisah yang benar, misalnya pukul 07.30 dan Rp50.000,00. Partikel -lah dan -kah melekat, sedangkan pun umumnya terpisah kecuali pada kata yang sudah padu seperti adapun dan walaupun.",
-              "example": "Benar: Dua puluh peserta mengikuti pelatihan antarkota. Salah: 20 peserta mengikuti pelatihan antar kota."
+              "type": "visual",
+              "heading": "Awalan atau kata depan?",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Awalan (serangkai)",
+                  "points": [
+                    "ditulis, dibaca: kata kerja pasif",
+                    "kedua, ketua: bilangan tingkat/kata bentukan",
+                    "Tidak bisa diganti kata tempat"
+                  ]
+                },
+                "right": {
+                  "title": "Kata depan (terpisah)",
+                  "points": [
+                    "di rumah, ke sekolah: menunjukkan tempat/arah",
+                    "di antara, ke dalam: ungkapan kata depan",
+                    "Menjawab pertanyaan di mana / ke mana"
+                  ]
+                }
+              }
             },
             {
-              "heading": "Pendalaman dari video: EYD V dan jebakan ejaan kosakata",
-              "body": "Pedoman ejaan yang berlaku sekarang adalah **EYD Edisi V** (2022), yang menggantikan nama PUEBI; kaidah dasar pada blok sebelumnya umumnya tetap dipakai. Dua perubahan yang mudah terlewat: gabungan vokal ==eu== diakui sebagai monoftong, misalnya pada kata __seudati__, dan bentuk **maha-** yang mengacu pada sifat Tuhan ditulis terpisah dengan huruf kapital, seperti Yang Maha Pengasih. Jebakan lain muncul pada kosakata serapan Arab: bentuk bakunya **ramadan, azan, magrib,** dan **wudu**, tanpa tambahan h atau gh. Sebaliknya, **Idulfitri** dan **halalbihalal** ditulis serangkai. Bila ragu pada satu kata, periksa entrinya di KBBI, bukan mengikuti ejaan yang paling sering terlihat.",
-              "example": "Benar: Selama Ramadan, keluarga kami berbuka sesudah azan magrib dan berwudu sebelum salat. Benar pula: Acara halalbihalal itu dibuka dengan doa kepada Yang Maha Pengasih."
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Surat itu di tulis oleh sekretaris di kantor.\"",
+              "feedback": "Salah. ditulis adalah kata kerja pasif berawalan di- sehingga serangkai; di kantor kata depan sehingga terpisah.",
+              "options": [
+                "Benar",
+                "Salah: seharusnya \"ditulis … di kantor\"",
+                "Salah: seharusnya \"di tulis … dikantor\""
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Gabungan kata, angka, dan partikel",
+              "steps": [
+                {
+                  "label": "Gabungan kata umumnya terpisah",
+                  "body": "kerja sama, tanda tangan, bertanggung jawab; awalan serapan antar-, pra-, pasca- serangkai: antarkota, prasejarah."
+                },
+                {
+                  "label": "Angka di awal kalimat ditulis huruf",
+                  "body": "\"Dua puluh peserta hadir\", bukan \"20 peserta hadir\". Waktu dan uang memakai lambang: pukul 07.30, Rp50.000,00."
+                },
+                {
+                  "label": "Partikel melekat atau terpisah",
+                  "body": "-lah dan -kah melekat; pun umumnya terpisah kecuali kata padu seperti adapun dan walaupun."
+                }
+              ],
+              "coba": {
+                "prompt": "Penulisan yang benar adalah …",
+                "options": [
+                  "antar kota",
+                  "antarkota",
+                  "antar-kota",
+                  "AntarKota"
+                ],
+                "answerIndex": 1,
+                "feedback": "Bentuk terikat antar- ditulis serangkai dengan kata berikutnya: antarkota."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Perubahan EYD V yang mudah terlewat",
+              "body": "Peta kota yang diperbarui mengubah beberapa nama jalan, dan pengemudi lama mudah tersesat di titik itu. Gabungan vokal ==eu== diakui sebagai monoftong, misalnya pada seudati. Bentuk **maha-** yang mengacu sifat Tuhan ditulis terpisah berhuruf kapital: Yang Maha Pengasih. Kosakata serapan Arab bakunya ramadan, azan, magrib, wudu; sebaliknya Idulfitri dan halalbihalal serangkai."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Penulisan yang benar menurut EYD Edisi V adalah …",
+              "feedback": "Maha- untuk sifat Tuhan ditulis terpisah dan kapital: Yang Maha Pengasih.",
+              "options": [
+                "Yang Mahapengasih",
+                "Yang Maha Pengasih",
+                "yang maha pengasih",
+                "Yang maha Pengasih"
+              ],
+              "answerIndex": 1
             }
           ],
           "microChecks": [
             {
-              "afterBlock": 1,
-              "prompt": "Kalimat mana yang tanda bacanya benar?",
+              "afterBlock": 0,
+              "prompt": "Pedoman ejaan yang berlaku sekarang adalah …",
               "options": [
-                "Ketika bel berbunyi, siswa masuk kelas.",
-                "Ketika bel berbunyi siswa, masuk kelas.",
-                "Ketika, bel berbunyi siswa masuk kelas.",
-                "Ketika bel berbunyi siswa masuk, kelas."
+                "PUEBI 2015",
+                "EYD Edisi V (2022)",
+                "EYD 1972",
+                "KBBI saja"
               ],
-              "answerIndex": 0,
-              "feedback": "Anak kalimat yang mendahului induk kalimat dipisahkan dengan koma sesudah anak kalimat itu."
+              "answerIndex": 1,
+              "feedback": "EYD Edisi V menggantikan nama PUEBI sejak 2022."
             },
             {
-              "afterBlock": 2,
-              "prompt": "Penulisan mana yang benar?",
+              "afterBlock": 3,
+              "prompt": "\"di antara\" ditulis terpisah karena di di sana adalah …",
               "options": [
-                "Buku itu di baca di perpustakaan.",
-                "Buku itu dibaca diperpustakaan.",
-                "Buku itu dibaca di perpustakaan.",
-                "Buku itu di baca diperpustakaan."
+                "awalan",
+                "kata depan",
+                "partikel",
+                "singkatan"
               ],
-              "answerIndex": 2,
-              "feedback": "dibaca adalah kata kerja berawalan di-, sedangkan di perpustakaan adalah kata depan penunjuk tempat."
+              "answerIndex": 1,
+              "feedback": "di pada di antara adalah kata depan, jadi terpisah."
             }
           ],
           "videoSources": [
@@ -98,7 +207,7 @@
               ],
               "key": 0,
               "explain": "Awal kalimat, nama orang, dan nama hari memakai huruf kapital. Kata buku dan perpustakaan adalah kata umum sehingga huruf kecil.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Huruf Kapital"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Huruf Kapital"
             },
             {
               "id": "bi-ejaan-02",
@@ -113,7 +222,7 @@
               ],
               "key": 1,
               "explain": "Unsur nama geografi, termasuk kata sungai yang menjadi bagian nama Sungai Musi, ditulis dengan huruf kapital.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Huruf Kapital (nama geografi)"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Huruf Kapital (nama geografi)"
             },
             {
               "id": "bi-ejaan-03",
@@ -128,7 +237,7 @@
               ],
               "key": 2,
               "explain": "Nama hari raya dan nama bulan ditulis dengan huruf kapital: Idulfitri dan April. Kata bulan adalah kata umum.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Huruf Kapital (nama bulan dan hari raya)"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Huruf Kapital (nama bulan dan hari raya)"
             },
             {
               "id": "bi-ejaan-04",
@@ -143,67 +252,7 @@
               ],
               "key": 3,
               "explain": "Nama jabatan yang tidak diikuti nama orang ditulis dengan huruf kecil. Direktur di sini hanya menyebut jabatan secara umum.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Huruf Kapital (nama jabatan)"
-            },
-            {
-              "id": "bi-ejaan-05",
-              "topic": "tanda baca",
-              "stem": "Tanda koma dalam perincian yang benar terdapat pada kalimat …",
-              "options": [
-                "Ibu membeli beras gula, kopi dan teh di pasar.",
-                "Ibu membeli, beras, gula, kopi dan teh di pasar.",
-                "Ibu membeli beras, gula kopi, dan teh, di pasar.",
-                "Ibu, membeli beras, gula, kopi dan teh di pasar.",
-                "Ibu membeli beras, gula, kopi, dan teh di pasar."
-              ],
-              "key": 4,
-              "explain": "Koma memisahkan unsur-unsur perincian. Sebelum kata dan pada unsur terakhir perincian sederhana, koma tetap dipakai menurut PUEBI.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Tanda Koma (perincian)"
-            },
-            {
-              "id": "bi-ejaan-06",
-              "topic": "tanda baca",
-              "stem": "Kalimat yang menggunakan tanda koma dengan benar adalah …",
-              "options": [
-                "Jika cuaca cerah, kami akan berangkat pagi ini.",
-                "Jika cuaca cerah kami, akan berangkat pagi ini.",
-                "Jika, cuaca cerah kami akan berangkat pagi ini.",
-                "Jika cuaca cerah kami akan, berangkat pagi ini.",
-                "Jika cuaca, cerah kami akan berangkat pagi ini."
-              ],
-              "key": 0,
-              "explain": "Anak kalimat yang mendahului induk kalimat dipisahkan dengan tanda koma sesudah anak kalimat tersebut.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Tanda Koma (anak kalimat)"
-            },
-            {
-              "id": "bi-ejaan-07",
-              "topic": "tanda baca",
-              "stem": "Penggunaan titik dua yang benar terdapat pada kalimat …",
-              "options": [
-                "Peserta wajib membawa: perlengkapan berikut buku, pensil, dan penghapus.",
-                "Peserta wajib membawa perlengkapan berikut: buku, pensil, dan penghapus.",
-                "Peserta wajib: membawa perlengkapan berikut buku, pensil, dan penghapus.",
-                "Peserta wajib membawa perlengkapan berikut buku: pensil, dan penghapus.",
-                "Peserta: wajib membawa perlengkapan berikut buku, pensil, dan penghapus."
-              ],
-              "key": 1,
-              "explain": "Titik dua dipakai sesudah pernyataan lengkap yang diikuti perincian atau penjelasan.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Tanda Titik Dua"
-            },
-            {
-              "id": "bi-ejaan-08",
-              "topic": "tanda baca",
-              "stem": "Penulisan kata ulang yang benar adalah …",
-              "options": [
-                "Anak anak bermain di halaman sekolah.",
-                "Anak - anak bermain di halaman sekolah.",
-                "Anak-anak bermain di halaman sekolah.",
-                "Anak2 bermain di halaman sekolah.",
-                "Anak–anak bermain di halaman sekolah."
-              ],
-              "key": 2,
-              "explain": "Kata ulang ditulis dengan tanda hubung di antara kedua unsurnya: anak-anak.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Tanda Hubung (kata ulang)"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Huruf Kapital (nama jabatan)"
             },
             {
               "id": "bi-ejaan-09",
@@ -218,7 +267,7 @@
               ],
               "key": 3,
               "explain": "ditulis adalah kata kerja berawalan di- sehingga serangkai. di ruang kerja adalah kata depan penunjuk tempat sehingga terpisah.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Kata Depan dan Awalan di-"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Kata Depan dan Awalan di-"
             },
             {
               "id": "bi-ejaan-10",
@@ -233,7 +282,7 @@
               ],
               "key": 4,
               "explain": "kedua adalah bilangan tingkat berawalan ke- sehingga serangkai. ke panggung menunjukkan arah sehingga terpisah.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Kata Depan dan Awalan ke-"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Kata Depan dan Awalan ke-"
             },
             {
               "id": "bi-ejaan-11",
@@ -248,7 +297,7 @@
               ],
               "key": 0,
               "explain": "daripada ditulis serangkai sebagai satu kata yang menyatakan perbandingan.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Kata (gabungan kata)"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Kata (gabungan kata)"
             },
             {
               "id": "bi-ejaan-12",
@@ -263,7 +312,7 @@
               ],
               "key": 1,
               "explain": "kerja sama adalah gabungan kata yang unsur-unsurnya ditulis terpisah.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Gabungan Kata"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Gabungan Kata"
             },
             {
               "id": "bi-ejaan-13",
@@ -278,7 +327,7 @@
               ],
               "key": 2,
               "explain": "antar- adalah bentuk terikat sehingga ditulis serangkai dengan kata yang mengikutinya: antarkota.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Gabungan Kata (bentuk terikat)"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Gabungan Kata (bentuk terikat)"
             },
             {
               "id": "bi-ejaan-14",
@@ -293,7 +342,7 @@
               ],
               "key": 3,
               "explain": "Bilangan pada awal kalimat ditulis dengan huruf. Bila perlu, susunan kalimat diubah agar bilangan tidak di awal.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Angka dan Lambang Bilangan"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Angka dan Lambang Bilangan"
             },
             {
               "id": "bi-ejaan-15",
@@ -308,7 +357,7 @@
               ],
               "key": 4,
               "explain": "Waktu ditulis dengan titik antara jam dan menit. Nilai uang memakai Rp tanpa titik dan koma sebagai pemisah desimal.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Angka dan Lambang Bilangan"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Angka dan Lambang Bilangan"
             },
             {
               "id": "bi-ejaan-16",
@@ -323,12 +372,12 @@
               ],
               "key": 0,
               "explain": "di antara ditulis terpisah karena di adalah kata depan.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Kata Depan"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Kata Depan"
             },
             {
               "id": "bi-ejaan-17",
               "topic": "huruf miring",
-              "stem": "Menurut PUEBI, huruf miring dipakai untuk …",
+              "stem": "Menurut EYD Edisi V, huruf miring dipakai untuk …",
               "options": [
                 "menuliskan semua kata penting dalam kalimat",
                 "menuliskan kata atau ungkapan bahasa asing yang belum diserap",
@@ -338,22 +387,7 @@
               ],
               "key": 1,
               "explain": "Huruf miring dipakai antara lain untuk kata dan ungkapan bahasa asing serta judul buku, majalah, dan surat kabar.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Huruf Miring"
-            },
-            {
-              "id": "bi-ejaan-18",
-              "topic": "tanda baca",
-              "stem": "Petikan langsung yang ditulis dengan benar adalah …",
-              "options": [
-                "Ibu berkata \"Jangan lupa membawa payung\".",
-                "Ibu berkata, \"Jangan lupa membawa payung\".",
-                "Ibu berkata, \"Jangan lupa membawa payung.\"",
-                "Ibu berkata: Jangan lupa membawa payung.",
-                "Ibu berkata, 'Jangan lupa membawa payung.'"
-              ],
-              "key": 2,
-              "explain": "Petikan langsung diapit tanda petik dua dan dipisahkan dari pengantarnya dengan koma. Titik akhir petikan berada di dalam tanda petik.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Tanda Petik"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Huruf Miring"
             },
             {
               "id": "bi-ejaan-19",
@@ -368,7 +402,7 @@
               ],
               "key": 3,
               "explain": "dkk. adalah singkatan dan kawan-kawan yang ditulis dengan huruf kecil dan diakhiri tanda titik.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Singkatan dan Akronim"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Singkatan dan Akronim"
             },
             {
               "id": "bi-ejaan-20",
@@ -383,65 +417,1380 @@
               ],
               "key": 4,
               "explain": "partikel pun umumnya ditulis terpisah dari kata yang mendahuluinya, kecuali pada kata yang sudah padu seperti adapun dan walaupun.",
-              "source": "PUEBI (Permendikbud No. 50 Tahun 2015), bagian Penulisan Partikel"
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Penulisan Partikel"
             }
           ]
         },
         {
-          "id": "bi-kalimat-efektif",
-          "title": "Kalimat Efektif",
-          "goal": "Peserta dapat mengenali dan memperbaiki kalimat berdasarkan kesepadanan subjek-predikat, kehematan, keparalelan, serta ketegasan dan kelogisan.",
+          "id": "bi-tanda-baca",
+          "title": "Tanda Baca",
+          "goal": "Memakai koma, titik, titik dua, titik koma, tanda petik, hubung, dan pisah untuk memandu jeda dan makna.",
           "blocks": [
             {
-              "heading": "Kesepadanan subjek dan predikat",
-              "body": "Kalimat efektif mempunyai **subjek dan predikat yang jelas dan sepadan**. Subjek adalah pokok yang dibicarakan, predikat adalah bagian yang menerangkan subjek. Kesepadanan rusak bila subjek didahului kata depan seperti ==bagi, untuk, dalam,== atau ==tentang== sehingga subjeknya hilang, atau bila predikat didahului kata ==yang== secara tidak tepat. Kalimat seperti Bagi siswa yang terlambat harus melapor tidak mempunyai subjek yang jelas. Perbaikannya: Siswa yang terlambat harus melapor. Uji sederhana: tanyakan siapa atau apa yang melakukan, lalu apa yang dilakukannya.",
-              "example": "Tidak efektif: Dalam rapat itu membahas anggaran. Efektif: Rapat itu membahas anggaran."
+              "type": "teks",
+              "heading": "Tanda baca adalah rambu jeda",
+              "body": "Rambu jalan memberi tahu pengemudi kapan melambat, berhenti, dan berbelok agar tidak bertabrakan makna. **Koma** dipakai dalam perincian dan sesudah anak kalimat yang mendahului induk kalimat: \"Ketika bel berbunyi, siswa masuk kelas.\" Koma tidak memisahkan subjek dari predikatnya, dan perincian terakhir didahului kata dan tanpa koma sebelumnya dalam kaidah Indonesia."
             },
             {
-              "heading": "Kehematan: buang yang berulang",
-              "body": "Kehematan berarti memakai kata seperlunya tanpa mengulang makna yang sama. Bentuk seperti **para hadirin sekalian, sangat gembira sekali,** dan **agar supaya** boros karena unsur-unsurnya bermakna sama atau sudah tercakup. Kehematan juga menghindari pengulangan subjek yang tidak perlu dan kata tugas yang mubazir. Namun, hemat bukan berarti memangkas kata yang dibutuhkan untuk kejelasan. Kalimat yang hemat tetap lengkap subjek dan predikatnya, hanya tidak bertele-tele. Periksa setiap kata: bila kata itu dibuang dan makna tidak berubah, kata itu kemungkinan mubazir.",
-              "example": "Tidak efektif: Para hadirin sekalian dimohon berdiri. Efektif: Hadirin dimohon berdiri."
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: \"Karena hujan deras___ pertandingan ditunda.\"",
+              "feedback": "Anak kalimat sebab yang mendahului induk kalimat dipisahkan koma: \"Karena hujan deras, pertandingan ditunda.\"",
+              "options": [
+                ".",
+                ";",
+                ",",
+                ":"
+              ],
+              "answerIndex": 2
             },
             {
-              "heading": "Keparalelan: bentuk yang sejajar",
-              "body": "Keparalelan menuntut unsur-unsur yang sederajat dalam perincian memakai **bentuk yang sejajar**. Bila unsur pertama kata kerja berawalan me-, unsur berikutnya juga kata kerja berawalan me-, bukan kata benda atau frasa yang berbeda pola. Contoh: Tugasnya membaca, menulis, dan menyunting naskah. Bentuk membaca, penulisan, dan menyunting tidak paralel. Keparalelan juga berlaku pada pasangan kata penghubung seperti ==baik … maupun== dan ==tidak hanya … tetapi juga==. Perincian yang paralel terdengar rapi dan mudah diikuti pembaca.",
-              "example": "Tidak efektif: Ia gemar membaca, menulis, dan penyuntingan. Efektif: Ia gemar membaca, menulis, dan menyunting."
+              "type": "contoh",
+              "heading": "Koma dan titik dua dalam perincian",
+              "steps": [
+                {
+                  "label": "Perincian biasa memakai koma",
+                  "body": "\"Ia membeli beras, gula, dan kopi.\" Koma memisahkan unsur, dan menghubungkan yang terakhir."
+                },
+                {
+                  "label": "Titik dua membuka perincian yang dijelaskan",
+                  "body": "\"Bahan yang dibutuhkan: beras, gula, dan kopi.\" Titik dua sesudah pernyataan lengkap yang dirinci."
+                },
+                {
+                  "label": "Tanpa titik dua bila perincian melengkapi kalimat",
+                  "body": "\"Ia membeli beras, gula, dan kopi\" tidak memakai titik dua karena perincian adalah objek kalimat."
+                }
+              ],
+              "coba": {
+                "prompt": "Kalimat yang benar adalah …",
+                "options": [
+                  "Ia membawa: buku, pena, dan tas.",
+                  "Ia membawa buku, pena, dan tas.",
+                  "Ia membawa buku pena dan tas.",
+                  "Ia membawa, buku, pena, dan tas."
+                ],
+                "answerIndex": 1,
+                "feedback": "Perincian sebagai objek tidak didahului titik dua; koma memisahkan unsurnya."
+              }
             },
             {
-              "heading": "Ketegasan dan kelogisan",
-              "body": "Ketegasan berarti gagasan utama kalimat **mudah ditangkap**, antara lain dengan menempatkan kata penting di posisi yang menonjol dan menghindari kalimat yang berbelit. Kelogisan berarti hubungan antarbagian kalimat masuk akal: subjek yang melakukan tindakan harus tepat, dan kata penghubung harus sesuai hubungan maknanya. Kalimat Waktu dan tempat kami persilakan tidak logis karena waktu dan tempat tidak dapat dipersilakan. Perbaikannya sederhana: Bapak/Ibu kami persilakan. Kalimat efektif juga menghindari makna ganda yang membingungkan.",
-              "example": "Tidak logis: Untuk mempersingkat waktu, acara kami mulai. Lebih tepat: Agar acara segera dimulai, kami persilakan hadirin duduk."
+              "type": "teks",
+              "heading": "Tanda akhir dan petikan",
+              "body": "Nada bicara di akhir kalimat menentukan apakah pendengar menjawab, menuruti, atau sekadar mengangguk. **Titik** mengakhiri kalimat berita, **tanda tanya** kalimat tanya, **tanda seru** perintah atau seruan kuat. **Tanda petik** mengapit petikan langsung, dan tanda baca akhir petikan diletakkan di dalam petik sebelum kata pengiring seperti katanya."
             },
             {
-              "heading": "Pendalaman dari video: daftar periksa dan jebakan anak kalimat",
-              "body": "Lima syarat kalimat efektif dapat dipakai sebagai daftar periksa terakhir: **jelas, tepat, lugas, hemat,** dan **sejajar**. Jebakan yang sering lolos adalah anak kalimat tanpa subjek, karena pembaca akan mengaitkan tindakannya dengan subjek induk kalimat sehingga maknanya dapat berbalik. Jebakan kedua adalah pasangan penghubung ganda seperti ==jika … maka==; cukup pakai salah satu agar induk kalimat tidak hilang. Terakhir, periksa kesejajaran bentuk dalam kalimat gabungan: dua tindakan yang setara sebaiknya sama-sama aktif atau sama-sama pasif, bukan dicampur tanpa alasan. Baca ulang kalimat dari subjeknya, bukan dari bunyinya.",
-              "example": "Janggal: Setelah diperbaiki, teknisi menyerahkan laptop itu kepada pemiliknya. Lebih tepat: Setelah laptop itu diperbaiki, teknisi menyerahkannya kepada pemiliknya. Hemat pula: Jika hujan turun, latihan dipindah ke aula."
+              "type": "visual",
+              "heading": "Koma atau titik koma?",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Koma (,)",
+                  "points": [
+                    "Memisahkan unsur perincian",
+                    "Sesudah anak kalimat di awal",
+                    "Memisahkan kalimat setara dengan kata penghubung"
+                  ]
+                },
+                "right": {
+                  "title": "Titik koma (;)",
+                  "points": [
+                    "Memisahkan kalimat setara tanpa kata penghubung",
+                    "Memisahkan perincian yang sudah mengandung koma",
+                    "Jeda lebih kuat dari koma, lebih lemah dari titik"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Siswa yang terlambat, harus melapor ke guru piket.\"",
+              "feedback": "Salah. Koma tidak memisahkan subjek \"siswa yang terlambat\" dari predikat \"harus melapor\".",
+              "options": [
+                "Benar",
+                "Salah: koma itu harus dibuang",
+                "Salah: koma diganti titik dua"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Petikan langsung dan kata ulang",
+              "steps": [
+                {
+                  "label": "Petikan langsung berpetik",
+                  "body": "Ibu berkata, \"Jangan lupa membawa payung.\" Koma sebelum petik, titik di dalam petik."
+                },
+                {
+                  "label": "Kata pengiring sesudah petikan",
+                  "body": "\"Jangan lupa membawa payung,\" kata Ibu. Koma di dalam petik menggantikan titik."
+                },
+                {
+                  "label": "Kata ulang bertanda hubung",
+                  "body": "anak-anak, buku-buku, berlari-lari ditulis dengan tanda hubung."
+                }
+              ],
+              "coba": {
+                "prompt": "Penulisan petikan yang benar adalah …",
+                "options": [
+                  "\"Ayo berangkat\" kata Dina.",
+                  "\"Ayo berangkat,\" kata Dina.",
+                  "\"Ayo berangkat\", kata Dina.",
+                  "Ayo berangkat, kata Dina."
+                ],
+                "answerIndex": 1,
+                "feedback": "Koma penutup petikan diletakkan di dalam tanda petik sebelum kata pengiring."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Hubung, pisah, dan elipsis",
+              "body": "Jembatan pendek menyambung dua tepi yang berdekatan, sedangkan jeda panjang memberi ruang bernapas. **Tanda hubung** (-) menyambung kata ulang dan bagian kata terpenggal. **Tanda pisah** (—) membatasi keterangan tambahan atau menegaskan bagian kalimat. **Elipsis** (...) menandai bagian yang dihilangkan atau kalimat yang terputus, ditulis tiga titik."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Tanda baca yang tepat untuk kata ulang adalah …",
+              "feedback": "Kata ulang ditulis dengan tanda hubung: anak-anak, rumah-rumah.",
+              "options": [
+                "tanda pisah (—)",
+                "tanda hubung (-)",
+                "titik koma (;)",
+                "garis miring (/)"
+              ],
+              "answerIndex": 1
             }
           ],
           "microChecks": [
             {
               "afterBlock": 0,
-              "prompt": "Kalimat mana yang subjeknya jelas?",
+              "prompt": "\"Ketika bel berbunyi, siswa masuk kelas.\" Koma di sana memisahkan …",
+              "options": [
+                "subjek dan predikat",
+                "anak kalimat dan induk kalimat",
+                "perincian",
+                "petikan"
+              ],
+              "answerIndex": 1,
+              "feedback": "Anak kalimat yang mendahului induk kalimat dipisahkan koma."
+            },
+            {
+              "afterBlock": 2,
+              "prompt": "Titik dua dipakai sebelum …",
+              "options": [
+                "objek kalimat",
+                "perincian yang dijelaskan pernyataan lengkap",
+                "kata ulang",
+                "nama orang"
+              ],
+              "answerIndex": 1,
+              "feedback": "Titik dua membuka perincian sesudah pernyataan yang lengkap."
+            }
+          ],
+          "videoSources": [],
+          "bank": [
+            {
+              "id": "bi-ejaan-05",
+              "topic": "tanda baca",
+              "stem": "Tanda koma dalam perincian yang benar terdapat pada kalimat …",
+              "options": [
+                "Ibu membeli beras gula, kopi dan teh di pasar.",
+                "Ibu membeli, beras, gula, kopi dan teh di pasar.",
+                "Ibu membeli beras, gula kopi, dan teh, di pasar.",
+                "Ibu, membeli beras, gula, kopi dan teh di pasar.",
+                "Ibu membeli beras, gula, kopi, dan teh di pasar."
+              ],
+              "key": 4,
+              "explain": "Koma memisahkan unsur-unsur perincian. Sebelum kata dan pada unsur terakhir perincian sederhana, koma tetap dipakai menurut PUEBI.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Tanda Koma (perincian)"
+            },
+            {
+              "id": "bi-ejaan-06",
+              "topic": "tanda baca",
+              "stem": "Kalimat yang menggunakan tanda koma dengan benar adalah …",
+              "options": [
+                "Jika cuaca cerah, kami akan berangkat pagi ini.",
+                "Jika cuaca cerah kami, akan berangkat pagi ini.",
+                "Jika, cuaca cerah kami akan berangkat pagi ini.",
+                "Jika cuaca cerah kami akan, berangkat pagi ini.",
+                "Jika cuaca, cerah kami akan berangkat pagi ini."
+              ],
+              "key": 0,
+              "explain": "Anak kalimat yang mendahului induk kalimat dipisahkan dengan tanda koma sesudah anak kalimat tersebut.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Tanda Koma (anak kalimat)"
+            },
+            {
+              "id": "bi-ejaan-07",
+              "topic": "tanda baca",
+              "stem": "Penggunaan titik dua yang benar terdapat pada kalimat …",
+              "options": [
+                "Peserta wajib membawa: perlengkapan berikut buku, pensil, dan penghapus.",
+                "Peserta wajib membawa perlengkapan berikut: buku, pensil, dan penghapus.",
+                "Peserta wajib: membawa perlengkapan berikut buku, pensil, dan penghapus.",
+                "Peserta wajib membawa perlengkapan berikut buku: pensil, dan penghapus.",
+                "Peserta: wajib membawa perlengkapan berikut buku, pensil, dan penghapus."
+              ],
+              "key": 1,
+              "explain": "Titik dua dipakai sesudah pernyataan lengkap yang diikuti perincian atau penjelasan.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Tanda Titik Dua"
+            },
+            {
+              "id": "bi-ejaan-08",
+              "topic": "tanda baca",
+              "stem": "Penulisan kata ulang yang benar adalah …",
+              "options": [
+                "Anak anak bermain di halaman sekolah.",
+                "Anak - anak bermain di halaman sekolah.",
+                "Anak-anak bermain di halaman sekolah.",
+                "Anak2 bermain di halaman sekolah.",
+                "Anak–anak bermain di halaman sekolah."
+              ],
+              "key": 2,
+              "explain": "Kata ulang ditulis dengan tanda hubung di antara kedua unsurnya: anak-anak.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Tanda Hubung (kata ulang)"
+            },
+            {
+              "id": "bi-ejaan-18",
+              "topic": "tanda baca",
+              "stem": "Petikan langsung yang ditulis dengan benar adalah …",
+              "options": [
+                "Ibu berkata \"Jangan lupa membawa payung\".",
+                "Ibu berkata, \"Jangan lupa membawa payung\".",
+                "Ibu berkata, \"Jangan lupa membawa payung.\"",
+                "Ibu berkata: Jangan lupa membawa payung.",
+                "Ibu berkata, 'Jangan lupa membawa payung.'"
+              ],
+              "key": 2,
+              "explain": "Petikan langsung diapit tanda petik dua dan dipisahkan dari pengantarnya dengan koma. Titik akhir petikan berada di dalam tanda petik.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022), bagian Tanda Petik"
+            },
+            {
+              "id": "bi-tandabaca-x01",
+              "topic": "tanda titik koma",
+              "stem": "Penggunaan titik koma yang benar terdapat pada kalimat …",
+              "options": [
+                "Hari sudah malam; dan kami pulang.",
+                "Ia membeli; beras, gula, dan kopi.",
+                "Hari sudah malam; kami memutuskan pulang.",
+                "Ketika hujan turun; kami berteduh.",
+                "Siswa; yang terlambat harus melapor."
+              ],
+              "key": 2,
+              "explain": "Titik koma memisahkan dua kalimat setara yang berhubungan erat tanpa kata penghubung.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda titik koma"
+            },
+            {
+              "id": "bi-tandabaca-x02",
+              "topic": "tanda pisah",
+              "stem": "Tanda pisah (—) yang benar terdapat pada kalimat …",
+              "options": [
+                "Anak—anak bermain di halaman.",
+                "Ia membeli beras—gula—dan kopi.",
+                "Pukul 07—30 bel berbunyi.",
+                "Kemerdekaan itu—hak segala bangsa—harus dipertahankan.",
+                "Siswa—yang terlambat—harus melapor."
+              ],
+              "key": 3,
+              "explain": "Tanda pisah membatasi keterangan tambahan yang menegaskan bagian kalimat.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda pisah"
+            },
+            {
+              "id": "bi-tandabaca-x03",
+              "topic": "tanda elipsis",
+              "stem": "Penulisan elipsis yang benar adalah …",
+              "options": [
+                "Ia terdiam.. lalu pergi.",
+                "Ia terdiam.... lalu pergi.",
+                "Ia terdiam, ... lalu pergi.",
+                "Ia terdiam . . . lalu pergi.",
+                "Ia terdiam... lalu pergi tanpa kata."
+              ],
+              "key": 4,
+              "explain": "Elipsis ditulis tiga titik untuk menandai kalimat yang terputus atau bagian yang dihilangkan.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda elipsis"
+            },
+            {
+              "id": "bi-tandabaca-x04",
+              "topic": "petik dalam petik",
+              "stem": "Petikan di dalam petikan yang benar adalah …",
+              "options": [
+                "Ia berkata, \"Kudengar suara 'tolong' dari kejauhan.\"",
+                "Ia berkata, \"Kudengar suara \"tolong\" dari kejauhan.\"",
+                "Ia berkata, 'Kudengar suara \"tolong\" dari kejauhan.'",
+                "Ia berkata \"Kudengar suara tolong dari kejauhan\".",
+                "Ia berkata, \"Kudengar suara (tolong) dari kejauhan.\""
+              ],
+              "key": 0,
+              "explain": "Petikan di dalam petikan lain diapit tanda petik tunggal.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda petik"
+            },
+            {
+              "id": "bi-tandabaca-x05",
+              "topic": "koma sapaan",
+              "stem": "Koma untuk kata sapaan yang benar terdapat pada kalimat …",
+              "options": [
+                "Selamat pagi Bapak, dan Ibu.",
+                "Selamat pagi, Bapak dan Ibu.",
+                "Selamat, pagi Bapak dan Ibu.",
+                "Selamat pagi Bapak dan, Ibu.",
+                "Selamat pagi, Bapak, dan Ibu."
+              ],
+              "key": 1,
+              "explain": "Koma dipakai untuk memisahkan kata sapaan dari bagian kalimat lainnya.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda koma"
+            },
+            {
+              "id": "bi-tandabaca-x06",
+              "topic": "koma desimal",
+              "stem": "Penulisan bilangan desimal yang benar adalah …",
+              "options": [
+                "Beratnya 2.5 kilogram.",
+                "Beratnya 2:5 kilogram.",
+                "Beratnya 2,5 kilogram.",
+                "Beratnya 2;5 kilogram.",
+                "Beratnya 25 kilogram."
+              ],
+              "key": 2,
+              "explain": "Bilangan desimal dalam bahasa Indonesia memakai koma: 2,5.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan angka dan lambang bilangan"
+            },
+            {
+              "id": "bi-tandabaca-x07",
+              "topic": "tanda hubung kata ulang",
+              "stem": "Penulisan kata ulang yang benar adalah …",
+              "options": [
+                "buku–buku",
+                "buku—buku",
+                "buku_buku",
+                "buku-buku",
+                "buku/buku"
+              ],
+              "key": 3,
+              "explain": "Kata ulang ditulis dengan tanda hubung (-), bukan tanda pisah.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda hubung"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bi-unit-kata",
+      "title": "Kata",
+      "lessons": [
+        {
+          "id": "bi-kata-baku-diksi",
+          "title": "Kata Baku & Diksi",
+          "goal": "Memilih bentuk baku menurut KBBI dan diksi yang tepat makna, rasa, dan konteksnya dalam tulisan resmi.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Bentuk baku adalah rambu resminya",
+              "body": "Rambu resmi di jalan raya menjadi patokan semua pengemudi, bukan kebiasaan berkendara di kampung masing-masing. Kata **baku** adalah bentuk yang diakui KBBI dan dipakai dalam ragam resmi: apotek, ijazah, jadwal, kualitas, risiko. Bentuk tidak baku lahir dari pelafalan, bahasa daerah, atau ejaan lama; dalam percakapan santai boleh, dalam tulisan resmi tidak."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Bentuk baku kata yang berarti tempat meracik dan menjual obat adalah …",
+              "feedback": "KBBI mencatat apotek sebagai bentuk baku; apotik tidak baku.",
+              "options": [
+                "apotik",
+                "apotek",
+                "aphotek",
+                "apotick"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Kata serapan disesuaikan, bukan disalin",
+              "steps": [
+                {
+                  "label": "Ejaan asing disesuaikan",
+                  "body": "techniek menjadi teknik, system menjadi sistem, analysis menjadi analisis."
+                },
+                {
+                  "label": "Huruf asing dipadankan",
+                  "body": "ph menjadi f, y menjadi i pada kata serapan yang sudah mapan."
+                },
+                {
+                  "label": "Akhiran sifat -is",
+                  "body": "teoretis dan praktis adalah kata sifat baku berakhiran -is."
+                }
+              ],
+              "coba": {
+                "prompt": "Kelompok yang semuanya baku adalah …",
+                "options": [
+                  "sistim, tehnik, analisa",
+                  "sistem, teknik, analisis",
+                  "system, technique, analysis",
+                  "sistem, tehnik, analisis"
+                ],
+                "answerIndex": 1,
+                "feedback": "Bentuk serapan yang mapan dalam KBBI: sistem, teknik, analisis."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Diksi: tepat makna, tepat rasa",
+              "body": "Memilih pisau dapur yang tepat membuat pekerjaan rapi; pisau yang salah tetap memotong, tetapi hasilnya berantakan. **Diksi** adalah pilihan kata yang tepat makna, rasa, dan konteksnya. Sinonim belum tentu bisa saling menggantikan: akibat untuk hasil buruk, berkat bernada positif, gara-gara negatif. Kata khusus seperti menatap dan melirik lebih tepat daripada melihat bila gerakannya spesifik."
+            },
+            {
+              "type": "visual",
+              "heading": "Baku vs tidak baku yang sering tertukar",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Baku (ragam resmi)",
+                  "points": [
+                    "apotek, ijazah, jadwal",
+                    "praktik, izin, nasihat",
+                    "aktivitas, kreativitas, karier",
+                    "silakan, terima kasih (terpisah)"
+                  ]
+                },
+                "right": {
+                  "title": "Tidak baku",
+                  "points": [
+                    "apotik, ijasah, jadual",
+                    "praktek, ijin, nasehat",
+                    "aktifitas, kreatifitas, karir",
+                    "silahkan, terimakasih"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: \"___ rajin belajar, ia menjadi juara kelas.\"",
+              "feedback": "Berkat bernada positif untuk sebab yang baik; gara-gara bernada negatif.",
+              "options": [
+                "Gara-gara",
+                "Berkat",
+                "Akibat",
+                "Meskipun"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Pola jebakan kata baku",
+              "steps": [
+                {
+                  "label": "Huruf h berlebih dibuang",
+                  "body": "embus dan imbau, bukan hembus dan himbau."
+                },
+                {
+                  "label": "Huruf f pada serapan mapan",
+                  "body": "fondasi dan diskotek memakai f; kedaluwarsa, kaus, impor, Sumatra, sprei, nomor juga sering salah tulis."
+                },
+                {
+                  "label": "Peluluhan bunyi",
+                  "body": "memesona (dari pesona) luluh bunyi p-nya; cendera mata ditulis dua kata."
+                }
+              ],
+              "coba": {
+                "prompt": "Bentuk baku yang benar adalah …",
+                "options": [
+                  "nasehat",
+                  "nasihat",
+                  "naséhat",
+                  "nasihad"
+                ],
+                "answerIndex": 1,
+                "feedback": "KBBI: nasihat. Nasehat tidak baku."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Memeriksa, bukan menebak bunyi",
+              "body": "Menebak isi kotak dari bunyinya sering meleset; membukanya memberi kepastian. Cara memastikan kata baku bukan menebak dari bunyi, melainkan membuka **KBBI daring** dan membaca label bentuk tidak bakunya. Kata baku adalah tolok ukur berdasarkan kesepakatan, jadi ejaannya tidak berubah hanya karena percakapannya santai."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Dalam surat resmi, silahkan dan terimakasih boleh dipakai karena sudah umum.\"",
+              "feedback": "Salah. Bentuk bakunya silakan dan terima kasih (terpisah); keumuman tidak mengubah kebakuan.",
+              "options": [
+                "Benar",
+                "Salah: bakunya silakan, terima kasih",
+                "Salah: bakunya silahkan, terima kasih"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Bentuk baku dari jadwal adalah …",
+              "options": [
+                "jadual",
+                "jadwal",
+                "jaduwal",
+                "jadval"
+              ],
+              "answerIndex": 1,
+              "feedback": "KBBI mencatat jadwal sebagai bentuk baku."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Kata yang tepat untuk sebab bernada positif adalah …",
+              "options": [
+                "gara-gara",
+                "akibat",
+                "berkat",
+                "karena"
+              ],
+              "answerIndex": 2,
+              "feedback": "Berkat dipakai untuk sebab yang hasilnya baik."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Kilas Bahasa Indonesia - Kata Baku dan Tidak Baku",
+              "channel": "Balai Bahasa Provinsi Lampung",
+              "url": "https://www.youtube.com/watch?v=qKCLHPPh_W4",
+              "durationSec": 394,
+              "concepts": "Kata baku sebagai tolok ukur kesepakatan KBBI dan contoh jebakan seperti Sumatra, sprei, diskotek, fondasi, serta embus."
+            },
+            {
+              "title": "Detektif Bahasa: Istilah dan Kata Baku dalam Bahasa Indonesia",
+              "channel": "Balai Bahasa Provinsi NTT",
+              "url": "https://www.youtube.com/watch?v=b5Yv5gcRD7w",
+              "durationSec": 265,
+              "concepts": "Pilihan bentuk baku impor, kaus, dan memesona, dengan bentuk kedaluwarsa dan cendera mata yang dicek silang ke KBBI."
+            }
+          ],
+          "bank": [
+            {
+              "id": "bi-baku-01",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti tempat meracik dan menjual obat adalah …",
+              "options": [
+                "apotek",
+                "apotik",
+                "apothek",
+                "apoteek",
+                "apotike"
+              ],
+              "key": 0,
+              "explain": "KBBI mencatat apotek sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"apotek\""
+            },
+            {
+              "id": "bi-baku-02",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti surat tanda tamat belajar adalah …",
+              "options": [
+                "ijasah",
+                "ijazah",
+                "ijazat",
+                "izajah",
+                "ijasat"
+              ],
+              "key": 1,
+              "explain": "KBBI mencatat ijazah sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"ijazah\""
+            },
+            {
+              "id": "bi-baku-03",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti pembagian waktu berdasarkan rencana urutan kerja adalah …",
+              "options": [
+                "jadual",
+                "jaduwal",
+                "jadwal",
+                "jadhwal",
+                "jadwaal"
+              ],
+              "key": 2,
+              "explain": "KBBI mencatat jadwal sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"jadwal\""
+            },
+            {
+              "id": "bi-baku-04",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti tingkat baik buruknya sesuatu; mutu adalah …",
+              "options": [
+                "kwalitas",
+                "qualitas",
+                "koalitas",
+                "kualitas",
+                "kualiti"
+              ],
+              "key": 3,
+              "explain": "KBBI mencatat kualitas sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"kualitas\""
+            },
+            {
+              "id": "bi-baku-05",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti akibat yang kurang menyenangkan dari suatu perbuatan adalah …",
+              "options": [
+                "resiko",
+                "riziko",
+                "resikoh",
+                "risikoh",
+                "risiko"
+              ],
+              "key": 4,
+              "explain": "KBBI mencatat risiko sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"risiko\""
+            },
+            {
+              "id": "bi-baku-06",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti pengetahuan dan kepandaian membuat sesuatu adalah …",
+              "options": [
+                "teknik",
+                "tehnik",
+                "technik",
+                "tekhnik",
+                "techniek"
+              ],
+              "key": 0,
+              "explain": "KBBI mencatat teknik sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"teknik\""
+            },
+            {
+              "id": "bi-baku-07",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti penyelidikan terhadap suatu peristiwa untuk mengetahui keadaan sebenarnya adalah …",
+              "options": [
+                "analisa",
+                "analisis",
+                "analise",
+                "analizis",
+                "analises"
+              ],
+              "key": 1,
+              "explain": "KBBI mencatat analisis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"analisis\""
+            },
+            {
+              "id": "bi-baku-08",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti paduan berbagai pengertian atau hal sehingga menjadi kesatuan yang selaras adalah …",
+              "options": [
+                "sintesa",
+                "syntesis",
+                "sintesis",
+                "sintese",
+                "sinthesis"
+              ],
+              "key": 2,
+              "explain": "KBBI mencatat sintesis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sintesis\""
+            },
+            {
+              "id": "bi-baku-09",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti urutan tingkatan atau jenjang jabatan adalah …",
+              "options": [
+                "hirarki",
+                "hierarkhi",
+                "hiyerarki",
+                "hierarki",
+                "herarki"
+              ],
+              "key": 3,
+              "explain": "KBBI mencatat hierarki sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"hierarki\""
+            },
+            {
+              "id": "bi-baku-10",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti nyata; benar-benar ada adalah …",
+              "options": [
+                "kongkrit",
+                "konkrit",
+                "concret",
+                "kongkret",
+                "konkret"
+              ],
+              "key": 4,
+              "explain": "KBBI mencatat konkret sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"konkret\""
+            },
+            {
+              "id": "bi-baku-11",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti berdasarkan teori; menurut teori adalah …",
+              "options": [
+                "teoretis",
+                "teoritis",
+                "theoretis",
+                "teoritik",
+                "teoretik"
+              ],
+              "key": 0,
+              "explain": "KBBI mencatat teoretis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"teoretis\""
+            },
+            {
+              "id": "bi-baku-12",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti keaktifan; kegiatan adalah …",
+              "options": [
+                "aktifitas",
+                "aktivitas",
+                "aktipitas",
+                "aktiviti",
+                "aktifiti"
+              ],
+              "key": 1,
+              "explain": "KBBI mencatat aktivitas sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"aktivitas\""
+            },
+            {
+              "id": "bi-baku-13",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti pernyataan mengabulkan; persetujuan membolehkan adalah …",
+              "options": [
+                "ijin",
+                "izjin",
+                "izin",
+                "idzin",
+                "idjin"
+              ],
+              "key": 2,
+              "explain": "KBBI mencatat izin sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"izin\""
+            },
+            {
+              "id": "bi-baku-14",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti ajaran atau pelajaran baik; anjuran adalah …",
+              "options": [
+                "nasehat",
+                "nasiha",
+                "naseha",
+                "nasihat",
+                "nasiehat"
+              ],
+              "key": 3,
+              "explain": "KBBI mencatat nasihat sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"nasihat\""
+            },
+            {
+              "id": "bi-baku-15",
+              "topic": "kata baku",
+              "stem": "Bentuk baku kata yang berarti pelaksanaan secara nyata apa yang disebut dalam teori adalah …",
+              "options": [
+                "praktek",
+                "practik",
+                "praktiek",
+                "prakteik",
+                "praktik"
+              ],
+              "key": 4,
+              "explain": "KBBI mencatat praktik sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"praktik\""
+            },
+            {
+              "id": "bi-baku-16",
+              "topic": "diksi",
+              "stem": "Kalimat dengan pilihan kata yang paling tepat adalah …",
+              "options": [
+                "Berkat ketekunannya, usaha itu akhirnya berhasil.",
+                "Gara-gara ketekunannya, usaha itu akhirnya berhasil.",
+                "Akibat ketekunannya, usaha itu akhirnya berhasil.",
+                "Penyebab ketekunannya, usaha itu akhirnya berhasil.",
+                "Oleh ketekunannya, usaha itu akhirnya berhasil."
+              ],
+              "key": 0,
+              "explain": "berkat dipakai untuk sebab yang hasilnya baik. gara-gara dan akibat lazim bernada negatif.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"berkat\""
+            },
+            {
+              "id": "bi-baku-17",
+              "topic": "diksi",
+              "stem": "Kata yang berarti melihat dengan tajam ke samping adalah …",
+              "options": [
+                "menatap",
+                "melirik",
+                "mengintip",
+                "memelototi",
+                "mengawasi"
+              ],
+              "key": 1,
+              "explain": "KBBI mengartikan melirik sebagai melihat dengan tajam ke samping. Mengintip berarti melihat melalui celah atau lubang kecil.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"melirik\""
+            },
+            {
+              "id": "bi-baku-18",
+              "topic": "diksi",
+              "stem": "Pasangan kata yang tepat maknanya adalah …",
+              "options": [
+                "sebab menunjukkan hasil, akibat menunjukkan alasan",
+                "sebab dan akibat selalu dapat dipertukarkan",
+                "sebab menunjukkan alasan, akibat menunjukkan hasil",
+                "akibat menunjukkan alasan yang baik",
+                "sebab menunjukkan hasil yang buruk"
+              ],
+              "key": 2,
+              "explain": "sebab adalah hal yang menimbulkan sesuatu, sedangkan akibat adalah hasil atau kesudahan dari sebab.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sebab\" dan \"akibat\""
+            },
+            {
+              "id": "bi-baku-19",
+              "topic": "kata baku",
+              "stem": "Penulisan ungkapan yang baku adalah …",
+              "options": [
+                "Silahkan masuk, terimakasih.",
+                "Silakan masuk, terimakasih.",
+                "Silahkan masuk, terima kasih.",
+                "Silakan masuk, terima kasih.",
+                "Silakan masuk, terima-kasih."
+              ],
+              "key": 3,
+              "explain": "silakan adalah bentuk baku dan terima kasih ditulis terpisah sebagai gabungan kata.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"silakan\" dan \"terima kasih\""
+            },
+            {
+              "id": "bi-baku-20",
+              "topic": "kata serapan",
+              "stem": "Kelompok kata serapan yang semuanya baku adalah …",
+              "options": [
+                "sistim, metoda, standard, frekwensi",
+                "sistem, metoda, standar, frekwensi",
+                "sistim, metode, standard, frekuensi",
+                "sistem, metode, standard, frekwensi",
+                "sistem, metode, standar, frekuensi"
+              ],
+              "key": 4,
+              "explain": "Bentuk baku menurut KBBI adalah sistem, metode, standar, dan frekuensi.",
+              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sistem\", \"metode\", \"standar\", \"frekuensi\""
+            }
+          ]
+        },
+        {
+          "id": "bi-imbuhan",
+          "title": "Imbuhan: meN-, ber-, ter-, peN-, -kan/-i",
+          "goal": "Membentuk kata berimbuhan dengan benar: peluluhan meN-/peN-, pengecualian ber-, dan pasangan imbuhan gabungan.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Imbuhan mengubah tugas kata",
+              "body": "Seragam yang sama dipakai berbeda tugasnya bergantung lencana yang dipasang di dada. **Imbuhan** mengubah makna dan kelas kata dasar: pukul menjadi memukul (melakukan), dipukul (dikenai), pemukul (alat/pelaku), pukulan (hasil). Awalan **meN-** meluluhkan bunyi awal p, t, s, k pada kata dasar: memukul, menulis, menyapu, mengarang."
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: \"Ibu ___ lantai setiap pagi.\" (kata dasar sapu)",
+              "feedback": "meN- + sapu meluluhkan s menjadi menyapu.",
+              "options": [
+                "mensapu",
+                "menyapu",
+                "mesapu",
+                "menyapukan lantai"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Peluluhan meN- dan peN-",
+              "steps": [
+                {
+                  "label": "p, t, s, k luluh",
+                  "body": "pukul→memukul, tulis→menulis, sapu→menyapu, karang→mengarang."
+                },
+                {
+                  "label": "Bunyi lain tidak luluh",
+                  "body": "baca→membaca, ambil→mengambil, lihat→melihat; bunyi awalnya bertahan."
+                },
+                {
+                  "label": "peN- mengikuti pola sama",
+                  "body": "tulis→penulis, pukul→pemukul, sapu→penyapu."
+                }
+              ],
+              "coba": {
+                "prompt": "Bentuk berimbuhan yang benar dari kata dasar \"karang\" adalah …",
+                "options": [
+                  "mengkarang",
+                  "mengarang",
+                  "menkarang",
+                  "mekarang"
+                ],
+                "answerIndex": 1,
+                "feedback": "k pada karang luluh sesudah meN-: mengarang."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "ber-, ter-, dan pengecualiannya",
+              "body": "Baju yang dipakai tiap hari punya dua-tiga jahitan yang tidak mengikuti pola umumnya. Awalan **ber-** umumnya utuh: berlari, bermain; pengecualiannya belajar (dari ajar) dan bekerja (dari kerja). **ter-** berarti paling (terbesar), tidak sengaja (terjatuh), atau dapat di- (terbaca). Kata dasar berawalan r membuat ber- menjadi be-: berenang."
+            },
+            {
+              "type": "visual",
+              "heading": "Aktif meN- vs pasif di-",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Aktif (meN-)",
+                  "points": [
+                    "Ibu menyapu lantai",
+                    "Subjek melakukan tindakan",
+                    "Bunyi p/t/s/k luluh"
+                  ]
+                },
+                "right": {
+                  "title": "Pasif (di-)",
+                  "points": [
+                    "Lantai disapu Ibu",
+                    "Subjek dikenai tindakan",
+                    "di- serangkai, tanpa peluluhan"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Bentuk baku dari ber- + ajar adalah berajar.\"",
+              "feedback": "Salah. Pengecualian yang mapan adalah belajar; begitu pula bekerja dari kerja.",
+              "options": [
+                "Benar",
+                "Salah: yang baku belajar",
+                "Salah: yang baku bel-ajar"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Imbuhan gabungan: pasangan yang terkunci",
+              "steps": [
+                {
+                  "label": "peN-…-an vs per-…-an",
+                  "body": "penulisan (proses menulis) berbeda dari pertemuan (per-…-an dari temu); pembangunan dari bangun."
+                },
+                {
+                  "label": "ke-…-an membentuk kata benda abstrak",
+                  "body": "bersih→kebersihan, indah→keindahan, sehat→kesehatan."
+                },
+                {
+                  "label": "-kan dan -i berbeda arah",
+                  "body": "membacakan: melakukan untuk orang lain; menduduki: menempati tempat. Akhiran -i lazim lokatif."
+                }
+              ],
+              "coba": {
+                "prompt": "Kata benda abstrak dari \"bersih\" adalah …",
+                "options": [
+                  "pembersih",
+                  "kebersihan",
+                  "membersihkan",
+                  "bersihkan"
+                ],
+                "answerIndex": 1,
+                "feedback": "ke-…-an membentuk kata benda abstrak: kebersihan. Pembersih adalah alat/pelaku."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "se- dan imbuhan serapan",
+              "body": "Timbangan yang seimbang menunjukkan dua sisi sama beratnya. Awalan **se-** berarti sama/seluruh/satu: setinggi, serumah, sekelas. Imbuhan serapan seperti -isasi dan -itas membentuk kata benda abstrak pada istilah modern, tetapi bentuk bakunya tetap diperiksa di KBBI karena tidak semua gabungan diterima."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Bentuk yang benar adalah …",
+              "feedback": "meN- + pukul meluluhkan p: memukul. Mempukul dan mempukuli tidak baku.",
+              "options": [
+                "mempukul",
+                "memukul",
+                "mepukul",
+                "menpukul"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "meN- + tulis menjadi …",
+              "options": [
+                "mentulis",
+                "menulis",
+                "metulis",
+                "mengtulis"
+              ],
+              "answerIndex": 1,
+              "feedback": "t luluh sesudah meN-: menulis."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Pengecualian ber- yang baku adalah …",
+              "options": [
+                "berajar",
+                "belajar",
+                "berkerja",
+                "berenang-renang"
+              ],
+              "answerIndex": 1,
+              "feedback": "belajar dan bekerja adalah pengecualian mapan ber-."
+            }
+          ],
+          "videoSources": [],
+          "bank": [
+            {
+              "id": "bi-imbuhan-x01",
+              "topic": "imbuhan meN-",
+              "stem": "Bentuk berimbuhan yang benar dari kata dasar \"pukul\" adalah …",
+              "options": [
+                "mempukul",
+                "mepukul",
+                "menpukul",
+                "mengpukul",
+                "memukul"
+              ],
+              "key": 4,
+              "explain": "Bunyi p luluh sesudah meN-: memukul.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x02",
+              "topic": "imbuhan meN-",
+              "stem": "Bentuk berimbuhan yang benar dari kata dasar \"tulis\" adalah …",
+              "options": [
+                "menulis",
+                "mentulis",
+                "metulis",
+                "mengtulis",
+                "mempulis"
+              ],
+              "key": 0,
+              "explain": "Bunyi t luluh sesudah meN-: menulis.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x03",
+              "topic": "imbuhan meN-",
+              "stem": "Bentuk berimbuhan yang benar dari kata dasar \"sapu\" adalah …",
+              "options": [
+                "mensapu",
+                "menyapu",
+                "mesapu",
+                "mengsapu",
+                "menapu"
+              ],
+              "key": 1,
+              "explain": "Bunyi s luluh sesudah meN- menjadi menyapu.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x04",
+              "topic": "imbuhan ber-",
+              "stem": "Bentuk baku berimbuhan ber- dari kata dasar \"ajar\" adalah …",
+              "options": [
+                "berajar",
+                "beajar",
+                "belajar",
+                "ber-ajar",
+                "mempelajar"
+              ],
+              "key": 2,
+              "explain": "belajar adalah pengecualian mapan awalan ber-.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema belajar"
+            },
+            {
+              "id": "bi-imbuhan-x05",
+              "topic": "imbuhan ber-",
+              "stem": "Bentuk baku berimbuhan ber- dari kata dasar \"kerja\" adalah …",
+              "options": [
+                "berkerja",
+                "bekeja",
+                "ber-kerja",
+                "bekerja",
+                "mengerjakan"
+              ],
+              "key": 3,
+              "explain": "bekerja adalah pengecualian mapan awalan ber-.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema bekerja"
+            },
+            {
+              "id": "bi-imbuhan-x06",
+              "topic": "imbuhan ter-",
+              "stem": "Kata \"terjatuh\" mengandung makna ter- yang berarti …",
+              "options": [
+                "paling",
+                "dapat di-",
+                "sudah selesai",
+                "berulang-ulang",
+                "tidak sengaja"
+              ],
+              "key": 4,
+              "explain": "ter- pada terjatuh menyatakan ketidaksengajaan.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema ter-"
+            },
+            {
+              "id": "bi-imbuhan-x07",
+              "topic": "imbuhan peN-",
+              "stem": "Kata benda pelaku dari kata dasar \"tulis\" adalah …",
+              "options": [
+                "penulis",
+                "petulis",
+                "pentulis",
+                "pengtulis",
+                "penulisi"
+              ],
+              "key": 0,
+              "explain": "peN- + tulis meluluhkan t: penulis.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x08",
+              "topic": "imbuhan gabungan",
+              "stem": "Perbedaan \"penulisan\" dan \"pertemuan\" adalah …",
+              "options": [
+                "keduanya berimbuhan peN-…-an",
+                "penulisan berimbuhan peN-…-an (proses), pertemuan berimbuhan per-…-an",
+                "penulisan kata kerja, pertemuan kata sifat",
+                "pertemuan berimbuhan ke-…-an",
+                "tidak ada perbedaan imbuhan"
+              ],
+              "key": 1,
+              "explain": "penulisan = peN- + tulis + -an; pertemuan = per- + temu + -an.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x09",
+              "topic": "imbuhan ke-an",
+              "stem": "Kata benda abstrak dari kata dasar \"indah\" adalah …",
+              "options": [
+                "pengindah",
+                "memperindah",
+                "keindahan",
+                "terindah",
+                "indah sekali"
+              ],
+              "key": 2,
+              "explain": "ke-…-an membentuk kata benda abstrak: keindahan.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            },
+            {
+              "id": "bi-imbuhan-x10",
+              "topic": "akhiran -kan -i",
+              "stem": "Kalimat dengan akhiran -i yang tepat adalah …",
+              "options": [
+                "Ia mendudukkan kursi paling depan.",
+                "Ia menduduki adiknya di kursi.",
+                "Kursi itu didudukkan ia.",
+                "Ia menduduki kursi paling depan.",
+                "Ia menduduk kursi paling depan."
+              ],
+              "key": 3,
+              "explain": "Akhiran -i bersifat lokatif: menduduki kursi. Mendudukkan berarti membuat seseorang duduk.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema duduk"
+            },
+            {
+              "id": "bi-imbuhan-x11",
+              "topic": "imbuhan se-",
+              "stem": "Kata \"setinggi\" mengandung awalan se- yang berarti …",
+              "options": [
+                "satu",
+                "seluruh",
+                "paling",
+                "tidak sengaja",
+                "sama"
+              ],
+              "key": 4,
+              "explain": "se- pada setinggi berarti sama tinggi.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema se-"
+            },
+            {
+              "id": "bi-imbuhan-x12",
+              "topic": "imbuhan di- pasif",
+              "stem": "Bentuk pasif yang benar dari \"Ibu menyapu lantai\" adalah …",
+              "options": [
+                "Lantai disapu Ibu.",
+                "Lantai di sapu Ibu.",
+                "Lantai menyapu Ibu.",
+                "Ibu disapu lantai.",
+                "Lantai tersapu Ibu."
+              ],
+              "key": 0,
+              "explain": "di- pasif ditulis serangkai: disapu, dan subjeknya yang dikenai tindakan.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — penulisan kata berimbuhan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bi-unit-kalimat-paragraf",
+      "title": "Kalimat & Paragraf",
+      "lessons": [
+        {
+          "id": "bi-kalimat-efektif",
+          "title": "Kalimat Efektif",
+          "goal": "Mengenali dan memperbaiki kalimat: kesepadanan subjek-predikat, kehematan, keparalelan, ketegasan, dan kelogisan.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Subjek dan predikat harus sepadan",
+              "body": "Kereta yang gerbongnya tidak tersambung ke lokomotif tidak akan bergerak ke mana pun. Kalimat efektif mempunyai **subjek dan predikat yang jelas dan sepadan**. Kesepadanan rusak bila subjek didahului kata depan bagi, untuk, dalam, tentang sehingga subjek hilang: \"Bagi siswa yang terlambat harus melapor\" diperbaiki menjadi \"Siswa yang terlambat harus melapor.\""
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kalimat yang subjeknya jelas adalah …",
+              "feedback": "Subjek peserta tidak didahului kata depan sehingga kesepadanan terjaga.",
               "options": [
                 "Bagi peserta yang belum hadir harap menunggu.",
                 "Peserta yang belum hadir harap menunggu.",
                 "Untuk peserta yang belum hadir harap menunggu.",
                 "Dalam acara ini peserta harap menunggu."
               ],
-              "answerIndex": 1,
-              "feedback": "Subjek peserta tidak didahului kata depan bagi atau untuk sehingga kesepadanan subjek-predikat terjaga."
+              "answerIndex": 1
             },
             {
-              "afterBlock": 2,
-              "prompt": "Perincian yang paralel adalah …",
-              "options": [
-                "Ia suka berlari, berenang, dan sepeda.",
-                "Ia suka lari, renang, dan bersepeda.",
-                "Ia suka berlari, berenang, dan bersepeda.",
-                "Ia suka berlari, renangan, dan sepeda."
+              "type": "contoh",
+              "heading": "Memperbaiki kalimat langkah demi langkah",
+              "steps": [
+                {
+                  "label": "Cari subjeknya",
+                  "body": "Tanyakan siapa/apa yang melakukan: peserta rapat."
+                },
+                {
+                  "label": "Buang kata depan penghalang",
+                  "body": "\"Dalam rapat itu membahas anggaran\" kehilangan subjek; buang dalam atau jadikan \"Rapat itu membahas anggaran.\""
+                },
+                {
+                  "label": "Periksa predikatnya",
+                  "body": "Predikat harus kata kerja/frasa yang menerangkan subjek, bukan diawali yang secara keliru."
+                }
               ],
-              "answerIndex": 2,
-              "feedback": "Ketiga unsur perincian sama-sama kata kerja berawalan ber-."
+              "coba": {
+                "prompt": "Perbaikan \"Kepada peserta dilarang membawa makanan\" adalah …",
+                "options": [
+                  "Kepada peserta dilarang membawa makanan ke aula.",
+                  "Peserta dilarang membawa makanan ke aula.",
+                  "Bagi peserta dilarang membawa makanan.",
+                  "Untuk peserta dilarang membawa makanan."
+                ],
+                "answerIndex": 1,
+                "feedback": "Buang kata depan kepada agar subjek peserta jelas."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Hemat dan sejajar",
+              "body": "Koper yang isinya ditata sejajar memuat lebih banyak tanpa terasa sesak. **Kehematan** membuang pengulangan makna: para hadirin sekalian, sangat gembira sekali, agar supaya semuanya boros. **Keparalelan** menuntut unsur sederajat berbentuk sejajar: membaca, menulis, menyunting — bukan membaca, penulisan, menyunting. Pasangan penghubung pun sejajar: baik…maupun, tidak hanya…tetapi juga."
+            },
+            {
+              "type": "visual",
+              "heading": "Daftar periksa lima syarat",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Jelas",
+                    "desc": "subjek-predikat sepadan"
+                  },
+                  {
+                    "label": "Tepat",
+                    "desc": "kata sesuai makna"
+                  },
+                  {
+                    "label": "Lugas",
+                    "desc": "tidak berbelit"
+                  },
+                  {
+                    "label": "Hemat",
+                    "desc": "tanpa kata mubazir"
+                  },
+                  {
+                    "label": "Sejajar",
+                    "desc": "bentuk unsur sederajat sama"
+                  }
+                ]
+              },
+              "caption": "Baca ulang kalimat dari subjeknya, bukan dari bunyinya."
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi agar paralel: \"Tugasnya membaca, menulis, dan ___ naskah.\"",
+              "feedback": "Unsur sebelumnya kata kerja me-, jadi unsur terakhir juga kata kerja me-: menyunting.",
+              "options": [
+                "penyuntingan",
+                "menyunting",
+                "sunting",
+                "penyunting"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Tegas dan logis",
+              "steps": [
+                {
+                  "label": "Logis: pelaku harus tepat",
+                  "body": "\"Waktu dan tempat kami persilakan\" tidak logis; yang dipersilakan adalah orangnya: \"Bapak/Ibu kami persilakan.\""
+                },
+                {
+                  "label": "Hindari makna ganda",
+                  "body": "Kalimat yang bisa ditafsirkan dua cara perlu dirombak strukturnya."
+                },
+                {
+                  "label": "Pasangan penghubung cukup satu",
+                  "body": "\"Jika … maka …\" boros dan menghilangkan induk kalimat; pakai salah satu."
+                }
+              ],
+              "coba": {
+                "prompt": "Kalimat yang logis adalah …",
+                "options": [
+                  "Waktu dan tempat kami persilakan.",
+                  "Bapak/Ibu kami persilakan menempati tempat duduk.",
+                  "Tempat duduk kami persilakan Bapak/Ibu.",
+                  "Waktu kami persilakan untuk Bapak/Ibu."
+                ],
+                "answerIndex": 1,
+                "feedback": "Yang dipersilakan adalah orang, bukan waktu atau tempat."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Jebakan anak kalimat tanpa subjek",
+              "body": "Penumpang yang naik tanpa tiket akan dikaitkan kondektur dengan rombongan terdekat, entah benar atau salah. **Anak kalimat tanpa subjek** membuat pembaca mengaitkan tindakannya dengan subjek induk kalimat sehingga makna bisa berbalik. Periksa kesejajaran aktif-pasif dalam kalimat gabungan: dua tindakan setara sebaiknya sama-sama aktif atau sama-sama pasif."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Mereka saling tolong-menolong adalah kalimat hemat.\"",
+              "feedback": "Salah. Saling dan tolong-menolong sama-sama menyatakan timbal balik; salah satu mubazir.",
+              "options": [
+                "Benar",
+                "Salah: ada kata mubazir",
+                "Salah: subjeknya hilang"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Kesepadanan rusak bila subjek didahului …",
+              "options": [
+                "kata sifat",
+                "kata depan seperti bagi/untuk",
+                "kata kerja",
+                "nama orang"
+              ],
+              "answerIndex": 1,
+              "feedback": "Kata depan di depan subjek membuatnya hilang."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Pasangan penghubung yang sejajar adalah …",
+              "options": [
+                "baik … atau",
+                "baik … maupun",
+                "tidak hanya … melainkan",
+                "jika … maka"
+              ],
+              "answerIndex": 1,
+              "feedback": "baik…maupun adalah pasangan korelatif yang baku."
             }
           ],
           "videoSources": [
@@ -762,68 +2111,170 @@
               "source": "Tata Bahasa Baku Bahasa Indonesia (Badan Pengembangan dan Pembinaan Bahasa), bab Kalimat (kalimat efektif)"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "bi-unit-2",
-      "title": "Wacana dan Pilihan Kata",
-      "lessons": [
+        },
         {
           "id": "bi-paragraf-ide-pokok",
           "title": "Paragraf & Ide Pokok",
-          "goal": "Peserta dapat menentukan ide pokok dan kalimat utama serta menilai kohesi, koherensi, dan pola pengembangan paragraf.",
+          "goal": "Menentukan ide pokok dan kalimat utama serta menilai kohesi, koherensi, dan pola pengembangan paragraf.",
           "blocks": [
             {
-              "heading": "Ide pokok dan kalimat utama",
-              "body": "Setiap paragraf yang baik mempunyai satu **ide pokok**, yaitu gagasan utama yang dibahas. Ide pokok dituangkan dalam **kalimat utama**, sedangkan kalimat lain adalah kalimat penjelas yang memberi rincian, contoh, atau bukti. Cara menemukannya: baca seluruh paragraf, lalu tanyakan ==paragraf ini terutama membicarakan apa?== Kalimat yang paling umum dan dapat menaungi kalimat lain biasanya kalimat utama. Kalimat penjelas bersifat khusus, misalnya menyebut contoh, angka, atau langkah. Bila dua gagasan besar berebut dalam satu paragraf, paragraf itu perlu dipecah.",
-              "example": "Kalimat utama: Membaca memberi banyak manfaat. Penjelas: Membaca menambah kosakata dan melatih konsentrasi."
+              "type": "teks",
+              "heading": "Satu payung untuk satu paragraf",
+              "body": "Satu payung besar menaungi beberapa orang yang berjalan searah; payung kedua berarti rombongan lain. Setiap paragraf mempunyai satu **ide pokok** yang dituangkan dalam **kalimat utama**, sedangkan kalimat lain adalah penjelas berisi rincian, contoh, atau bukti. Cara menemukannya: tanyakan paragraf ini terutama membicarakan apa, lalu cari kalimat paling umum yang menaungi yang lain."
             },
             {
-              "heading": "Kohesi: perekat antarkalimat",
-              "body": "**Kohesi** adalah keterkaitan bentuk antarkalimat, misalnya melalui kata ganti, pengulangan kata kunci, dan kata penghubung. Kata seperti ==ia, mereka, hal itu,== dan ==tersebut== merujuk pada unsur yang sudah disebut sehingga paragraf tidak terasa melompat. Kata penghubung seperti ==selain itu, oleh karena itu, sebaliknya,== dan ==kemudian== menandai hubungan tambahan, akibat, pertentangan, atau urutan waktu. Pilih penghubung sesuai hubungan makna yang sebenarnya; penghubung yang salah membuat pembaca menangkap hubungan yang keliru meskipun kalimat-kalimatnya sendiri benar.",
-              "example": "Benar: Ia rajin berlatih. Oleh karena itu, permainannya membaik. Salah: Ia rajin berlatih. Sebaliknya, permainannya membaik."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Paragraf: \"Membaca buku memberi banyak manfaat. Kegiatan ini menambah wawasan. Membaca juga melatih konsentrasi.\" Ide pokoknya adalah …",
+              "feedback": "Kalimat pertama menaungi dua kalimat penjelas sesudahnya: manfaat membaca buku.",
+              "options": [
+                "manfaat membaca buku",
+                "cara menambah wawasan",
+                "latihan konsentrasi",
+                "jenis-jenis buku"
+              ],
+              "answerIndex": 0
             },
             {
-              "heading": "Koherensi: kepaduan makna",
-              "body": "**Koherensi** adalah kepaduan makna: semua kalimat dalam paragraf mendukung satu ide pokok dan tersusun dalam urutan yang masuk akal. Kalimat yang tidak mendukung ide pokok disebut kalimat sumbang dan harus dibuang atau dipindah ke paragraf lain. Urutan juga penting: langkah-langkah disusun kronologis, rincian dari umum ke khusus atau sebaliknya secara konsisten. Paragraf dapat kohesif karena banyak kata penghubung, tetapi tetap tidak koheren bila isinya melompat ke topik lain. Uji koherensi dengan memeriksa apakah setiap kalimat dapat menjawab pertanyaan: apa hubungannya dengan ide pokok?",
-              "example": "Paragraf tentang manfaat olahraga menjadi tidak koheren bila tiba-tiba membahas harga sepatu tanpa kaitan."
+              "type": "contoh",
+              "heading": "Membedah paragraf",
+              "steps": [
+                {
+                  "label": "Baca seluruhnya dulu",
+                  "body": "Jangan berhenti di kalimat pertama; pola induktif menyimpan kesimpulan di akhir."
+                },
+                {
+                  "label": "Pisahkan klaim dari bukti",
+                  "body": "Data, contoh, dan alasan adalah penjelas; pernyataan yang menaungi semuanya adalah kalimat utama."
+                },
+                {
+                  "label": "Uji cakupan",
+                  "body": "Simpulan ide pokok harus mencakup keseluruhan isi, bukan satu potongan menarik."
+                }
+              ],
+              "coba": {
+                "prompt": "Kalimat penjelas bagi \"Olahraga teratur menjaga kesehatan\" adalah …",
+                "options": [
+                  "Olahraga itu penting.",
+                  "Berlari 30 menit memperkuat jantung dan paru-paru.",
+                  "Kesehatan adalah harta.",
+                  "Banyak orang suka olahraga."
+                ],
+                "answerIndex": 1,
+                "feedback": "Kalimat penjelas bersifat khusus: memberi rincian/bukti bagi kalimat utama."
+              }
             },
             {
+              "type": "teks",
+              "heading": "Kohesi perekat, koherensi kepaduan",
+              "body": "Lem yang banyak tidak menjamin potongan kayu tersusun menjadi meja yang masuk akal. **Kohesi** adalah keterkaitan bentuk: kata ganti ia/mereka, pengulangan kata kunci, kata penghubung. **Koherensi** adalah kepaduan makna: semua kalimat mendukung satu ide pokok dalam urutan masuk akal. Kalimat yang tidak mendukung disebut kalimat sumbang dan harus dibuang atau dipindah."
+            },
+            {
+              "type": "visual",
+              "heading": "Kohesi vs koherensi",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Kohesi (bentuk)",
+                  "points": [
+                    "Kata ganti: ia, mereka, hal itu",
+                    "Kata penghubung: selain itu, sebaliknya",
+                    "Pengulangan kata kunci"
+                  ]
+                },
+                "right": {
+                  "title": "Koherensi (makna)",
+                  "points": [
+                    "Semua kalimat mendukung ide pokok",
+                    "Urutan kronologis / umum-khusus konsisten",
+                    "Tidak ada kalimat sumbang"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Susun kalimat menjadi paragraf proses yang koheren:",
+              "feedback": "Urutan kronologis membuat teh: didihkan air, seduh, diamkan, saring, sajikan.",
+              "items": [
+                "Didihkan air hingga mendidih.",
+                "Tuangkan air ke teko berisi daun teh.",
+                "Diamkan selama tiga menit agar sari teh keluar.",
+                "Saring teh ke dalam cangkir dan sajikan."
+              ]
+            },
+            {
+              "type": "contoh",
               "heading": "Pola pengembangan paragraf",
-              "body": "Paragraf dikembangkan dengan pola yang sesuai tujuan. **Deduktif**: kalimat utama di awal, lalu penjelas. **Induktif**: penjelas atau contoh dahulu, kesimpulan di akhir. **Campuran**: kalimat utama di awal dan ditegaskan kembali di akhir. Pola lain meliputi sebab-akibat, perbandingan, contoh, dan urutan proses. Mengenali pola membantu pembaca menemukan ide pokok lebih cepat: pada paragraf induktif, jangan berhenti pada kalimat pertama karena kesimpulan baru muncul di akhir. Penulis memilih pola berdasarkan apakah ia ingin menyampaikan kesimpulan langsung atau membangunnya dari bukti.",
-              "example": "Deduktif: Kota itu macet. Kendaraan menumpuk di persimpangan dan antrean mengular sejak pagi."
+              "steps": [
+                {
+                  "label": "Deduktif: umum ke khusus",
+                  "body": "Kalimat utama di awal, lalu penjelas. Pembaca tahu arah sejak kalimat pertama."
+                },
+                {
+                  "label": "Induktif: khusus ke umum",
+                  "body": "Contoh dan bukti dahulu, kesimpulan di akhir. Jangan berhenti di kalimat pertama."
+                },
+                {
+                  "label": "Campuran: ditegaskan kembali",
+                  "body": "Kalimat utama di awal dan diulang dengan kata lain di akhir."
+                }
+              ],
+              "coba": {
+                "prompt": "Paragraf yang diawali contoh-contoh lalu diakhiri kesimpulan berpola …",
+                "options": [
+                  "deduktif",
+                  "induktif",
+                  "campuran",
+                  "perbandingan"
+                ],
+                "answerIndex": 1,
+                "feedback": "Khusus ke umum adalah pola induktif."
+              }
             },
             {
-              "heading": "Pendalaman dari video: satu gagasan, bukan soal jumlah kalimat",
-              "body": "Tidak ada aturan bahwa paragraf harus berisi sekurang-kurangnya tiga kalimat. Ukurannya adalah **satu gagasan yang utuh**, sehingga paragraf berita atau novel dapat saja hanya terdiri atas satu kalimat. Saat mencari inti, pisahkan klaim atau pernyataan yang menaungi isi dari data, contoh, dan alasan yang mendukungnya, terutama pada teks argumentasi. Simpulan yang tepat harus mencakup keseluruhan isi, bukan hanya mengambil satu potongan yang menarik. Namun, jangan menghafal bahwa ide pokok selalu berupa opini: pada teks informatif, fakta utama pun dapat menjadi gagasan pokok. Uji yang menentukan tetap cakupan maknanya.",
-              "example": "Satu kalimat pun dapat menjadi paragraf: Perpustakaan keliling itu akhirnya menjangkau desa-desa yang selama ini jauh dari toko buku. Kalimat berikutnya tentang jadwal kunjungan adalah penjelas, bukan gagasan baru."
+              "type": "teks",
+              "heading": "Bukan soal jumlah kalimat",
+              "body": "Satu kalimat pendek di papan pengumuman bisa menyampaikan satu gagasan utuh tanpa perlu kalimat tambahan. Tidak ada aturan paragraf minimal tiga kalimat; ukurannya **satu gagasan yang utuh**. Ide pokok pun tidak selalu opini: pada teks informatif, fakta utama dapat menjadi gagasan pokok. Uji yang menentukan tetap cakupan maknanya."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Paragraf yang baik wajib berisi sekurang-kurangnya tiga kalimat.\"",
+              "feedback": "Salah. Ukurannya satu gagasan utuh; paragraf berita atau novel dapat saja satu kalimat.",
+              "options": [
+                "Benar",
+                "Salah: ukurannya satu gagasan utuh",
+                "Salah: wajib lima kalimat"
+              ],
+              "answerIndex": 1
             }
           ],
           "microChecks": [
             {
-              "afterBlock": 0,
-              "prompt": "Dalam paragraf, kalimat penjelas berfungsi …",
+              "afterBlock": 2,
+              "prompt": "Kalimat utama pada paragraf deduktif terletak di …",
               "options": [
-                "memberi rincian atau contoh yang mendukung ide pokok",
-                "mengganti ide pokok dengan gagasan baru",
-                "mengakhiri paragraf tanpa kesimpulan",
-                "memperkenalkan topik yang berbeda"
+                "akhir",
+                "awal",
+                "tengah",
+                "tidak ada"
               ],
-              "answerIndex": 0,
-              "feedback": "Kalimat penjelas bersifat khusus dan mendukung kalimat utama yang memuat ide pokok."
+              "answerIndex": 1,
+              "feedback": "Deduktif: kalimat utama di awal, penjelas menyusul."
             },
             {
               "afterBlock": 3,
-              "prompt": "Paragraf yang kalimat utamanya di awal lalu diikuti penjelas berpola …",
+              "prompt": "Kalimat sumbang adalah kalimat yang …",
               "options": [
-                "induktif",
-                "deduktif",
-                "campuran",
-                "perbandingan"
+                "paling panjang",
+                "tidak mendukung ide pokok",
+                "berisi contoh",
+                "mengakhiri paragraf"
               ],
               "answerIndex": 1,
-              "feedback": "Pola deduktif bergerak dari pernyataan umum di awal ke rincian penjelas."
+              "feedback": "Kalimat sumbang merusak koherensi dan harus dibuang/dipindah."
             }
           ],
           "videoSources": [
@@ -1146,378 +2597,355 @@
           ]
         },
         {
-          "id": "bi-kata-baku-diksi",
-          "title": "Kata Baku & Diksi",
-          "goal": "Peserta dapat memilih bentuk baku menurut KBBI dan diksi yang tepat makna serta konteksnya dalam tulisan resmi.",
+          "id": "bi-ringkasan-parafrase",
+          "title": "Ringkasan & Parafrase",
+          "goal": "Meringkas teks tanpa mengubah isi dan memparafrasekan kalimat dengan kata serta struktur sendiri secara jujur.",
           "blocks": [
             {
-              "heading": "Bentuk baku menurut KBBI",
-              "body": "Kata **baku** adalah bentuk yang diakui dalam kamus dan dipakai dalam ragam resmi, misalnya surat dinas, karya ilmiah, dan berita. Bentuk tidak baku muncul dari pengaruh bahasa daerah, pelafalan, atau ejaan lama. Pasangan yang mapan antara lain ==apotek== (bukan apotik), ==ijazah== (bukan ijasah), ==jadwal== (bukan jadual), ==kualitas== (bukan kwalitas), dan ==risiko== (bukan resiko). Cara paling aman adalah memeriksa **KBBI**: bila ragu, cari entrinya dan perhatikan label baku atau tidak bakunya. Dalam percakapan santai bentuk tidak baku dapat diterima, tetapi tulisan resmi menuntut bentuk baku.",
-              "example": "Resmi: Jadwal praktik di apotek itu berubah. Tidak baku: Jadual praktek di apotik itu berubah."
+              "type": "teks",
+              "heading": "Ringkasan adalah sari, bukan salinan",
+              "body": "Sari buah mempertahankan rasa buahnya dalam volume jauh lebih kecil, tanpa menambah gula dari luar. **Ringkasan** menyajikan kembali isi pokok teks secara padat dengan kata sendiri, mempertahankan urutan dan gagasan penulis, membuang contoh, rincian, dan pengulangan. Ringkasan tidak memasukkan pendapat peringkas dan tidak mengubah simpulan teks asal."
             },
             {
-              "heading": "Kata serapan dan penyesuaiannya",
-              "body": "Bahasa Indonesia menyerap banyak kata asing lalu menyesuaikan ejaan dan lafalnya. Penyesuaian itu menghasilkan bentuk baku seperti **teknik** dari techniek, **sistem** dari system, **analisis** dari analysis, dan **sintesis** dari synthesis. Huruf asing disesuaikan, misalnya ==ph== menjadi f dan ==y== menjadi i, dan akhiran -is dipakai pada kata sifat seperti **teoretis** dan **praktis**. Karena penyesuaiannya sudah mapan dalam KBBI, menuliskan bentuk asingnya apa adanya dalam teks Indonesia resmi dianggap tidak baku, kecuali nama diri dan istilah yang belum diserap.",
-              "example": "Baku: analisis, sintesis, hierarki, konkret. Tidak baku: analisa, sintesa, hirarki, kongkrit."
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Ringkasan boleh menambahkan pendapat pribadi agar lebih menarik.\"",
+              "feedback": "Salah. Ringkasan setia pada isi pokok teks asal; pendapat peringkas tidak boleh masuk.",
+              "options": [
+                "Benar",
+                "Salah: ringkasan setia pada teks asal",
+                "Salah: pendapat boleh bila singkat"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Diksi: kata yang tepat untuk konteksnya",
-              "body": "**Diksi** adalah pilihan kata yang tepat makna, rasa, dan konteksnya. Kata yang bersinonim belum tentu dapat saling menggantikan: ==akibat== lazim untuk hasil yang buruk, sedangkan hasil netral; ==berkat== bernada positif, sedangkan gara-gara bernada negatif. Kata umum dan kata khusus juga berbeda ketepatannya: melihat lebih umum daripada menatap, melirik, atau mengintip. Dalam tulisan resmi pilih kata yang denotatif dan jelas, hindari kata yang bermakna ganda atau berkonotasi kasar. Uji diksi dengan bertanya apakah kata itu tepat makna, tepat rasa, dan tepat untuk pembacanya.",
-              "example": "Tepat: Berkat kerja kerasnya, ia lulus. Kurang tepat: Gara-gara kerja kerasnya, ia lulus."
+              "type": "contoh",
+              "heading": "Langkah meringkas teks",
+              "steps": [
+                {
+                  "label": "Baca dan tandai ide pokok",
+                  "body": "Tentukan gagasan utama tiap paragraf sebelum menulis apa pun."
+                },
+                {
+                  "label": "Buang yang bukan pokok",
+                  "body": "Contoh, ilustrasi, rincian angka pendukung, dan pengulangan ditinggalkan."
+                },
+                {
+                  "label": "Tulis ulang padat dan runtut",
+                  "body": "Susun ide pokok menjadi teks baru yang mengalir, dengan kata sendiri."
+                }
+              ],
+              "coba": {
+                "prompt": "Yang dibuang saat meringkas adalah …",
+                "options": [
+                  "ide pokok",
+                  "contoh dan rincian pendukung",
+                  "simpulan penulis",
+                  "urutan gagasan"
+                ],
+                "answerIndex": 1,
+                "feedback": "Contoh dan rincian pendukung dibuang; ide pokok, simpulan, dan urutan dipertahankan."
+              }
             },
             {
-              "heading": "Kata yang sering tertukar",
-              "body": "Beberapa kata mirip bentuknya tetapi berbeda makna dan harus dibedakan. **Praktik** adalah kata benda dan kata kerja baku untuk pelaksanaan, sedangkan praktek tidak baku. **Izin** baku, ijin tidak baku. **Nasihat** baku, nasehat tidak baku. **Silakan** baku, silahkan tidak baku. **Terima kasih** ditulis terpisah. Perhatikan pula **aktivitas** (bukan aktifitas), **kreativitas** (bukan kreatifitas), **efektivitas** (bukan efektifitas), dan **karier** (bukan karir). Menghafal pasangan yang sering muncul dalam dokumen kerja membantu menghindari kesalahan yang paling mudah terlihat pembaca.",
-              "example": "Baku: Mohon izin, silakan masuk, terima kasih atas nasihatnya."
+              "type": "teks",
+              "heading": "Parafrase: gagasan sama, baju berbeda",
+              "body": "Menyampaikan pesan yang sama dengan kalimat sendiri seperti menceritakan kembali film tanpa meniru dialognya kata demi kata. **Parafrase** mengungkapkan kembali gagasan dengan kata dan struktur kalimat berbeda: mengganti sinonim, mengubah aktif menjadi pasif atau sebaliknya, memecah/menggabung kalimat. Mengganti satu-dua kata saja bukan parafrase, melainkan jiplakan yang disamarkan."
             },
             {
-              "heading": "Pendalaman dari video: pola jebakan kata baku",
-              "body": "Kata baku adalah bentuk yang menjadi **tolok ukur berdasarkan kesepakatan** dalam KBBI, sehingga wajib dipakai dalam ragam resmi dan ejaannya tidak berubah hanya karena percakapannya santai. Beberapa polanya berulang: huruf h yang berlebih pada **embus** dan **imbau**, huruf f pada **fondasi** dan **diskotek**, serta peluluhan bunyi pada **memesona**. Bentuk lain yang perlu diwaspadai ialah **kedaluwarsa, kaus, impor, Sumatra, sprei,** dan **nomor**. Perhatikan juga **cendera mata** yang ditulis sebagai dua kata. Cara memastikannya bukan menebak dari bunyi, melainkan membuka KBBI daring dan membaca label bentuk tidak bakunya.",
-              "example": "Baku: Angin berembus kencang, jadi warga diimbau memeriksa tanggal kedaluwarsa pada kemasan. Baku pula: Ia membawa cendera mata untuk tuan rumah."
+              "type": "visual",
+              "heading": "Alur parafrase yang jujur",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Pahami gagasan",
+                    "desc": "baca sampai maksudnya jelas"
+                  },
+                  {
+                    "label": "Tutup teks asal",
+                    "desc": "tulis dari pemahaman, bukan menyalin"
+                  },
+                  {
+                    "label": "Ubah kata & struktur",
+                    "desc": "sinonim + rombak kalimat"
+                  },
+                  {
+                    "label": "Bandingkan & atribusikan",
+                    "desc": "makna sama, sebut sumbernya"
+                  }
+                ]
+              },
+              "caption": "Parafrase tetap wajib menyebut sumber; mengubah kata tidak menghapus kewajiban atribusi."
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi parafrase yang tepat: \"Harga cabai naik karena pasokan berkurang\" → \"Berkurangnya pasokan ___ kenaikan harga cabai.\"",
+              "feedback": "Struktur dibalik sebab-akibatnya: berkurangnya pasokan menyebabkan/memicu kenaikan harga.",
+              "options": [
+                "disebabkan",
+                "menyebabkan",
+                "meskipun",
+                "sehingga"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Memparafrasekan kalimat",
+              "steps": [
+                {
+                  "label": "Kenali gagasan intinya",
+                  "body": "\"Pemerintah menaikkan tarif angkutan untuk menutup biaya operasional\": pelaku, tindakan, tujuan."
+                },
+                {
+                  "label": "Ubah struktur",
+                  "body": "Pasifkan: \"Tarif angkutan dinaikkan pemerintah guna menutup biaya operasional.\""
+                },
+                {
+                  "label": "Ganti kata kunci",
+                  "body": "\"Biaya operasional ditutup lewat kenaikan tarif angkutan oleh pemerintah.\" Makna sama, susunan baru."
+                }
+              ],
+              "coba": {
+                "prompt": "Parafrase terbaik dari \"Siswa dilarang membawa gawai ke ruang ujian\" adalah …",
+                "options": [
+                  "Siswa dilarang membawa gawai ke ruang ujian.",
+                  "Peserta ujian tidak diperkenankan membawa telepon genggam ke dalam ruangan.",
+                  "Siswa boleh membawa gawai asal mati.",
+                  "Gawai dilarang siswa ke ruang ujian."
+                ],
+                "answerIndex": 1,
+                "feedback": "Kata dan struktur berubah, makna larangan tetap sama."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Atribusi dan plagiarisme",
+              "body": "Meminjam tangga tetangga itu wajar asal dikembalikan dan pemiliknya disebut; mengaku tangga itu milik sendiri yang tidak wajar. Mengutip langsung memakai tanda petik dan menyebut sumber; memparafrase tetap menyebut sumber karena gagasannya milik penulis asal. Menyalin struktur dan frasa khas dengan ganti kata seperlunya adalah **plagiarisme mosaik**."
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Susun langkah membuat ringkasan yang benar:",
+              "feedback": "Baca utuh, tandai ide pokok, buang rincian, tulis ulang padat, periksa kesetiaan isi.",
+              "items": [
+                "Baca teks secara utuh",
+                "Tandai ide pokok tiap paragraf",
+                "Buang contoh dan rincian pendukung",
+                "Tulis ulang secara padat dengan kata sendiri",
+                "Periksa kembali kesetiaan pada isi asal"
+              ]
             }
           ],
           "microChecks": [
             {
               "afterBlock": 0,
-              "prompt": "Bentuk baku dari kata yang berarti tempat menjual obat adalah …",
+              "prompt": "Ringkasan mempertahankan …",
               "options": [
-                "apotik",
-                "apotek",
-                "aphotek",
-                "apotick"
+                "semua contoh",
+                "isi pokok dan urutan gagasan",
+                "pendapat peringkas",
+                "kalimat persis aslinya"
               ],
               "answerIndex": 1,
-              "feedback": "KBBI mencatat apotek sebagai bentuk baku."
+              "feedback": "Ringkasan padat tetapi setia: pokok dan urutan dipertahankan."
             },
             {
-              "afterBlock": 2,
-              "prompt": "Kalimat dengan diksi yang tepat adalah …",
+              "afterBlock": 3,
+              "prompt": "Parafrase tanpa menyebut sumber termasuk …",
               "options": [
-                "Gara-gara rajin belajar, ia menjadi juara.",
-                "Berkat rajin belajar, ia menjadi juara.",
-                "Akibat rajin belajar, ia menjadi juara kelas.",
-                "Penyebab rajin belajar, ia menjadi juara."
+                "kutipan langsung",
+                "plagiarisme",
+                "ringkasan",
+                "ikhtisar"
               ],
               "answerIndex": 1,
-              "feedback": "berkat bernada positif dan cocok untuk hasil yang baik."
+              "feedback": "Gagasan orang lain tetap wajib diatribusikan meski kata-katanya diubah."
             }
           ],
-          "videoSources": [
-            {
-              "title": "Kilas Bahasa Indonesia - Kata Baku dan Tidak Baku",
-              "channel": "Balai Bahasa Provinsi Lampung",
-              "url": "https://www.youtube.com/watch?v=qKCLHPPh_W4",
-              "durationSec": 394,
-              "concepts": "Kata baku sebagai tolok ukur kesepakatan KBBI dan contoh jebakan seperti Sumatra, sprei, diskotek, fondasi, serta embus."
-            },
-            {
-              "title": "Detektif Bahasa: Istilah dan Kata Baku dalam Bahasa Indonesia",
-              "channel": "Balai Bahasa Provinsi NTT",
-              "url": "https://www.youtube.com/watch?v=b5Yv5gcRD7w",
-              "durationSec": 265,
-              "concepts": "Pilihan bentuk baku impor, kaus, dan memesona, dengan bentuk kedaluwarsa dan cendera mata yang dicek silang ke KBBI."
-            }
-          ],
+          "videoSources": [],
           "bank": [
             {
-              "id": "bi-baku-01",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti tempat meracik dan menjual obat adalah …",
+              "id": "bi-ringkasan-x01",
+              "topic": "ringkasan",
+              "stem": "Ringkasan yang baik ditandai oleh …",
               "options": [
-                "apotek",
-                "apotik",
-                "apothek",
-                "apoteek",
-                "apotike"
-              ],
-              "key": 0,
-              "explain": "KBBI mencatat apotek sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"apotek\""
-            },
-            {
-              "id": "bi-baku-02",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti surat tanda tamat belajar adalah …",
-              "options": [
-                "ijasah",
-                "ijazah",
-                "ijazat",
-                "izajah",
-                "ijasat"
+                "memuat semua contoh teks asal",
+                "padat, setia pada isi pokok, dan memakai kata sendiri",
+                "menambahkan pendapat peringkas",
+                "menyalin kalimat terpenting persis aslinya",
+                "lebih panjang dari teks asal"
               ],
               "key": 1,
-              "explain": "KBBI mencatat ijazah sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"ijazah\""
+              "explain": "Ringkasan mempertahankan isi pokok secara padat dengan kata sendiri.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema ringkasan"
             },
             {
-              "id": "bi-baku-03",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti pembagian waktu berdasarkan rencana urutan kerja adalah …",
+              "id": "bi-ringkasan-x02",
+              "topic": "ringkasan",
+              "stem": "Yang dibuang ketika meringkas teks adalah …",
               "options": [
-                "jadual",
-                "jaduwal",
-                "jadwal",
-                "jadhwal",
-                "jadwaal"
+                "ide pokok tiap paragraf",
+                "simpulan penulis",
+                "contoh, ilustrasi, dan rincian pendukung",
+                "urutan gagasan",
+                "gagasan utama"
               ],
               "key": 2,
-              "explain": "KBBI mencatat jadwal sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"jadwal\""
+              "explain": "Contoh dan rincian pendukung dibuang; pokok dan urutan dipertahankan.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema meringkas"
             },
             {
-              "id": "bi-baku-04",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti tingkat baik buruknya sesuatu; mutu adalah …",
+              "id": "bi-ringkasan-x03",
+              "topic": "parafrase",
+              "stem": "Parafrase yang benar dilakukan dengan cara …",
               "options": [
-                "kwalitas",
-                "qualitas",
-                "koalitas",
-                "kualitas",
-                "kualiti"
+                "mengganti satu kata dengan sinonimnya",
+                "menyalin lalu memberi tanda petik",
+                "menambah pendapat pribadi",
+                "mengubah kata dan struktur kalimat tanpa mengubah makna",
+                "memperpendek tanpa mengubah kata"
               ],
               "key": 3,
-              "explain": "KBBI mencatat kualitas sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"kualitas\""
+              "explain": "Parafrase mengubah kata sekaligus struktur, makna tetap sama.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema parafrase"
             },
             {
-              "id": "bi-baku-05",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti akibat yang kurang menyenangkan dari suatu perbuatan adalah …",
+              "id": "bi-ringkasan-x04",
+              "topic": "parafrase",
+              "stem": "Parafrase terbaik dari \"Pemerintah menaikkan tarif angkutan\" adalah …",
               "options": [
-                "resiko",
-                "riziko",
-                "resikoh",
-                "risikoh",
-                "risiko"
+                "Pemerintah menaikkan tarif angkutan.",
+                "Pemerintah menurunkan tarif angkutan.",
+                "Tarif angkutan pemerintah naikkan.",
+                "Angkutan menaikkan tarif pemerintah.",
+                "Tarif angkutan dinaikkan oleh pemerintah."
               ],
               "key": 4,
-              "explain": "KBBI mencatat risiko sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"risiko\""
+              "explain": "Mengubah aktif menjadi pasif adalah teknik parafrase; makna tetap sama.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema parafrase"
             },
             {
-              "id": "bi-baku-06",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti pengetahuan dan kepandaian membuat sesuatu adalah …",
+              "id": "bi-ringkasan-x05",
+              "topic": "atribusi",
+              "stem": "Memparafrasekan gagasan penulis lain tetap wajib …",
               "options": [
-                "teknik",
-                "tehnik",
-                "technik",
-                "tekhnik",
-                "techniek"
+                "menyebut sumbernya",
+                "memakai tanda petik",
+                "meminta izin tertulis selalu",
+                "mengubah maknanya",
+                "menulisnya miring"
               ],
               "key": 0,
-              "explain": "KBBI mencatat teknik sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"teknik\""
+              "explain": "Gagasan tetap milik penulis asal sehingga atribusi wajib; tanda petik hanya untuk kutipan langsung.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda petik"
             },
             {
-              "id": "bi-baku-07",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti penyelidikan terhadap suatu peristiwa untuk mengetahui keadaan sebenarnya adalah …",
+              "id": "bi-ringkasan-x06",
+              "topic": "plagiarisme",
+              "stem": "Menyalin struktur dan frasa khas teks asal dengan mengganti beberapa kata disebut …",
               "options": [
-                "analisa",
-                "analisis",
-                "analise",
-                "analizis",
-                "analises"
+                "parafrase",
+                "plagiarisme mosaik",
+                "ringkasan",
+                "kutipan tidak langsung",
+                "ikhtisar"
               ],
               "key": 1,
-              "explain": "KBBI mencatat analisis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"analisis\""
+              "explain": "Jiplakan yang disamarkan dengan ganti kata seperlunya adalah plagiarisme mosaik.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema plagiarisme"
             },
             {
-              "id": "bi-baku-08",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti paduan berbagai pengertian atau hal sehingga menjadi kesatuan yang selaras adalah …",
+              "id": "bi-ringkasan-x07",
+              "topic": "kutipan",
+              "stem": "Kutipan langsung ditandai dengan …",
               "options": [
-                "sintesa",
-                "syntesis",
-                "sintesis",
-                "sintese",
-                "sinthesis"
+                "huruf miring saja",
+                "tanda kurung saja",
+                "tanda petik dan penyebutan sumber",
+                "huruf kapital semua",
+                "tanda pisah"
               ],
               "key": 2,
-              "explain": "KBBI mencatat sintesis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sintesis\""
+              "explain": "Kutipan langsung diapit tanda petik dan sumbernya disebut.",
+              "source": "EYD Edisi V (Badan Pengembangan dan Pembinaan Bahasa, 2022) — tanda petik"
             },
             {
-              "id": "bi-baku-09",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti urutan tingkatan atau jenjang jabatan adalah …",
+              "id": "bi-ringkasan-x08",
+              "topic": "ringkasan",
+              "stem": "Langkah pertama membuat ringkasan adalah …",
               "options": [
-                "hirarki",
-                "hierarkhi",
-                "hiyerarki",
-                "hierarki",
-                "herarki"
+                "menulis ulang kalimat pertama",
+                "membuang paragraf terakhir",
+                "menghitung jumlah kata",
+                "membaca teks secara utuh dan menentukan ide pokoknya",
+                "mengganti kata sulit"
               ],
               "key": 3,
-              "explain": "KBBI mencatat hierarki sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"hierarki\""
+              "explain": "Pemahaman utuh dan ide pokok mendahului penulisan ringkasan.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema ringkasan"
             },
             {
-              "id": "bi-baku-10",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti nyata; benar-benar ada adalah …",
+              "id": "bi-ringkasan-x09",
+              "topic": "parafrase",
+              "stem": "Mengubah \"karena pasokan berkurang, harga naik\" menjadi \"berkurangnya pasokan menyebabkan kenaikan harga\" adalah teknik parafrase berupa …",
               "options": [
-                "kongkrit",
-                "konkrit",
-                "concret",
-                "kongkret",
-                "konkret"
+                "menambah data baru",
+                "mengutip langsung",
+                "membuang gagasan",
+                "mengganti topik",
+                "mengubah struktur kalimat"
               ],
               "key": 4,
-              "explain": "KBBI mencatat konkret sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"konkret\""
+              "explain": "Struktur sebab-akibat dirombak tanpa mengubah makna.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema parafrase"
             },
             {
-              "id": "bi-baku-11",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti berdasarkan teori; menurut teori adalah …",
+              "id": "bi-ringkasan-x10",
+              "topic": "ringkasan",
+              "stem": "Ringkasan tidak boleh …",
               "options": [
-                "teoretis",
-                "teoritis",
-                "theoretis",
-                "teoritik",
-                "teoretik"
+                "mengubah simpulan teks asal",
+                "memakai kata sendiri",
+                "membuang contoh",
+                "mempertahankan urutan gagasan",
+                "lebih pendek dari teks asal"
               ],
               "key": 0,
-              "explain": "KBBI mencatat teoretis sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"teoretis\""
+              "explain": "Kesetiaan pada isi dan simpulan penulis adalah syarat ringkasan.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema ringkasan"
             },
             {
-              "id": "bi-baku-12",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti keaktifan; kegiatan adalah …",
+              "id": "bi-ringkasan-x11",
+              "topic": "kata kunci",
+              "stem": "Kata kunci dalam teks membantu peringkas untuk …",
               "options": [
-                "aktifitas",
-                "aktivitas",
-                "aktipitas",
-                "aktiviti",
-                "aktifiti"
+                "menghitung panjang teks",
+                "menemukan gagasan yang paling sering ditekankan penulis",
+                "mengganti semua kata",
+                "menentukan ejaan baku",
+                "membuat judul baru"
               ],
               "key": 1,
-              "explain": "KBBI mencatat aktivitas sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"aktivitas\""
+              "explain": "Kata kunci yang berulang menandai fokus gagasan penulis.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema kata kunci"
             },
             {
-              "id": "bi-baku-13",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti pernyataan mengabulkan; persetujuan membolehkan adalah …",
+              "id": "bi-ringkasan-x12",
+              "topic": "parafrase",
+              "stem": "Parafrase terbaik dari \"Siswa wajib mengikuti upacara\" adalah …",
               "options": [
-                "ijin",
-                "izjin",
-                "izin",
-                "idzin",
-                "idjin"
+                "Siswa wajib mengikuti upacara.",
+                "Siswa boleh mengikuti upacara.",
+                "Peserta didik harus menghadiri upacara.",
+                "Upacara wajib mengikuti siswa.",
+                "Siswa wajib upacara mengikuti."
               ],
               "key": 2,
-              "explain": "KBBI mencatat izin sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"izin\""
-            },
-            {
-              "id": "bi-baku-14",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti ajaran atau pelajaran baik; anjuran adalah …",
-              "options": [
-                "nasehat",
-                "nasiha",
-                "naseha",
-                "nasihat",
-                "nasiehat"
-              ],
-              "key": 3,
-              "explain": "KBBI mencatat nasihat sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"nasihat\""
-            },
-            {
-              "id": "bi-baku-15",
-              "topic": "kata baku",
-              "stem": "Bentuk baku kata yang berarti pelaksanaan secara nyata apa yang disebut dalam teori adalah …",
-              "options": [
-                "praktek",
-                "practik",
-                "praktiek",
-                "prakteik",
-                "praktik"
-              ],
-              "key": 4,
-              "explain": "KBBI mencatat praktik sebagai bentuk baku. Bentuk lain dalam opsi adalah bentuk tidak baku atau salah eja.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"praktik\""
-            },
-            {
-              "id": "bi-baku-16",
-              "topic": "diksi",
-              "stem": "Kalimat dengan pilihan kata yang paling tepat adalah …",
-              "options": [
-                "Berkat ketekunannya, usaha itu akhirnya berhasil.",
-                "Gara-gara ketekunannya, usaha itu akhirnya berhasil.",
-                "Akibat ketekunannya, usaha itu akhirnya berhasil.",
-                "Penyebab ketekunannya, usaha itu akhirnya berhasil.",
-                "Oleh ketekunannya, usaha itu akhirnya berhasil."
-              ],
-              "key": 0,
-              "explain": "berkat dipakai untuk sebab yang hasilnya baik. gara-gara dan akibat lazim bernada negatif.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"berkat\""
-            },
-            {
-              "id": "bi-baku-17",
-              "topic": "diksi",
-              "stem": "Kata yang berarti melihat dengan tajam ke samping adalah …",
-              "options": [
-                "menatap",
-                "melirik",
-                "mengintip",
-                "memelototi",
-                "mengawasi"
-              ],
-              "key": 1,
-              "explain": "KBBI mengartikan melirik sebagai melihat dengan tajam ke samping. Mengintip berarti melihat melalui celah atau lubang kecil.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"melirik\""
-            },
-            {
-              "id": "bi-baku-18",
-              "topic": "diksi",
-              "stem": "Pasangan kata yang tepat maknanya adalah …",
-              "options": [
-                "sebab menunjukkan hasil, akibat menunjukkan alasan",
-                "sebab dan akibat selalu dapat dipertukarkan",
-                "sebab menunjukkan alasan, akibat menunjukkan hasil",
-                "akibat menunjukkan alasan yang baik",
-                "sebab menunjukkan hasil yang buruk"
-              ],
-              "key": 2,
-              "explain": "sebab adalah hal yang menimbulkan sesuatu, sedangkan akibat adalah hasil atau kesudahan dari sebab.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sebab\" dan \"akibat\""
-            },
-            {
-              "id": "bi-baku-19",
-              "topic": "kata baku",
-              "stem": "Penulisan ungkapan yang baku adalah …",
-              "options": [
-                "Silahkan masuk, terimakasih.",
-                "Silakan masuk, terimakasih.",
-                "Silahkan masuk, terima kasih.",
-                "Silakan masuk, terima kasih.",
-                "Silakan masuk, terima-kasih."
-              ],
-              "key": 3,
-              "explain": "silakan adalah bentuk baku dan terima kasih ditulis terpisah sebagai gabungan kata.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"silakan\" dan \"terima kasih\""
-            },
-            {
-              "id": "bi-baku-20",
-              "topic": "kata serapan",
-              "stem": "Kelompok kata serapan yang semuanya baku adalah …",
-              "options": [
-                "sistim, metoda, standard, frekwensi",
-                "sistem, metoda, standar, frekwensi",
-                "sistim, metode, standard, frekuensi",
-                "sistem, metode, standard, frekwensi",
-                "sistem, metode, standar, frekuensi"
-              ],
-              "key": 4,
-              "explain": "Bentuk baku menurut KBBI adalah sistem, metode, standar, dan frekuensi.",
-              "source": "KBBI Daring (Badan Pengembangan dan Pembinaan Bahasa), entri \"sistem\", \"metode\", \"standar\", \"frekuensi\""
+              "explain": "Sinonim dan struktur berubah, makna kewajiban tetap sama.",
+              "source": "KBBI daring (Badan Pengembangan dan Pembinaan Bahasa) — lema parafrase"
             }
           ]
         }

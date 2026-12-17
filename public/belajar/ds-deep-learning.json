@@ -5,69 +5,159 @@
   "desc": "Cara jaringan saraf belajar lewat gradien, arsitektur attention dan model generatif, lalu penerapannya pada gambar: konvolusi, deteksi, segmentasi, dan tantangan dunia nyata.",
   "icon": "🧠",
   "color": "#7c5cfc",
-  "version": 1,
+  "version": 2,
   "units": [
     {
       "id": "ds-deep-learning-unit-1",
-      "title": "Deep Learning & Computer Vision",
+      "title": "Fondasi Deep Learning",
       "lessons": [
         {
-          "id": "ds-dl-deep-learning",
-          "title": "Deep Learning: Cara Jaringan Saraf Belajar",
-          "goal": "Menjelaskan aktivasi, backpropagation, optimizer, regularisasi, attention, dan model generatif, serta memilih teknik yang tepat saat training bermasalah.",
+          "id": "ds-dl-neural-network",
+          "title": "Neuron & Aktivasi: Bata Dasar Jaringan Saraf",
+          "goal": "Menghitung keluaran satu neuron, menjelaskan peran aktivasi nonlinier, dan membaca softmax sebagai probabilitas kelas.",
           "blocks": [
             {
-              "heading": "Neuron, aktivasi, dan softmax",
-              "body": "Seperti warung menimbang tiap pesanan menurut porsinya, memotong yang tak masuk akal jadi nol, lalu membagi keyakinan ke semua menu; bedanya, yang ditimbang angka. Satu neuron menghitung **jumlah berbobot** dari inputnya ditambah bias, lalu melewatkannya ke fungsi aktivasi. Tanpa aktivasi nonlinier seperti ==ReLU==, tumpukan lapisan sedalam apa pun runtuh menjadi satu persamaan lurus, sehingga batas keputusan melengkung tidak pernah terbentuk. Di lapisan akhir klasifikasi, **softmax** mengubah skor mentah tiap kelas menjadi probabilitas yang jumlahnya satu. Skor terbesar mendapat probabilitas tertinggi, tetapi softmax juga memberi tahu seberapa yakin model dibandingkan kelas lain, bukan sekadar siapa pemenangnya.",
-              "example": "ReLU meneruskan nilai positif apa adanya dan memotong nilai negatif menjadi nol; tekukan sederhana inilah yang membuat jaringan dalam mampu membentuk pola rumit."
+              "type": "teks",
+              "heading": "Neuron: timbangan kecil yang bisa belajar",
+              "body": "Seperti warung menimbang tiap pesanan menurut porsinya, neuron menimbang tiap masukan menurut pentingnya. Neuron menghitung **jumlah berbobot** z = w₁x₁ + w₂x₂ + … + b, dengan **bobot** w sebagai pengatur pengaruh dan **bias** b sebagai geseran awal. Banyak neuron disusun berlapis: lapisan awal menangkap pola sederhana, lapisan berikutnya menggabungkannya menjadi pola yang lebih bermakna."
             },
             {
-              "heading": "Loss, backpropagation, dan optimizer",
-              "body": "Mirip belajar masak rendang: cicipi, nilai seberapa meleset rasanya, telusuri bumbu mana paling bersalah, lalu ubah sedikit demi sedikit tanpa berbelok zig-zag. Training dimulai dari **loss** yang mengukur kesalahan, misalnya cross-entropy yang menghukum keras keyakinan salah pada kelas benar. **Backpropagation** memakai aturan rantai untuk membagi tanggung jawab kesalahan itu ke setiap bobot, menghasilkan gradien: arah menaikkan loss paling curam. Optimizer lalu melangkah berlawanan arah gradien. ==Momentum== mengakumulasi arah langkah agar tidak zig-zag di lembah sempit, sedangkan **Adam** menyesuaikan ukuran langkah per parameter dari riwayat gradiennya, sehingga parameter yang jarang berubah bisa melangkah lebih berani.",
-              "example": "Jika model yakin 99 persen pada kelas yang salah, cross-entropy jauh lebih besar daripada jika ia ragu-ragu; hukuman itu mendorong koreksi besar."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: satu neuron dihitung tangan",
+              "steps": [
+                {
+                  "label": "1 · Tulis masukan dan bobot",
+                  "body": "x = [2, −1], w = [0,5, 1,5], bias b = 0,5."
+                },
+                {
+                  "label": "2 · Jumlah berbobot",
+                  "body": "z = 2×0,5 + (−1)×1,5 + 0,5 = 1 − 1,5 + 0,5 = 0."
+                },
+                {
+                  "label": "3 · Lewatkan aktivasi ReLU",
+                  "body": "ReLU(z) = maks(0, z), jadi ReLU(0) = 0. Masukan kedua yang negatif menenggelamkan sinyal positif pertama."
+                }
+              ],
+              "coba": {
+                "prompt": "Bila bias diganti menjadi 1,5, berapa keluaran ReLU-nya?",
+                "options": [
+                  "0",
+                  "1",
+                  "2",
+                  "−1"
+                ],
+                "answerIndex": 1,
+                "feedback": "z = 1 − 1,5 + 1,5 = 1, dan ReLU(1) = 1."
+              }
             },
             {
-              "heading": "Menjaga training tetap stabil dan tidak menghafal",
-              "body": "Seperti guru menjaga suara murid barisan belakang tetap terdengar, sesekali menutup sebagian buku agar murid paham pola, bukan sekadar menghafal jawaban. Gradien yang dikalikan berulang antarlapisan bisa mengecil sampai hilang (**vanishing gradient**) atau meledak; inisialisasi Xavier/Kaiming dan **batch normalization** menjaga skala aktivasi tetap sehat. Untuk melawan hafalan, **dropout** mematikan neuron acak saat training, **weight decay** menghukum bobot besar, dan label smoothing melunakkan target agar model tidak overconfident. Jadwal learning rate dengan warmup menaikkan langkah perlahan di awal. Pada data timpang, ==focal loss== menurunkan bobot contoh mudah agar fokus berpindah ke contoh sulit yang langka.",
-              "example": "Batch normalization dengan batch terlalu kecil berbahaya: statistik rata-rata dan variansnya berisik, sehingga normalisasi justru mengacaukan training."
-            },
-            {
-              "heading": "Attention, sekuens, dan model generatif",
-              "body": "Seperti ikut obrolan warung kopi, kamu menangkap kata kunci yang nyambung, mengingat konteks lama, lalu sesekali mengarang cerita baru dari pola yang didengar. RNN memproses sekuens berurutan sehingga gradien melemah untuk jarak jauh; gerbang **LSTM/GRU** menjaga informasi lama tetap mengalir. Transformer menggantinya dengan **attention**: tiap token membuat query, key, dan value, lalu mengambil informasi dari token yang relevan, dibantu positional encoding karena attention sendiri tidak tahu urutan. Embedding kata menempatkan makna serupa berdekatan. Di sisi generatif, VAE belajar ruang laten berdistribusi, GAN mempertemukan generator melawan discriminator, dan ==diffusion== belajar membalik proses penambahan noise bertahap. Transfer learning, pruning, distillation, quantization, dan LoRA membuat model besar bisa dipakai ulang dan dihemat.",
-              "example": "Pada kalimat 'bank sungai itu curam', attention membantu kata 'bank' mengambil konteks dari 'sungai', bukan dari kata keuangan."
-            },
-            {
-              "heading": "Pendalaman dari video",
-              "body": "Mengenali wajah teman di pasar mulai dari rambut, mata, lalu bentuk wajah utuh, dan tiap tebakan meleset membuatmu sedikit lebih peka berikutnya. Dua video 3Blue1Brown memperlihatkan jaringan sebagai ==mesin penyusun fitur bertingkat==: lapisan awal peka pada potongan kecil masukan, lapisan berikutnya menggabungkannya menjadi pola yang lebih bermakna, sampai lapisan akhir memutuskan kelas. Belajar, dalam gambaran itu, bukan sulap melainkan penurunan bertahap pada permukaan biaya: setiap contoh latih menyumbang koreksi kecil pada ribuan bobot sekaligus. Pelajaran praktisnya, arsitektur yang baik memberi struktur yang memudahkan komposisi fitur, dan data terstruktur membuat permukaan optimisasi jauh lebih ramah daripada label acak.",
-              "example": "Kenali angka tulisan tangan: goresan kecil dulu, lalu lengkungan dan loop, baru keputusan digit; hierarki yang sama muncul di CNN dan transformer."
-            }
-          ],
-          "microChecks": [
-            {
-              "afterBlock": 1,
-              "prompt": "Jaringan 50 lapisan tanpa aktivasi nonlinier pada dasarnya setara dengan apa?",
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Jaringan 50 lapisan TANPA aktivasi nonlinier pada dasarnya setara dengan apa?",
+              "feedback": "Komposisi fungsi linier tetap linier; kedalaman tanpa tekukan nonlinier tidak menambah kemampuan pola.",
               "options": [
                 "Satu persamaan lurus",
                 "Pohon keputusan dalam",
                 "Model probabilistik penuh",
                 "Jaringan yang menghafal data"
               ],
-              "answerIndex": 0,
-              "feedback": "Komposisi fungsi linier tetap linier; kedalaman tanpa tekukan nonlinier tidak menambah kemampuan pola."
+              "answerIndex": 0
             },
             {
-              "afterBlock": 3,
-              "prompt": "Gradien lapisan awal hampir nol sehingga bobotnya nyaris tidak berubah. Masalah ini disebut?",
-              "options": [
-                "Overfitting",
-                "Vanishing gradient",
-                "Mode collapse",
-                "Data leakage"
+              "type": "teks",
+              "heading": "Aktivasi: tekukan yang membuat kedalaman berguna",
+              "body": "Seperti engsel pintu yang hanya membuka satu arah, aktivasi menekuk garis lurus menjadi bentuk yang bisa menyusun batas melengkung. **ReLU** memotong nilai negatif jadi nol dan membiarkan positif lewat, sehingga gradien mengalir baik di sisi positif. **Sigmoid** dan **tanh** memampatkan keluaran ke rentang sempit dan mudah **jenuh**: di ujung rentang, perubahan masukan nyaris tak mengubah keluaran sehingga gradien mengecil."
+            },
+            {
+              "type": "visual",
+              "heading": "Aliran satu neuron sampai keputusan",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Masukan x",
+                    "desc": "angka dari data"
+                  },
+                  {
+                    "label": "Jumlah berbobot",
+                    "desc": "z = w·x + b"
+                  },
+                  {
+                    "label": "Aktivasi",
+                    "desc": "ReLU menekuk z"
+                  },
+                  {
+                    "label": "Lapisan berikut",
+                    "desc": "pola digabung"
+                  },
+                  {
+                    "label": "Softmax",
+                    "desc": "skor jadi probabilitas"
+                  }
+                ]
+              },
+              "caption": "Tiap lapisan mengulang pola yang sama: timbang, tekuk, teruskan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: softmax mengubah skor jadi peluang",
+              "steps": [
+                {
+                  "label": "1 · Skor mentah (logit)",
+                  "body": "Tiga kelas mendapat logit [1, 0, −1]."
+                },
+                {
+                  "label": "2 · Eksponensialkan",
+                  "body": "e¹ ≈ 2,718; e⁰ = 1; e⁻¹ ≈ 0,368. Jumlahnya ≈ 4,086."
+                },
+                {
+                  "label": "3 · Bagi dengan jumlah",
+                  "body": "Probabilitas ≈ [0,665; 0,245; 0,090]. Totalnya 1, dan selisih skor menentukan porsi, bukan nilai mutlaknya."
+                }
               ],
-              "answerIndex": 1,
-              "feedback": "Gradien yang menyusut berulang antarlapisan membuat lapisan awal berhenti belajar; residual, normalisasi, dan inisialisasi membantu."
+              "coba": {
+                "prompt": "Logit tiga kelas semuanya 0. Probabilitas tiap kelas?",
+                "options": [
+                  "0",
+                  "1",
+                  "1/3",
+                  "Tidak tentu"
+                ],
+                "answerIndex": 2,
+                "feedback": "e⁰ = 1 untuk tiap kelas, jumlah 3, jadi tiap kelas 1/3."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Tanpa aktivasi ____, menumpuk lapisan sedalam apa pun tetap menghasilkan fungsi linier.",
+              "feedback": "Kata kuncinya nonlinier: tekukan aktivasilah yang memberi jaringan kemampuan membentuk batas keputusan melengkung.",
+              "options": [
+                "nonlinier",
+                "probabilistik",
+                "acak",
+                "berulang"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Dari fitur kecil ke konsep utuh",
+              "body": "Mengenali wajah teman di pasar mulai dari rambut, mata, lalu bentuk wajah utuh. Jaringan bekerja serupa: lapisan awal peka pada potongan kecil masukan, lapisan berikutnya menggabungkannya menjadi **fitur** yang lebih abstrak. **Softmax** di ujung mengubah skor kelas menjadi probabilitas yang berjumlah satu, sehingga keluaran bisa dibaca sebagai keyakinan model pada tiap kelas."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: menaikkan semua logit sebesar konstanta yang sama mengubah probabilitas softmax.",
+              "feedback": "Salah. Softmax hanya peka pada selisih antarlogit; menggeser semuanya sama besar tidak mengubah porsi tiap kelas.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
             }
           ],
+          "microChecks": [],
           "videoSources": [
             {
               "title": "But what is a neural network? | Deep learning chapter 1",
@@ -75,7 +165,288 @@
               "url": "https://www.youtube.com/watch?v=aircAruvnKk",
               "durationSec": 1120,
               "concepts": "Struktur jaringan saraf, aktivasi, dan hierarki fitur dari contoh pengenalan digit."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
+              "ds-dlc-001",
+              "ds-dlc-002",
+              "ds-dlc-043"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-dl-neuron-01",
+              "topic": "hitung neuron",
+              "stem": "Masukan x = [1, 2], bobot w = [3, −1], bias 0. Nilai z sebelum aktivasi adalah ...",
+              "options": [
+                "5",
+                "−1",
+                "1",
+                "3",
+                "7"
+              ],
+              "key": 2,
+              "explain": "z = 1×3 + 2×(−1) + 0 = 1. Jumlah berbobot dihitung sebelum aktivasi diterapkan.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
             },
+            {
+              "id": "ds-dl-neuron-02",
+              "topic": "relu",
+              "stem": "Keluaran ReLU untuk masukan −4, 0, dan 3 berturut-turut adalah ...",
+              "options": [
+                "0, 0, 3",
+                "−4, 0, 3",
+                "4, 0, 3",
+                "0, 0, 0",
+                "−4, 0, 0"
+              ],
+              "key": 0,
+              "explain": "ReLU memotong nilai negatif menjadi nol dan membiarkan nilai positif lewat apa adanya.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-03",
+              "topic": "sigmoid jenuh",
+              "stem": "Kenapa sigmoid jarang dipakai di lapisan tersembunyi jaringan sangat dalam?",
+              "options": [
+                "Keluarannya selalu negatif",
+                "Tidak bisa dihitung komputer",
+                "Hanya bekerja untuk gambar",
+                "Bobotnya tidak bisa dilatih",
+                "Gradiennya mengecil saat keluaran jenuh di dekat 0 atau 1"
+              ],
+              "key": 4,
+              "explain": "Di ujung rentang sigmoid, perubahan masukan nyaris tak mengubah keluaran sehingga gradien yang mengalir mundur menjadi sangat kecil.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-04",
+              "topic": "bias",
+              "stem": "Peran bias pada satu neuron adalah ...",
+              "options": [
+                "Menentukan jumlah lapisan",
+                "Menggeser ambang aktivasi agar neuron bisa menyala meski masukan nol",
+                "Menghapus kebutuhan bobot",
+                "Menormalkan data masukan",
+                "Menghitung loss"
+              ],
+              "key": 1,
+              "explain": "Bias adalah suku konstanta pada z = w·x + b; tanpa bias, batas keputusan neuron selalu melewati titik nol.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-05",
+              "topic": "lapisan tersembunyi",
+              "stem": "Lapisan tersembunyi disebut tersembunyi karena ...",
+              "options": [
+                "Letaknya di dalam perangkat keras",
+                "Tidak menerima gradien",
+                "Tidak punya bobot",
+                "Nilai targetnya tidak diberikan langsung dalam data latih",
+                "Hanya aktif saat inferensi"
+              ],
+              "key": 3,
+              "explain": "Data hanya memberi masukan dan keluaran akhir; representasi lapisan tengah harus ditemukan sendiri oleh proses training.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-06",
+              "topic": "softmax selisih",
+              "stem": "Dua model memberi logit [10, 9] dan [1, 0] untuk dua kelas. Probabilitas softmax keduanya ...",
+              "options": [
+                "Model pertama jauh lebih yakin",
+                "Model kedua lebih yakin",
+                "Sama, karena selisih logitnya sama",
+                "Keduanya 0,5 dan 0,5",
+                "Tidak dapat dibandingkan"
+              ],
+              "key": 2,
+              "explain": "Softmax hanya peka pada selisih antarlogit; menggeser semua logit sama besar tidak mengubah probabilitas.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-07",
+              "topic": "dead relu",
+              "stem": "Neuron ReLU yang selalu mengeluarkan nol untuk semua data latih disebut bermasalah karena ...",
+              "options": [
+                "Gradiennya nol sehingga bobotnya berhenti belajar",
+                "Keluarannya terlalu besar",
+                "Ia menghabiskan memori",
+                "Ia mengubah label data",
+                "Softmax menjadi tidak valid"
+              ],
+              "key": 0,
+              "explain": "Di wilayah negatif turunan ReLU nol; neuron yang terjebak di sana tidak menerima sinyal perbaikan.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-08",
+              "topic": "kapasitas vs generalisasi",
+              "stem": "Menambah lebar jaringan tanpa menambah data paling berisiko menyebabkan ...",
+              "options": [
+                "Loss latih naik selamanya",
+                "Tokenisasi berubah",
+                "Gradien selalu nol",
+                "Inferensi mustahil",
+                "Menghafal data latih dan gagal di data baru"
+              ],
+              "key": 4,
+              "explain": "Kapasitas besar dengan data sedikit memudahkan overfitting; regularisasi dan data tambahan adalah penawarnya.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-neuron-09",
+              "topic": "fitur bertingkat",
+              "stem": "Urutan fitur yang lazim dipelajari lapisan awal ke dalam pada pengenalan gambar adalah ...",
+              "options": [
+                "Objek utuh, bagian, tekstur, tepi",
+                "Tepi, tekstur, bagian objek, objek utuh",
+                "Warna saja di semua lapisan",
+                "Label, lalu piksel",
+                "Noise, lalu label acak"
+              ],
+              "key": 1,
+              "explain": "Representasi bertingkat menyusun pola sederhana menjadi konsep yang makin abstrak.",
+              "source": "Stanford CS231n, Convolutional Neural Networks for Visual Recognition"
+            }
+          ]
+        },
+        {
+          "id": "ds-dl-training",
+          "title": "Training: Loss, Backpropagation & Gradient Descent",
+          "goal": "Menjelaskan siklus forward–loss–backward–update, menghitung satu langkah gradient descent, dan memprediksi akibat learning rate yang salah.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Loss: angka tunggal untuk rasa meleset",
+              "body": "Mirip belajar masak rendang: cicipi, nilai seberapa meleset rasanya, lalu ubah bumbu sedikit demi sedikit. **Loss** mengukur kesalahan prediksi dalam satu angka; untuk klasifikasi, **cross-entropy** menghukum keras keyakinan yang salah pada kelas benar. Training adalah usaha berulang menurunkan loss dengan menggeser jutaan bobot ke arah yang tepat."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: satu langkah gradient descent",
+              "steps": [
+                {
+                  "label": "1 · Fungsi dan titik awal",
+                  "body": "Loss L = (w − 1)², bobot awal w = 3, jadi L = 4. Target terbaik w = 1."
+                },
+                {
+                  "label": "2 · Gradien",
+                  "body": "Turunan dL/dw = 2(w − 1) = 2×2 = 4. Gradien positif berarti menaikkan w menaikkan loss."
+                },
+                {
+                  "label": "3 · Langkah turun",
+                  "body": "Dengan learning rate 0,1: w baru = 3 − 0,1×4 = 2,6. Loss baru = (1,6)² = 2,56, turun dari 4."
+                }
+              ],
+              "coba": {
+                "prompt": "Dari w = 3 yang sama, learning rate 1,1 menghasilkan w baru berapa?",
+                "options": [
+                  "2,6",
+                  "−1,4",
+                  "0,6",
+                  "3,0"
+                ],
+                "answerIndex": 1,
+                "feedback": "w = 3 − 1,1×4 = −1,4; loss naik jadi 5,76, langkahnya melompat terlalu jauh."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Loss training turun mulus tetapi loss validasi mulai naik. Diagnosis paling mungkin?",
+              "feedback": "Model mulai menghafal data latih (overfitting); pola yang dipelajari tidak lagi menggeneralisasi ke data baru.",
+              "options": [
+                "Overfitting",
+                "Learning rate nol",
+                "Data validasi bocor ke training",
+                "Aktivasi terlalu nonlinier"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Backpropagation: menelusuri siapa paling bersalah",
+              "body": "Seperti menelusuri rantai bumbu mana yang membuat rendang meleset, backpropagation menelusuri sumbangan tiap bobot terhadap kesalahan. **Backpropagation** memakai **aturan rantai** untuk menghitung gradien loss terhadap semua bobot dalam satu sapuan mundur, jauh lebih murah daripada mencoba mengubah bobot satu per satu. Ia hanya menghitung gradien; **optimizer** yang memutuskan langkah perubahannya."
+            },
+            {
+              "type": "visual",
+              "heading": "Geser learning rate, rasakan akibatnya",
+              "visual": {
+                "kind": "slider",
+                "model": "gradient-lr",
+                "param": {
+                  "label": "Learning rate",
+                  "min": 0,
+                  "max": 1.2,
+                  "step": 0.05,
+                  "initial": 0.1
+                },
+                "note": "Terlalu kecil: turun lambat. Pas: turun mulus. Terlalu besar: melompat melewati lembah dan loss bisa meledak."
+              },
+              "caption": "Satu parameter kecil menentukan apakah training merangkak, berjalan, atau terjun."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: kenapa inisialisasi dan skala gradien penting",
+              "steps": [
+                {
+                  "label": "1 · Gradien dikalikan berulang",
+                  "body": "Di jaringan dalam, gradien melewati banyak lapisan. Faktor 0,5 per lapisan selama 10 lapisan menyisakan 0,5¹⁰ ≈ 0,001."
+                },
+                {
+                  "label": "2 · Dua kegagalan",
+                  "body": "Faktor di bawah 1 membuat gradien **vanishing** (hilang); di atas 1 membuatnya **exploding** (meledak)."
+                },
+                {
+                  "label": "3 · Penawarnya",
+                  "body": "Inisialisasi **Xavier/Kaiming** menjaga varians aktivasi dan gradien tetap wajar antarlapisan sejak awal."
+                }
+              ],
+              "coba": {
+                "prompt": "Faktor gradien 2 per lapisan selama 10 lapisan memperbesar gradien berapa kali?",
+                "options": [
+                  "20 kali",
+                  "200 kali",
+                  "1.024 kali",
+                  "10 kali"
+                ],
+                "answerIndex": 2,
+                "feedback": "2¹⁰ = 1.024; perkalian berulang itulah sumber ledakan gradien."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan siklus satu langkah training yang benar.",
+              "feedback": "Urutan baku: forward menghasilkan prediksi, loss mengukur kesalahan, backward menghitung gradien, optimizer memperbarui bobot.",
+              "items": [
+                "Forward pass: hitung prediksi",
+                "Hitung loss",
+                "Backward: hitung gradien",
+                "Optimizer memperbarui bobot"
+              ]
+            },
+            {
+              "type": "teks",
+              "heading": "Mini-batch dan jadwal learning rate",
+              "body": "Belajar dari contoh satu per satu itu berisik, menunggu semua contoh itu lambat; jalan tengahnya belajar per kelompok kecil. **Mini-batch** menyeimbangkan kestabilan estimasi gradien dan kecepatan GPU. **Learning rate** biasanya diturunkan bertahap (**schedule**) dan diawali **warmup** singkat, supaya langkah awal yang gradiennya liar tidak merusak bobot."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: backpropagation sekaligus memperbarui bobot jaringan.",
+              "feedback": "Salah. Backpropagation hanya menghitung gradien; pembaruan bobot dilakukan optimizer seperti SGD atau Adam.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [
             {
               "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
               "channel": "3Blue1Brown",
@@ -87,96 +458,468 @@
           "bankRefs": {
             "packId": "ds-deep-learning-cv",
             "qIds": [
-              "ds-dlc-001",
-              "ds-dlc-002",
               "ds-dlc-003",
               "ds-dlc-004",
+              "ds-dlc-010",
+              "ds-dlc-011",
+              "ds-dlc-047",
+              "ds-dlc-048"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-dl-training-01",
+              "topic": "hitung langkah gd",
+              "stem": "Loss L = (w − 2)², w awal 5, learning rate 0,1. Satu langkah gradient descent menghasilkan w = ...",
+              "options": [
+                "4,7",
+                "5,6",
+                "4,4",
+                "2,0",
+                "4,0"
+              ],
+              "key": 2,
+              "explain": "Gradien = 2(5 − 2) = 6; w baru = 5 − 0,1×6 = 4,4, bergerak mendekati optimum 2.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-training-02",
+              "topic": "cross-entropy",
+              "stem": "Cross-entropy menghukum paling keras keadaan apa?",
+              "options": [
+                "Yakin penuh pada kelas yang salah",
+                "Ragu di antara dua kelas",
+                "Yakin pada kelas benar",
+                "Logit semuanya nol",
+                "Probabilitas merata"
+              ],
+              "key": 0,
+              "explain": "Loss = −log peluang kelas benar; peluang kelas benar mendekati nol membuat loss membesar tanpa batas.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-training-03",
+              "topic": "mini-batch",
+              "stem": "Alasan utama memakai mini-batch, bukan seluruh dataset tiap langkah, adalah ...",
+              "options": [
+                "Gradien menjadi eksak",
+                "Loss selalu nol",
+                "Tidak perlu learning rate",
+                "Data tidak perlu diacak",
+                "Estimasi gradien cukup baik dengan komputasi paralel yang efisien"
+              ],
+              "key": 4,
+              "explain": "Mini-batch menyeimbangkan kestabilan gradien, kecepatan GPU, dan derau yang kadang membantu generalisasi.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            },
+            {
+              "id": "ds-dl-training-04",
+              "topic": "epoch vs langkah",
+              "stem": "Dataset 10.000 contoh, batch 100. Satu epoch terdiri dari berapa langkah update?",
+              "options": [
+                "10 langkah",
+                "100 langkah",
+                "1.000 langkah",
+                "10.000 langkah",
+                "1 langkah"
+              ],
+              "key": 1,
+              "explain": "10.000/100 = 100 batch, dan tiap batch memicu satu pembaruan bobot.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-training-05",
+              "topic": "gradient clipping",
+              "stem": "Gradient clipping dipakai terutama untuk mengatasi ...",
+              "options": [
+                "Overfitting label",
+                "Vocabulary terlalu besar",
+                "Pooling yang hilang",
+                "Gradien meledak yang membuat langkah update raksasa",
+                "Data tidak seimbang"
+              ],
+              "key": 3,
+              "explain": "Memotong norma gradien ke batas maksimum menjaga langkah tetap wajar, lazim pada training sekuens dan Transformer.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-training-06",
+              "topic": "warmup",
+              "stem": "Warmup learning rate di awal training berguna karena ...",
+              "options": [
+                "Model belum punya bobot",
+                "Data belum dibaca",
+                "Gradien awal masih liar sehingga langkah kecil dulu lebih aman",
+                "Loss belum terdefinisi",
+                "Optimizer belum dipilih"
+              ],
+              "key": 2,
+              "explain": "Menaikkan learning rate bertahap dari kecil mencegah langkah awal yang merusak bobot yang baru diinisialisasi.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            }
+          ]
+        },
+        {
+          "id": "ds-dl-regularisasi-optimisasi",
+          "title": "Regularisasi & Optimisasi: Stabil, Tidak Menghafal",
+          "goal": "Memilih teknik melawan overfitting dan training tidak stabil: dropout, batch normalization, weight decay, augmentasi, dan Adam.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Overfitting: hafal jawaban, gagal soal baru",
+              "body": "Seperti murid yang menghafal kunci jawaban tanpa paham pola, model bisa sempurna di data latih tetapi runtuh di data baru. **Regularisasi** adalah segala cara menahan hafalan itu: **weight decay** menghukum bobot besar, **augmentasi** memperbanyak variasi data, dan **early stopping** berhenti sebelum hafalan dimulai. Tujuannya bukan loss latih terendah, melainkan kinerja di data yang belum terlihat."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: dropout dan penskalaan inverted",
+              "steps": [
+                {
+                  "label": "1 · Saat training",
+                  "body": "**Dropout** mematikan neuron secara acak; dengan peluang buang p = 0,5, separuh neuron padam tiap langkah."
+                },
+                {
+                  "label": "2 · Kompensasi skala",
+                  "body": "Agar total sinyal tetap, neuron yang hidup diskalakan 1/(1 − p) = 1/0,5 = 2 kali (**inverted dropout**)."
+                },
+                {
+                  "label": "3 · Saat inferensi",
+                  "body": "Semua neuron menyala tanpa penskalaan, karena kompensasi sudah dilakukan saat training."
+                }
+              ],
+              "coba": {
+                "prompt": "Dropout p = 0,2 memakai faktor skala berapa saat training?",
+                "options": [
+                  "0,8",
+                  "1,25",
+                  "5",
+                  "1"
+                ],
+                "answerIndex": 1,
+                "feedback": "1/(1 − 0,2) = 1/0,8 = 1,25."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Model kecil dilatih pada data sangat sedikit, loss latih nyaris nol, akurasi uji buruk. Langkah pertama paling masuk akal?",
+              "feedback": "Gejalanya overfitting klasik: tambah regularisasi/augmentasi atau pakai transfer learning, bukan memperbesar model.",
+              "options": [
+                "Perbesar model",
+                "Tambah augmentasi dan regularisasi",
+                "Naikkan learning rate sepuluh kali",
+                "Hapus data validasi"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Batch normalization: menjaga sinyal tetap terdengar",
+              "body": "Seperti guru menjaga suara murid barisan belakang tetap terdengar, batch normalization menjaga aktivasi antarlapisan tetap berskala wajar. **Batch normalization** menormalkan aktivasi per mini-batch lalu mempelajari skala dan gesernya sendiri. Training jadi lebih stabil dan toleran terhadap learning rate besar, tetapi statistiknya sensitif pada batch yang sangat kecil dan perbedaan distribusi latih–uji."
+            },
+            {
+              "type": "visual",
+              "heading": "Dua keluarga penolong training",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Melawan menghafal (regularisasi)",
+                  "points": [
+                    "Dropout: matikan neuron acak",
+                    "Weight decay: hukum bobot besar",
+                    "Augmentasi: variasi data buatan",
+                    "Early stopping: berhenti tepat waktu"
+                  ]
+                },
+                "right": {
+                  "title": "Menstabilkan langkah (optimisasi)",
+                  "points": [
+                    "Batch normalization: skala aktivasi wajar",
+                    "Adam: langkah adaptif per bobot",
+                    "Momentum: redam zig-zag",
+                    "Warmup + schedule: atur learning rate"
+                  ]
+                }
+              },
+              "caption": "Diagnosis dulu: menghafal atau tidak stabil? Obatnya berbeda keluarga."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: batch normalization dihitung tangan",
+              "steps": [
+                {
+                  "label": "1 · Satu mini-batch",
+                  "body": "Nilai aktivasi [2, 4, 6]; rata-ratanya 4."
+                },
+                {
+                  "label": "2 · Varians dan simpangan baku",
+                  "body": "Varians = ((−2)² + 0² + 2²)/3 = 8/3 ≈ 2,67; simpangan baku ≈ 1,63."
+                },
+                {
+                  "label": "3 · Normalisasi",
+                  "body": "(x − 4)/1,63 menghasilkan ≈ [−1,22; 0; 1,22], lalu skala–geser terpelajar menyesuaikannya lagi."
+                }
+              ],
+              "coba": {
+                "prompt": "Weight decay λ = 0,01 menghukum bobot w = 3 dengan penalti (λ/2)·w² sebesar?",
+                "options": [
+                  "0,03",
+                  "0,045",
+                  "0,09",
+                  "0,3"
+                ],
+                "answerIndex": 1,
+                "feedback": "(0,01/2)×9 = 0,045; penalti membesar kuadratik mengikuti bobot."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Optimizer ____ menyesuaikan ukuran langkah tiap bobot dari rata-rata dan kuadrat gradiennya, sehingga jarang perlu penyetelan learning rate yang rumit.",
+              "feedback": "Adam menggabungkan momentum dan langkah adaptif per parameter; AdamW memisahkan weight decay dari adaptasi gradien.",
+              "options": [
+                "Adam",
+                "SGD polos",
+                "Grid search",
+                "K-means"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "visual",
+              "heading": "Geser kekuatan regularisasi",
+              "visual": {
+                "kind": "slider",
+                "model": "regularisasi",
+                "param": {
+                  "label": "Kekuatan regularisasi λ (skala ilustrasi)",
+                  "min": 0,
+                  "max": 3,
+                  "step": 0.1,
+                  "initial": 0.5
+                },
+                "note": "λ nol: bebas menghafal. λ pas: bobot terkendali. λ berlebihan: model terlalu kaku (underfitting)."
+              },
+              "caption": "Regularisasi adalah kenop, bukan saklar: yang dicari titik tengahnya."
+            },
+            {
+              "type": "teks",
+              "heading": "Adam dan kawan-kawan: langkah yang menyesuaikan diri",
+              "body": "Menuruni bukit berkabut lebih enak dengan langkah yang mengingat arah sebelumnya dan menyesuaikan pijakan tiap kaki. **Momentum** meredam zig-zag, sedangkan **Adam** menyimpan rata-rata gradien dan kuadratnya untuk memberi langkah adaptif per bobot. **AdamW** memisahkan weight decay dari adaptasi gradien agar regularisasinya bersih; inilah optimizer bawaan banyak training modern."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: dropout tetap mematikan neuron secara acak saat inferensi.",
+              "feedback": "Salah. Dropout hanya aktif saat training; saat inferensi semua neuron dipakai (dengan kompensasi skala inverted dropout).",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
               "ds-dlc-005",
               "ds-dlc-006",
               "ds-dlc-007",
               "ds-dlc-008",
               "ds-dlc-009",
-              "ds-dlc-010",
-              "ds-dlc-011",
-              "ds-dlc-012",
-              "ds-dlc-013",
-              "ds-dlc-014",
-              "ds-dlc-015",
-              "ds-dlc-016",
-              "ds-dlc-017",
               "ds-dlc-018",
               "ds-dlc-019",
-              "ds-dlc-020",
-              "ds-dlc-041",
-              "ds-dlc-042",
-              "ds-dlc-043",
-              "ds-dlc-044",
-              "ds-dlc-045",
               "ds-dlc-046",
-              "ds-dlc-047",
-              "ds-dlc-048",
-              "ds-dlc-049",
-              "ds-dlc-050"
+              "ds-dlc-050",
+              "ds-dlc-058"
             ]
-          }
-        },
+          },
+          "bank": [
+            {
+              "id": "ds-dl-reg-01",
+              "topic": "early stopping",
+              "stem": "Early stopping menghentikan training berdasarkan apa?",
+              "options": [
+                "Loss latih mencapai nol",
+                "Jumlah parameter model",
+                "Loss atau metrik validasi yang mulai memburuk",
+                "Waktu dinding semata",
+                "Ukuran batch"
+              ],
+              "key": 2,
+              "explain": "Berhenti saat kinerja validasi memburuk mencegah model melanjutkan hafalan data latih.",
+              "source": "Goodfellow, Bengio & Courville (2016), Deep Learning"
+            },
+            {
+              "id": "ds-dl-reg-02",
+              "topic": "batch kecil bn",
+              "stem": "Batch normalization menjadi tidak andal terutama ketika ...",
+              "options": [
+                "Ukuran mini-batch sangat kecil sehingga statistiknya berisik",
+                "Learning rate terlalu kecil",
+                "Model terlalu dangkal",
+                "Data berupa gambar",
+                "Dropout dimatikan"
+              ],
+              "key": 0,
+              "explain": "Rata-rata dan varians dari batch mungil adalah estimasi buruk untuk distribusi aktivasi sebenarnya.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-deep-learning-unit-2",
+      "title": "Computer Vision & Model Generatif",
+      "lessons": [
         {
-          "id": "ds-dl-computer-vision",
-          "title": "Computer Vision: Dari Piksel ke Pemahaman Scene",
-          "goal": "Menghitung konvolusi, membedakan tugas klasifikasi-deteksi-segmentasi, membaca metrik IoU dan mAP, dan memahami tantangan dunia nyata seperti domain shift.",
+          "id": "ds-dl-cnn",
+          "title": "CNN: Konvolusi, Pooling & Hierarki Fitur",
+          "goal": "Menghitung ukuran output dan parameter lapisan konvolusi, serta menjelaskan weight sharing, pooling, dan receptive field.",
           "blocks": [
             {
-              "heading": "Konvolusi: kernel kecil yang berbagi bobot",
-              "body": "Geser cetakan kue kecil yang sama ke seluruh adonan untuk menemukan bentuk serupa di mana pun, tanpa membuat cetakan baru untuk tiap sudut loyang. Lapisan konvolusi menggeser **kernel** kecil ke seluruh gambar; kernel yang sama dipakai di semua posisi sehingga pola tepi dikenali di mana pun ia muncul dengan parameter jauh lebih sedikit daripada lapisan fully connected. Ukuran output ditentukan input, kernel, padding, dan stride: ==output = (input + 2×padding − kernel) / stride + 1==. Padding menjaga informasi tepi, stride mengecilkan resolusi, dan **receptive field** adalah wilayah input yang memengaruhi satu neuron. Pooling merangkum lingkungan lokal tetapi membuang detail posisi yang persis.",
-              "example": "Input 32×32, kernel 3×3, padding 1, stride 1 menghasilkan output tetap 32×32; padding menambal penyusutan akibat kernel."
+              "type": "teks",
+              "heading": "Kernel kecil yang berbagi bobot",
+              "body": "Geser cetakan kue kecil yang sama ke seluruh adonan untuk menemukan bentuk serupa di mana pun, tanpa membuat cetakan baru tiap sudut loyang. Lapisan **konvolusi** menggeser **kernel** kecil ke seluruh gambar; kernel yang sama dipakai di semua posisi (**weight sharing**), sehingga pola tepi dikenali di mana pun dengan parameter jauh lebih sedikit daripada lapisan fully connected."
             },
             {
-              "heading": "Arsitektur: dalam, residual, dan augmentasi",
-              "body": "Seperti merenovasi rumah bertingkat dengan tangga darurat, pekerja cukup memperbaiki selisihnya saja, sambil berlatih dari foto rumah yang diputar dan dicampur. CNN klasik berkembang dari blok konvolusi seragam VGG ke **ResNet**, yang shortcut residualnya membuat lapisan cukup mempelajari koreksi terhadap identitas sehingga jaringan sangat dalam tetap bisa dilatih. Hierarki fiturnya bergerak dari tepi dan tekstur menuju bagian objek dan konsep semantik. Augmentasi seperti ==Mixup dan CutMix== mencampur gambar beserta labelnya, mengajarkan invariansi dan menghaluskan batas keputusan agar model tidak menghafal. Depthwise separable convolution memecah filter spasial dan pencampuran channel untuk model efisien seperti MobileNet.",
-              "example": "Tanpa shortcut, gradien jaringan 100 lapisan mudah hilang; dengan residual, sinyal punya jalan pintas untuk mengalir."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: ukuran output konvolusi",
+              "steps": [
+                {
+                  "label": "1 · Rumusnya",
+                  "body": "Output = (input − kernel + 2×padding)/stride + 1, dihitung per sisi."
+                },
+                {
+                  "label": "2 · Masukkan angka",
+                  "body": "Input 32×32, kernel 5×5, padding 2, stride 1: (32 − 5 + 4)/1 + 1 = 32."
+                },
+                {
+                  "label": "3 · Maknanya",
+                  "body": "Padding 2 menjaga ukuran spasial tetap 32×32 dan memberi kernel kesempatan berpusat di tepi gambar."
+                }
+              ],
+              "coba": {
+                "prompt": "Input 28×28, kernel 5×5, stride 1, tanpa padding. Ukuran outputnya?",
+                "options": [
+                  "28×28",
+                  "24×24",
+                  "23×23",
+                  "32×32"
+                ],
+                "answerIndex": 1,
+                "feedback": "(28 − 5)/1 + 1 = 24; tanpa padding kernel tak bisa berpusat di tepi."
+              }
             },
             {
-              "heading": "Deteksi dan segmentasi: di mana dan yang mana",
-              "body": "Menandai barang di foto pasar bisa sekadar menyebut ada cabai, menggambar kotak di sekelilingnya, atau mewarnai persis bentuk tiap cabai satu per satu. Klasifikasi memberi satu label per gambar, deteksi memberi kotak plus label, dan **segmentasi instans** memberi mask per objek yang dibedakan individunya. Faster R-CNN dua tahap mengusulkan region lalu mengklasifikasikannya, sedangkan YOLO satu tahap memprediksi langsung sehingga cepat. Anchor box adalah kotak acuan berbagai skala, dan **NMS** membuang kotak duplikat yang tumpang tindih. Kualitas kotak diukur **IoU**, irisan dibagi gabungan, lalu dirata-rata menjadi ==mAP== lintas kelas dan ambang. U-Net memakai skip connection untuk detail batas, DeepLab memakai konvolusi atrous untuk konteks luas, dan keypoint estimation menandai titik sendi tubuh.",
-              "example": "Dua kotak dengan IoU 0,9 hampir pasti objek yang sama; NMS menyimpan yang skornya tertinggi dan membuang sisanya."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kenapa CNN jauh lebih hemat parameter daripada MLP untuk gambar yang sama?",
+              "feedback": "Kernel kecil yang sama digeser ke semua posisi (weight sharing) dan tiap neuron hanya melihat patch lokal.",
+              "options": [
+                "Karena gambarnya diperkecil dulu",
+                "Karena kernel yang sama dipakai ulang di semua posisi",
+                "Karena tidak memakai bobot sama sekali",
+                "Karena hanya satu lapisan"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Dunia nyata: geometri, gerak, dan pergeseran domain",
-              "body": "Foto bayangan warung di genangan bisa berasal dari banyak bentuk asli, dan penjaga yang terbiasa siang hari bisa bingung saat lampu malam berubah. Gambar adalah proyeksi dunia 3D ke 2D, jadi banyak solusi 3D cocok untuk satu gambar; inilah akar kesulitan **image formation**. Feature matching mencocokkan titik khas antar gambar, optical flow menaksir gerak piksel, stereo dan depth estimation memulihkan jarak, dan SLAM memetakan lingkungan sambil melacak posisi kamera. OCR membaca teks lewat deteksi lalu pengenalan, tracking mengikuti identitas objek antarframe. Model bisa runtuh saat kamera atau cuaca berubah (**domain shift**); ==CLIP== melawan keterbatasan label dengan mencocokkan gambar dan teks sehingga kelas baru dikenali zero-shot. Super-resolution dan data wajah menuntut kehati-hatian etika biometrik: persetujuan, bias, dan privasi.",
-              "example": "Model yang akurat di foto siang hari bisa gagal total di kamera malam; akurasi leaderboard bukan bukti kesiapan deployment."
+              "type": "teks",
+              "heading": "Pooling dan receptive field",
+              "body": "Meringkas satu kampung menjadi satu angka wakil menghemat tempat, tetapi detail alamat tiap rumah hilang. **Pooling** merangkum lingkungan lokal, misalnya mengambil nilai maksimum 2×2, sehingga resolusi turun dan posisi persis jadi kurang penting. Seiring lapisan bertumpuk, **receptive field** tiap neuron membesar: ia akhirnya 'melihat' wilayah gambar yang luas meski kernelnya tetap kecil."
             },
             {
-              "heading": "Pendalaman dari video",
-              "body": "Sebelum menjahit seragam satu kelas, tukang jahit menghitung ukuran tiap potongan dulu, karena salah potong di awal membuat semua sambungan berikutnya berantakan. Kuliah CS231n Stanford menekankan bahwa CNN adalah ==tumpukan transformasi yang menjaga struktur spasial==: konvolusi dan pooling bergantian mengecilkan peta fitur sambil memperdalam maknanya, lalu kepala klasifikasi memutuskan. Tren desainnya bergerak ke filter kecil dan jaringan lebih dalam, bahkan membuang pooling dan lapisan fully connected yang boros parameter. Cara berpikir yang ditanamkan kuliah ini sangat praktis: selalu hitung ukuran output dan jumlah parameter tiap lapisan sebelum training, karena kesalahan dimensi dan ledakan parameter adalah kegagalan paling membosankan sekaligus paling sering.",
-              "example": "Sebelum training, tuliskan ukuran tensor tiap lapisan; satu baris hitungan menghemat berjam-jam debugging bentuk yang tidak cocok."
+              "type": "visual",
+              "heading": "Perjalanan gambar melewati CNN",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Piksel",
+                    "desc": "gambar mentah"
+                  },
+                  {
+                    "label": "Konvolusi awal",
+                    "desc": "tepi dan warna"
+                  },
+                  {
+                    "label": "Pooling",
+                    "desc": "resolusi turun"
+                  },
+                  {
+                    "label": "Konvolusi dalam",
+                    "desc": "bagian objek"
+                  },
+                  {
+                    "label": "Kepala klasifikasi",
+                    "desc": "label akhir"
+                  }
+                ]
+              },
+              "caption": "Hierarki fitur: dari tepi, ke tekstur, ke bagian objek, ke konsep."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: menghitung parameter satu lapisan",
+              "steps": [
+                {
+                  "label": "1 · Bentuk kernel",
+                  "body": "16 filter, tiap filter berukuran 3×3 dan melihat 3 channel masukan."
+                },
+                {
+                  "label": "2 · Bobot",
+                  "body": "16 × 3 × 3 × 3 = 432 bobot."
+                },
+                {
+                  "label": "3 · Tambah bias",
+                  "body": "Satu bias per filter: 432 + 16 = 448 parameter, berapa pun ukuran gambarnya."
+                }
+              ],
+              "coba": {
+                "prompt": "Max-pooling 2×2 stride 2 pada peta fitur 16×16 menghasilkan ukuran?",
+                "options": [
+                  "16×16",
+                  "8×8",
+                  "4×4",
+                  "14×14"
+                ],
+                "answerIndex": 1,
+                "feedback": "Tiap blok 2×2 jadi satu nilai: 16/2 = 8 per sisi."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan hierarki fitur yang dipelajari CNN dari lapisan awal ke dalam.",
+              "feedback": "Lapisan awal menangkap tepi, lalu tekstur dan bagian objek, terakhir konsep semantik utuh.",
+              "items": [
+                "Tepi dan goresan warna",
+                "Tekstur dan pola berulang",
+                "Bagian objek (mata, roda)",
+                "Konsep objek utuh"
+              ]
+            },
+            {
+              "type": "teks",
+              "heading": "Augmentasi dan transfer learning",
+              "body": "Berlatih dari foto yang diputar, digeser, dan dicampur membuat murid tidak kaget melihat variasi di ujian. **Augmentasi** seperti flip, crop, Mixup, dan CutMix mengajarkan invariansi dan mengurangi hafalan. **Transfer learning** memakai representasi dari dataset besar lalu menyesuaikan kepala atau sebagian backbone — jauh lebih hemat data daripada melatih dari nol."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: menambah stride memperbesar ukuran output konvolusi.",
+              "feedback": "Salah. Stride lebih besar berarti kernel melompat lebih jauh, sehingga output mengecil.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
             }
           ],
-          "microChecks": [
-            {
-              "afterBlock": 0,
-              "prompt": "Input 28×28, kernel 5×5, stride 1, tanpa padding. Ukuran outputnya?",
-              "options": [
-                "28×28",
-                "24×24",
-                "23×23",
-                "32×32"
-              ],
-              "answerIndex": 1,
-              "feedback": "(28 − 5)/1 + 1 = 24; tanpa padding, kernel tidak bisa berpusat di tepi."
-            },
-            {
-              "afterBlock": 2,
-              "prompt": "Tugas memberi mask terpisah untuk setiap orang dalam foto disebut?",
-              "options": [
-                "Klasifikasi gambar",
-                "Segmentasi semantik",
-                "Segmentasi instans",
-                "Deteksi kotak"
-              ],
-              "answerIndex": 2,
-              "feedback": "Segmentasi instans membedakan individu; segmentasi semantik hanya memberi kelas per piksel."
-            }
-          ],
+          "microChecks": [],
           "videoSources": [
             {
               "title": "Lecture 5 | Convolutional Neural Networks",
@@ -189,26 +932,459 @@
           "bankRefs": {
             "packId": "ds-deep-learning-cv",
             "qIds": [
+              "ds-dlc-020",
               "ds-dlc-021",
               "ds-dlc-022",
               "ds-dlc-023",
               "ds-dlc-024",
               "ds-dlc-025",
+              "ds-dlc-033",
+              "ds-dlc-034"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-dl-cnn-01",
+              "topic": "hitung parameter",
+              "stem": "Lapisan konvolusi: 8 filter 5×5, masukan 1 channel. Jumlah parameter termasuk bias adalah ...",
+              "options": [
+                "200",
+                "25",
+                "208",
+                "40",
+                "216"
+              ],
+              "key": 2,
+              "explain": "Tiap filter 5×5×1 = 25 bobot; 8 filter = 200, ditambah 8 bias = 208.",
+              "source": "Stanford CS231n, Convolutional Neural Networks for Visual Recognition"
+            },
+            {
+              "id": "ds-dl-cnn-02",
+              "topic": "padding same",
+              "stem": "Padding 'same' pada kernel 3×3 stride 1 berarti padding sebesar ...",
+              "options": [
+                "1 di tiap sisi",
+                "0",
+                "3 di tiap sisi",
+                "2 di tiap sisi",
+                "Bergantung jumlah filter"
+              ],
+              "key": 0,
+              "explain": "Kernel 3 membutuhkan satu piksel bantalan tiap sisi agar ukuran spasial output sama dengan input.",
+              "source": "Stanford CS231n, Convolutional Neural Networks for Visual Recognition"
+            },
+            {
+              "id": "ds-dl-cnn-03",
+              "topic": "receptive field",
+              "stem": "Dua lapisan konvolusi 3×3 stride 1 bertumpuk memberi receptive field efektif sebesar ...",
+              "options": [
+                "3×3",
+                "6×6",
+                "9×9",
+                "4×4",
+                "5×5"
+              ],
+              "key": 4,
+              "explain": "Lapisan kedua melihat 3×3 wilayah lapisan pertama, yang masing-masing melihat 3×3 piksel; total cakupannya 5×5.",
+              "source": "Stanford CS231n, Convolutional Neural Networks for Visual Recognition"
+            },
+            {
+              "id": "ds-dl-cnn-04",
+              "topic": "depthwise separable",
+              "stem": "Depthwise separable convolution menghemat komputasi dengan cara ...",
+              "options": [
+                "Menghapus aktivasi",
+                "Memisah filter spasial per channel dari pencampuran channel 1×1",
+                "Memperkecil gambar dulu",
+                "Memakai satu filter untuk semua tugas",
+                "Menghilangkan bias"
+              ],
+              "key": 1,
+              "explain": "Pemisahan ini memangkas parameter dan FLOPs besar-besaran, prinsip di balik MobileNet.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            }
+          ]
+        },
+        {
+          "id": "ds-dl-arsitektur-modern",
+          "title": "Arsitektur Modern: ResNet, ViT & Attention Visual",
+          "goal": "Membandingkan CNN, ResNet, dan Vision Transformer: inductive bias, kebutuhan data, dan cara menangkap relasi jarak jauh.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "ResNet: tangga darurat untuk jaringan dalam",
+              "body": "Seperti merenovasi rumah bertingkat dengan tangga darurat, pekerja cukup memperbaiki selisihnya saja. **ResNet** menambah **shortcut residual**: lapisan mempelajari koreksi F(x) terhadap masukan, keluaran = x + F(x). Bila koreksi terbaik adalah nol, lapisan tinggal meneruskan identitas, sehingga jaringan ratusan lapisan tetap bisa dilatih dan gradien punya jalan pintas."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: blok residual dihitung tangan",
+              "steps": [
+                {
+                  "label": "1 · Masukan dan koreksi",
+                  "body": "Satu nilai masukan x = 2,0; cabang konvolusi menghasilkan koreksi F(x) = −0,3."
+                },
+                {
+                  "label": "2 · Jumlahkan",
+                  "body": "Keluaran = x + F(x) = 2,0 − 0,3 = 1,7."
+                },
+                {
+                  "label": "3 · Kenapa membantu",
+                  "body": "Model belajar penyesuaian kecil dari identitas, bukan memetakan ulang seluruh sinyal dari nol."
+                }
+              ],
+              "coba": {
+                "prompt": "Bila F(x) = 0 untuk semua x, blok residual berperilaku sebagai apa?",
+                "options": [
+                  "Penghapus sinyal",
+                  "Fungsi identitas",
+                  "Pengali dua",
+                  "Softmax"
+                ],
+                "answerIndex": 1,
+                "feedback": "Keluaran = x + 0 = x; lapisan bisa 'dilewati' tanpa merusak sinyal."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Jaringan 100 lapisan tanpa shortcut akurasinya lebih buruk daripada versi 20 lapisan, bahkan di data latih. Penyebab utamanya?",
+              "feedback": "Bukan overfitting, melainkan kesulitan optimasi: gradien melemah melewati lapisan sebanyak itu; shortcut residual memperbaikinya.",
+              "options": [
+                "Overfitting parah",
+                "Kesulitan optimasi dan gradien melemah",
+                "Data latih kurang banyak",
+                "Kernel terlalu kecil"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "ViT: gambar dipotong jadi kata-kata",
+              "body": "Memotong foto menjadi ubin-ubin kecil lalu membacanya seperti kalimat membuat tiap ubin bisa menengok ubin lain sejauh apa pun. **Vision Transformer (ViT)** memotong gambar menjadi **patch**, meng-embed tiap patch sebagai token, lalu memakai Transformer standar. Ia tidak punya **inductive bias** lokalitas seperti CNN, jadi data kecil mudah overfit; dengan pretraining besar, skala data mengalahkan bias arsitektur."
+            },
+            {
+              "type": "visual",
+              "heading": "CNN vs ViT: bias bawaan melawan skala data",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "CNN",
+                  "points": [
+                    "Bias lokalitas + translasi bawaan",
+                    "Kuat dan hemat di data terbatas",
+                    "Relasi jauh dibangun bertahap",
+                    "Efisien untuk gambar besar"
+                  ]
+                },
+                "right": {
+                  "title": "ViT",
+                  "points": [
+                    "Patch jadi token, attention global",
+                    "Butuh pretraining data besar",
+                    "Relasi jarak jauh sejak lapisan awal",
+                    "Fleksibel lintas modalitas"
+                  ]
+                }
+              },
+              "caption": "Bukan soal siapa selalu menang: data dan anggaran menentukan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: menghitung token patch ViT",
+              "steps": [
+                {
+                  "label": "1 · Ukuran gambar dan patch",
+                  "body": "Gambar 224×224 dipotong patch 16×16."
+                },
+                {
+                  "label": "2 · Grid patch",
+                  "body": "224/16 = 14 patch per sisi, jadi 14 × 14 = 196 token patch."
+                },
+                {
+                  "label": "3 · Tambah token kelas",
+                  "body": "Satu token [CLS] ditambahkan untuk klasifikasi: total urutan 197 token."
+                }
+              ],
+              "coba": {
+                "prompt": "Patch diperkecil jadi 8×8 pada gambar 224×224. Jumlah token patch menjadi?",
+                "options": [
+                  "196",
+                  "392",
+                  "784",
+                  "98"
+                ],
+                "answerIndex": 2,
+                "feedback": "224/8 = 28 per sisi; 28 × 28 = 784, empat kali lipat, dan biaya attention naik kuadratik."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Attention sendiri tidak tahu urutan token, sehingga ____ harus ditambahkan agar posisi patch diketahui model.",
+              "feedback": "Positional encoding (atau embedding posisi terpelajar) memberi tahu model di mana tiap patch berada.",
+              "options": [
+                "positional encoding",
+                "dropout",
+                "pooling",
+                "weight decay"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Swin dan hibrida: jalan tengah",
+              "body": "Membatasi obrolan ke meja-meja kecil lalu menggeser susunan mejanya membuat kabar tetap menyebar ke seluruh ruangan. **Swin Transformer** membatasi attention dalam window lokal yang digeser antarlapisan dan membentuk hierarki multi-resolusi seperti piramida CNN. Hasilnya backbone yang cocok untuk deteksi dan segmentasi, menjembatani efisiensi CNN dan fleksibilitas Transformer."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: ViT selalu mengalahkan CNN, termasuk pada dataset kecil tanpa pretraining.",
+              "feedback": "Salah. Tanpa inductive bias lokalitas, ViT mudah overfit di data kecil; keunggulannya muncul pada pretraining skala besar.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
+              "ds-dlc-014",
+              "ds-dlc-015",
+              "ds-dlc-016",
+              "ds-dlc-017",
               "ds-dlc-026",
+              "ds-dlc-038",
+              "ds-dlc-041",
+              "ds-dlc-042",
+              "ds-dlc-044"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-dl-arsitektur-01",
+              "topic": "inductive bias",
+              "stem": "Inductive bias utama CNN yang tidak dimiliki ViT adalah ...",
+              "options": [
+                "Kemampuan memakai GPU",
+                "Softmax di lapisan akhir",
+                "Lokalitas dan equivariance terhadap translasi",
+                "Penggunaan bias",
+                "Training dengan gradien"
+              ],
+              "key": 2,
+              "explain": "Kernel lokal yang berbagi bobot mengandaikan pola setempat dan posisi tidak penting; ViT harus mempelajari hal itu dari data.",
+              "source": "Dosovitskiy et al. (2021), An Image is Worth 16x16 Words"
+            },
+            {
+              "id": "ds-dl-arsitektur-02",
+              "topic": "resnet dalam",
+              "stem": "Shortcut residual memungkinkan jaringan sangat dalam dilatih karena ...",
+              "options": [
+                "Gradien punya jalur langsung dan lapisan cukup belajar koreksi identitas",
+                "Parameter menjadi nol",
+                "Data latih bertambah",
+                "Kernel menjadi lebih besar",
+                "Loss tidak perlu dihitung"
+              ],
+              "key": 0,
+              "explain": "Keluaran x + F(x) membuat lapisan mudah menjadi identitas dan gradien mengalir tanpa melewati semua transformasi.",
+              "source": "He et al. (2016), Deep Residual Learning for Image Recognition"
+            },
+            {
+              "id": "ds-dl-arsitektur-03",
+              "topic": "swin window",
+              "stem": "Swin Transformer membatasi attention dalam window lokal terutama untuk ...",
+              "options": [
+                "Menghapus positional encoding",
+                "Menghindari pretraining",
+                "Memperbesar vocabulary",
+                "Menghilangkan pooling selamanya",
+                "Menjaga kompleksitas mendekati linear terhadap ukuran gambar"
+              ],
+              "key": 4,
+              "explain": "Attention global kuadratik terhadap jumlah patch; window lokal yang digeser menjaga biaya wajar sambil tetap menyebarkan informasi.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            }
+          ]
+        },
+        {
+          "id": "ds-dl-deteksi-segmentasi",
+          "title": "Deteksi & Segmentasi: IoU dan mAP",
+          "goal": "Membedakan klasifikasi, deteksi, dan segmentasi; menghitung IoU, precision–recall, dan membaca mAP dengan benar.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Apa, di mana, yang mana",
+              "body": "Menandai barang di foto pasar bisa sekadar menyebut ada cabai, menggambar kotak di sekelilingnya, atau mewarnai persis bentuk tiap cabai. **Klasifikasi** memberi satu label per gambar, **deteksi** memberi kotak plus label tiap objek, dan **segmentasi** memberi label tiap piksel. Segmentasi semantik menyamakan semua orang sebagai 'person'; segmentasi instans membedakan individunya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: menghitung IoU dua kotak",
+              "steps": [
+                {
+                  "label": "1 · Irisan dan gabungan",
+                  "body": "Kotak prediksi dan kotak acuan beririsan seluas 60 satuan; gabungan keduanya 100 satuan."
+                },
+                {
+                  "label": "2 · Bagi",
+                  "body": "**IoU** = irisan/gabungan = 60/100 = 0,6."
+                },
+                {
+                  "label": "3 · Baca ambangnya",
+                  "body": "Pada ambang IoU 0,5 deteksi ini dihitung benar (true positive); pada ambang 0,75 ia gagal."
+                }
+              ],
+              "coba": {
+                "prompt": "Irisan 30, gabungan 120. IoU-nya?",
+                "options": [
+                  "0,25",
+                  "0,4",
+                  "4",
+                  "0,75"
+                ],
+                "answerIndex": 0,
+                "feedback": "30/120 = 0,25; kotak prediksi jauh meleset dari acuan."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Model segmentasi jalan raya akurasi pikselnya 98% tetapi mIoU-nya rendah. Penjelasan paling mungkin?",
+              "feedback": "Background mendominasi piksel sehingga akurasi global menipu; mIoU merata-ratakan per kelas sehingga kelas kecil yang gagal tetap terlihat.",
+              "options": [
+                "Modelnya pasti sempurna",
+                "Kelas kecil gagal tetapi tertutup dominasi background",
+                "IoU selalu lebih kecil dari akurasi",
+                "Labelnya terlalu banyak"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Precision, recall, dan kurva di antaranya",
+              "body": "Penjaga pasar yang menandai semua orang sebagai pencuri menangkap semua pencuri, tetapi tandanya tak berguna. **Precision** mengukur berapa tanda yang benar, **recall** berapa objek asli yang tertangkap; menaikkan ambang keyakinan menaikkan precision tetapi menurunkan recall. **Average Precision (AP)** merangkum kurva precision–recall satu kelas, dan **mAP** merata-ratakannya antar kelas (dan sering antar ambang IoU)."
+            },
+            {
+              "type": "visual",
+              "heading": "mAP adalah rata-rata AP antar kelas",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Kelas A",
+                    "value": 0.8
+                  },
+                  {
+                    "label": "Kelas B",
+                    "value": 0.6
+                  },
+                  {
+                    "label": "Kelas C",
+                    "value": 0.7
+                  },
+                  {
+                    "label": "mAP",
+                    "value": 0.7
+                  }
+                ]
+              },
+              "caption": "AP 0,8 + 0,6 + 0,7 dirata-rata menjadi mAP 0,70; satu kelas lemah menarik turun keseluruhan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: precision dan recall dari hitungan",
+              "steps": [
+                {
+                  "label": "1 · Hasil deteksi",
+                  "body": "TP = 8 (benar), FP = 2 (tanda palsu), FN = 2 (terlewat)."
+                },
+                {
+                  "label": "2 · Precision",
+                  "body": "8/(8 + 2) = 0,8: delapan dari sepuluh tanda benar."
+                },
+                {
+                  "label": "3 · Recall",
+                  "body": "8/(8 + 2) = 0,8: delapan dari sepuluh objek asli tertangkap."
+                }
+              ],
+              "coba": {
+                "prompt": "AP tiga kelas 0,9; 0,6; 0,3. mAP-nya?",
+                "options": [
+                  "0,9",
+                  "0,6",
+                  "1,8",
+                  "0,3"
+                ],
+                "answerIndex": 1,
+                "feedback": "(0,9 + 0,6 + 0,3)/3 = 0,6."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan keluaran tugas vision dari paling kasar ke paling rinci.",
+              "feedback": "Klasifikasi satu label, deteksi kotak per objek, segmentasi semantik label per piksel, segmentasi instans membedakan individu.",
+              "items": [
+                "Klasifikasi: satu label gambar",
+                "Deteksi: kotak + label objek",
+                "Segmentasi semantik: label per piksel",
+                "Segmentasi instans: individu terpisah"
+              ]
+            },
+            {
+              "type": "visual",
+              "heading": "Geser ambang keyakinan deteksi",
+              "visual": {
+                "kind": "slider",
+                "model": "threshold",
+                "param": {
+                  "label": "Ambang keyakinan",
+                  "min": 0,
+                  "max": 1,
+                  "step": 0.05,
+                  "initial": 0.5
+                },
+                "note": "Ambang rendah: recall tinggi, banyak tanda palsu. Ambang tinggi: precision tinggi, banyak terlewat."
+              },
+              "caption": "Tidak ada ambang universal; biaya kesalahan menentukan titiknya."
+            },
+            {
+              "type": "teks",
+              "heading": "Dua tahap melawan satu tahap, dan dunia nyata",
+              "body": "Memeriksa pasar dengan menyaring calon lokasi dulu itu teliti tetapi lambat; menyapu sekali jalan itu cepat tetapi harus cermat. **Faster R-CNN** mengusulkan wilayah lalu mengklasifikasikannya, **YOLO** memprediksi kotak dan kelas dalam satu sapuan, dan **NMS** membuang kotak duplikat yang tumpang tindih. Di dunia nyata, **domain shift** (kamera, cuaca, populasi berubah) bisa meruntuhkan model yang hebat di dataset sumber."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: mAP yang tinggi menjamin model aman dipakai pada kamera dan cuaca yang berbeda dari data latih.",
+              "feedback": "Salah. mAP mengukur kinerja di distribusi uji; domain shift dapat meruntuhkan kinerja di kondisi baru.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
               "ds-dlc-027",
               "ds-dlc-028",
               "ds-dlc-029",
               "ds-dlc-030",
               "ds-dlc-031",
-              "ds-dlc-032",
-              "ds-dlc-033",
-              "ds-dlc-034",
               "ds-dlc-035",
               "ds-dlc-036",
               "ds-dlc-037",
-              "ds-dlc-038",
               "ds-dlc-039",
               "ds-dlc-040",
+              "ds-dlc-049",
               "ds-dlc-051",
               "ds-dlc-052",
               "ds-dlc-053",
@@ -216,11 +1392,316 @@
               "ds-dlc-055",
               "ds-dlc-056",
               "ds-dlc-057",
-              "ds-dlc-058",
               "ds-dlc-059",
               "ds-dlc-060"
             ]
           }
+        },
+        {
+          "id": "ds-dl-generative",
+          "title": "Model Generatif: VAE, GAN & Diffusion",
+          "goal": "Membandingkan cara VAE, GAN, dan diffusion menghasilkan data baru, beserta kegagalan khas masing-masing.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Belajar peta wilayah, bukan menghafal foto",
+              "body": "Pelukis yang paham peta wilayah bisa menggambar kampung baru yang masuk akal, bukan hanya menyalin foto lama. Model **generatif** mempelajari distribusi data sehingga bisa mengambil sampel baru yang mirip. Kuncinya sering **ruang laten**: representasi ringkas tempat variasi bermakna (pose, gaya, isi) tersusun rapi dan bisa dijelajahi."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: sampling laten VAE",
+              "steps": [
+                {
+                  "label": "1 · Encoder mengeluarkan distribusi",
+                  "body": "**VAE** tidak mengeluarkan satu titik, melainkan mean μ = 1,0 dan simpangan baku σ = 0,5."
+                },
+                {
+                  "label": "2 · Reparameterization",
+                  "body": "Sampel ditulis z = μ + σ·ε dengan noise eksternal ε = −0,4: z = 1,0 + 0,5×(−0,4) = 0,8."
+                },
+                {
+                  "label": "3 · Kenapa bentuk ini",
+                  "body": "Noise dipindah keluar jalur turunan, sehingga gradien tetap mengalir ke μ dan σ."
+                }
+              ],
+              "coba": {
+                "prompt": "μ = 0, σ = 2, ε = 0,5. Nilai z?",
+                "options": [
+                  "0",
+                  "1",
+                  "2,5",
+                  "−1"
+                ],
+                "answerIndex": 1,
+                "feedback": "z = 0 + 2×0,5 = 1."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Gambar hasil VAE klasik cenderung lebih buram daripada GAN. Sebab utamanya?",
+              "feedback": "VAE mengoptimalkan rekonstruksi dan kedekatan laten ke prior; rata-rata banyak kemungkinan yang masuk akal tampak buram.",
+              "options": [
+                "VAE tidak punya decoder",
+                "Tujuan rekonstruksi + KL merata-ratakan kemungkinan",
+                "VAE hanya untuk teks",
+                "Laten VAE selalu nol"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "GAN: pemalsu melawan penilai",
+              "body": "Pemalsu lukisan dan penilai galeri saling mengasah: pemalsu makin meyakinkan, penilai makin jeli. **GAN** mempertemukan **generator** yang membuat sampel dari noise dan **discriminator** yang menilai asli atau palsu, dalam permainan minimax. Hasilnya tajam, tetapi training tidak stabil dan rawan **mode collapse**: generator hanya menghasilkan sebagian variasi data karena itu cukup menipu penilai."
+            },
+            {
+              "type": "visual",
+              "heading": "Tiga jalan menuju data baru",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "VAE",
+                  "points": [
+                    "Laten berupa distribusi, bisa disampling",
+                    "Training stabil, tujuan jelas",
+                    "Hasil cenderung buram",
+                    "Ruang laten rapi untuk editing"
+                  ]
+                },
+                "right": {
+                  "title": "GAN",
+                  "points": [
+                    "Generator vs discriminator",
+                    "Hasil tajam dan realistis",
+                    "Training tidak stabil",
+                    "Rawan mode collapse"
+                  ]
+                }
+              },
+              "caption": "Diffusion dibahas berikutnya: stabil seperti VAE, tajam mendekati GAN, tetapi samplingnya bertahap."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: membaca keseimbangan GAN",
+              "steps": [
+                {
+                  "label": "1 · Discriminator menebak",
+                  "body": "Untuk sampel generator, discriminator mengeluarkan peluang 'asli' D = 0,5."
+                },
+                {
+                  "label": "2 · Artinya",
+                  "body": "Penilai tidak bisa membedakan sama sekali: tebakan acak. Inilah titik keseimbangan teoretis GAN."
+                },
+                {
+                  "label": "3 · Waspada",
+                  "body": "D = 0,5 juga bisa terjadi bila discriminatornya memang lemah, bukan generatornya hebat."
+                }
+              ],
+              "coba": {
+                "prompt": "Generator hanya menggambar satu gaya wajah yang sama berulang-ulang. Nama kegagalannya?",
+                "options": [
+                  "Vanishing gradient",
+                  "Mode collapse",
+                  "Overfitting label",
+                  "Domain shift"
+                ],
+                "answerIndex": 1,
+                "feedback": "Mode collapse: variasi data yang dihasilkan menyusut ke sebagian kecil saja."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Model ____ belajar membalik proses penambahan noise bertahap: dari noise murni, ia membersihkan gambar selangkah demi selangkah.",
+              "feedback": "Diffusion model dilatih memprediksi/menghilangkan noise pada banyak tingkat, lalu sampling berjalan mundur dari noise ke gambar.",
+              "options": [
+                "diffusion",
+                "regresi linear",
+                "k-means",
+                "decision tree"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "visual",
+              "heading": "Sampling diffusion, langkah demi langkah",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Noise murni",
+                    "desc": "titik awal acak"
+                  },
+                  {
+                    "label": "Prediksi noise",
+                    "desc": "model menebak noise saat ini"
+                  },
+                  {
+                    "label": "Kurangi sedikit",
+                    "desc": "gambar makin bersih"
+                  },
+                  {
+                    "label": "Ulangi puluhan langkah",
+                    "desc": "detail muncul bertahap"
+                  },
+                  {
+                    "label": "Gambar akhir",
+                    "desc": "sampel baru"
+                  }
+                ]
+              },
+              "caption": "Kualitas tinggi dibayar dengan banyak langkah sampling; mempercepatnya adalah riset aktif."
+            },
+            {
+              "type": "teks",
+              "heading": "Memilih dan menilai model generatif",
+              "body": "Foto tajam belum tentu jujur: detail bisa karangan yang meyakinkan. **Diffusion** kini mendominasi generasi gambar karena stabil dan berkualitas, dengan biaya sampling bertahap. Penilaian tidak cukup dari ketajaman: periksa **keragaman** sampel, kesetiaan pada syarat (teks/mask), dan risiko menghafal data latih. Metrik menentukan perilaku model, jadi pilih metrik sesuai tujuan."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: gambar generatif yang tajam membuktikan distribusi datanya sudah benar.",
+              "feedback": "Salah. Ketajaman bisa menyembunyikan mode collapse dan detail karangan; keragaman dan kesetiaan syarat juga harus diperiksa.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
+              "ds-dlc-012",
+              "ds-dlc-013",
+              "ds-dlc-032",
+              "ds-dlc-045"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-dl-generatif-01",
+              "topic": "kl vae",
+              "stem": "Suku KL pada loss VAE berfungsi untuk ...",
+              "options": [
+                "Memperbesar gambar",
+                "Menghapus decoder",
+                "Menjaga distribusi laten dekat ke prior agar bisa disampling",
+                "Menghitung IoU",
+                "Memilih kelas akhir"
+              ],
+              "key": 2,
+              "explain": "Tanpa KL, ruang laten bisa berlubang-lubang; prior Gaussian membuat sampling acak menghasilkan kode yang bermakna.",
+              "source": "Kingma & Welling (2014), Auto-Encoding Variational Bayes"
+            },
+            {
+              "id": "ds-dl-generatif-02",
+              "topic": "diffusion latih",
+              "stem": "Saat training, diffusion model belajar memprediksi apa?",
+              "options": [
+                "Noise yang ditambahkan pada gambar di berbagai tingkat",
+                "Label kelas gambar",
+                "Kotak deteksi objek",
+                "Urutan token teks",
+                "Gradien discriminator"
+              ],
+              "key": 0,
+              "explain": "Model dilatih membalik pengotoran bertahap; sampling mengulang pembersihan dari noise murni.",
+              "source": "Ho, Jain & Abbeel (2020), Denoising Diffusion Probabilistic Models"
+            },
+            {
+              "id": "ds-dl-generatif-03",
+              "topic": "conditional gan",
+              "stem": "Conditional GAN berbeda dari GAN biasa karena generator juga menerima ...",
+              "options": [
+                "Lebih banyak noise saja",
+                "Bobot discriminator",
+                "Data uji berlabel",
+                "Learning rate nol",
+                "Syarat seperti label, teks, atau mask"
+              ],
+              "key": 4,
+              "explain": "Syarat mengarahkan keluaran, fondasi text-to-image awal, Pix2Pix, dan super-resolution bersyarat.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            },
+            {
+              "id": "ds-dl-generatif-04",
+              "topic": "evaluasi generatif",
+              "stem": "Selain ketajaman, dua hal yang wajib diperiksa pada model generatif adalah ...",
+              "options": [
+                "Ukuran file dan warna logo",
+                "Keragaman sampel dan kesetiaan pada syarat",
+                "Jumlah lapisan dan nama optimizer",
+                "Kecepatan mengetik prompt",
+                "Resolusi layar penilai"
+              ],
+              "key": 1,
+              "explain": "Sampel tajam bisa menyembunyikan mode collapse dan detail karangan yang mengabaikan syarat.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            },
+            {
+              "id": "ds-dl-generatif-05",
+              "topic": "laten editing",
+              "stem": "Ruang laten yang terstruktur rapi memungkinkan ...",
+              "options": [
+                "Menghapus kebutuhan data",
+                "Menghitung mAP",
+                "Menambah channel gambar",
+                "Menggeser atribut gambar dengan bergerak searah vektor tertentu",
+                "Menghindari sampling"
+              ],
+              "key": 3,
+              "explain": "Arah bermakna di ruang laten, misalnya pose atau gaya, bisa dimanipulasi untuk editing terkontrol.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            },
+            {
+              "id": "ds-dl-generatif-06",
+              "topic": "perception distortion",
+              "stem": "Trade-off perception–distortion pada super-resolution berarti ...",
+              "options": [
+                "Gambar besar selalu lebih benar",
+                "PSNR dan ketajaman selalu naik bersama",
+                "Detail tajam yang realistis bisa menurunkan kesetiaan piksel ke ground truth",
+                "GAN tidak bisa dipakai restorasi",
+                "Blur selalu berarti model gagal total"
+              ],
+              "key": 2,
+              "explain": "MSE/PSNR menghargai rata-rata aman yang buram; loss adversarial menghargai tekstur meyakinkan yang mungkin karangan.",
+              "source": "AI6126 Advanced Computer Vision, NTU (Spring 2022)"
+            },
+            {
+              "id": "ds-dl-generatif-07",
+              "topic": "gan optimum",
+              "stem": "Pada optimum teoretis GAN, discriminator mengeluarkan peluang 'asli' sebesar ...",
+              "options": [
+                "0,5 untuk sampel generator",
+                "1 untuk semua sampel",
+                "0 untuk semua sampel",
+                "Bergantung ukuran batch",
+                "Selalu di atas 0,9"
+              ],
+              "key": 0,
+              "explain": "Distribusi generator menyamai data sehingga penilai tidak bisa membedakan melebihi tebakan acak.",
+              "source": "Goodfellow et al. (2014), Generative Adversarial Networks"
+            },
+            {
+              "id": "ds-dl-generatif-08",
+              "topic": "sampling biaya",
+              "stem": "Kelemahan praktis utama diffusion dibanding GAN satu langkah adalah ...",
+              "options": [
+                "Hasilnya selalu buram",
+                "Tidak bisa bersyarat teks",
+                "Butuh label tiap piksel",
+                "Tidak punya ruang laten",
+                "Sampling bertahap puluhan langkah sehingga lebih lambat"
+              ],
+              "key": 4,
+              "explain": "Kualitas dan stabilitas diffusion dibayar biaya sampling berulang; mempercepatnya adalah riset aktif.",
+              "source": "Ho, Jain & Abbeel (2020), Denoising Diffusion Probabilistic Models"
+            }
+          ]
         }
       ]
     }

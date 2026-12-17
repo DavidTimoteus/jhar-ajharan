@@ -35,8 +35,8 @@
       "color": "#e8930c",
       "kind": "json",
       "file": "ds-fondasi.json",
-      "lessonCount": 2,
-      "bankCount": 60
+      "lessonCount": 8,
+      "bankCount": 97
     },
     {
       "id": "ds-ml-klasik",
@@ -48,8 +48,8 @@
       "color": "#1f9d63",
       "kind": "json",
       "file": "ds-ml-klasik.json",
-      "lessonCount": 2,
-      "bankCount": 60
+      "lessonCount": 7,
+      "bankCount": 86
     },
     {
       "id": "ds-deep-learning",
@@ -61,8 +61,8 @@
       "color": "#7c5cfc",
       "kind": "json",
       "file": "ds-deep-learning.json",
-      "lessonCount": 2,
-      "bankCount": 60
+      "lessonCount": 7,
+      "bankCount": 92
     },
     {
       "id": "ds-big-data",
@@ -74,8 +74,8 @@
       "color": "#2d7ff9",
       "kind": "json",
       "file": "ds-big-data.json",
-      "lessonCount": 3,
-      "bankCount": 60
+      "lessonCount": 7,
+      "bankCount": 91
     },
     {
       "id": "ds-spesialisasi",
@@ -87,8 +87,8 @@
       "color": "#e5484d",
       "kind": "json",
       "file": "ds-spesialisasi.json",
-      "lessonCount": 4,
-      "bankCount": 60
+      "lessonCount": 8,
+      "bankCount": 98
     },
     {
       "id": "llm-genai",
@@ -100,8 +100,8 @@
       "color": "#2d7ff9",
       "kind": "json",
       "file": "llm-genai.json",
-      "lessonCount": 4,
-      "bankCount": 80
+      "lessonCount": 7,
+      "bankCount": 108
     },
     {
       "id": "ds-ml-engineering",
@@ -113,8 +113,8 @@
       "color": "#0e9f8a",
       "kind": "json",
       "file": "ds-ml-engineering.json",
-      "lessonCount": 3,
-      "bankCount": 60
+      "lessonCount": 7,
+      "bankCount": 97
     },
     {
       "id": "ds-eksperimentasi",
@@ -126,8 +126,8 @@
       "color": "#f59e0b",
       "kind": "json",
       "file": "ds-eksperimentasi.json",
-      "lessonCount": 2,
-      "bankCount": 60
+      "lessonCount": 6,
+      "bankCount": 74
     },
     {
       "id": "bahasa-indonesia",
@@ -139,8 +139,8 @@
       "color": "#7c5cfc",
       "kind": "json",
       "file": "bahasa-indonesia.json",
-      "lessonCount": 4,
-      "bankCount": 80
+      "lessonCount": 7,
+      "bankCount": 111
     }
   ]
 }

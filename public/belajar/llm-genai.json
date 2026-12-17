@@ -2,10 +2,10 @@
   "id": "llm-genai",
   "title": "LLM & Generative AI",
   "subtitle": "Dari token sampai alignment, berbasis paper aslinya",
-  "desc": "Memahami cara kerja model bahasa besar dari token dan embedding, arsitektur Transformer, pretraining dan scaling laws, sampai alignment dengan RLHF dan DPO — semuanya berpijak pada paper landmark aslinya.",
+  "desc": "Memahami cara kerja model bahasa besar dari token dan embedding, arsitektur Transformer, pretraining dan scaling laws, alignment SFT–RLHF dan DPO, RAG, sampai inferensi dan evaluasi — berpijak pada paper landmark aslinya.",
   "icon": "✦",
   "color": "#2d7ff9",
-  "version": 1,
+  "version": 2,
   "units": [
     {
       "id": "llm-unit-1",
@@ -13,64 +13,165 @@
       "lessons": [
         {
           "id": "llm-token-embedding",
-          "title": "Token & Embedding",
-          "goal": "Menjelaskan bagaimana teks dipecah menjadi token subword dan diubah menjadi vektor embedding yang bisa diproses model.",
+          "title": "Token & Embedding: Teks Menjadi Angka",
+          "goal": "Menjelaskan token subword, algoritme BPE, dan embedding, serta menghitung ukuran tabel embedding.",
           "blocks": [
             {
+              "type": "teks",
               "heading": "Token bukan kata",
-              "body": "Membaca struk belanja tidak selalu per barang utuh; barang langka bisa tercatat sebagai beberapa potongan nama, sehingga jumlah catatan berbeda dari jumlah barangnya. LLM tidak membaca teks sebagai kata utuh, melainkan sebagai **token**: potongan teks dari kosakata (vocabulary) tetap yang dimiliki model. Kata yang sering muncul biasanya menjadi satu token, sedangkan kata langka dipecah menjadi beberapa **subword**, misalnya awalan, akar, dan akhiran. Karena itu jumlah token sebuah kalimat tidak sama dengan jumlah katanya, dan batas konteks model dihitung dalam token, bukan kata atau karakter. Tokenisasi subword adalah jalan tengah: kosakata tidak perlu memuat semua kata yang mungkin ada, tetapi potongannya tetap bermakna dan bisa digabung ulang untuk membentuk kata baru yang belum pernah dilihat model.",
-              "example": "Kata langka seperti \"ketidakberdayaan\" bisa dipecah menjadi potongan seperti \"ke\", \"tidak\", \"ber\", \"daya\", \"an\" — model mengenali potongan-potongannya walau kata utuhnya jarang muncul."
+              "body": "Membaca struk belanja tidak selalu per barang utuh; barang langka bisa tercatat sebagai beberapa potongan nama. LLM membaca **token**: potongan teks dari kosakata tetap. Kata sering biasanya satu token, kata langka dipecah menjadi beberapa **subword**, sehingga jumlah token hampir selalu berbeda dari jumlah kata dan biaya serta konteks dihitung per token."
             },
             {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: memperkirakan jumlah token",
+              "steps": [
+                {
+                  "label": "1 · Patokan kasar",
+                  "body": "Untuk teks bahasa Inggris, patokan praktis dokumentasi OpenAI adalah sekitar 4 karakter per token."
+                },
+                {
+                  "label": "2 · Hitung",
+                  "body": "Teks 400 karakter ≈ 400/4 = 100 token."
+                },
+                {
+                  "label": "3 · Batas patokan",
+                  "body": "Angka, kode, dan bahasa lain bisa jauh lebih boros token; patokan ini hanya perkiraan awal."
+                }
+              ],
+              "coba": {
+                "prompt": "Teks Inggris 2.000 karakter kira-kira berapa token?",
+                "options": [
+                  "50",
+                  "200",
+                  "500",
+                  "2.000"
+                ],
+                "answerIndex": 2,
+                "feedback": "2.000/4 = 500 token menurut patokan kasar yang sama."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kata langka yang belum pernah muncul di korpus tokenizer tetap bisa diproses model. Kenapa?",
+              "feedback": "Subword bersifat open-vocabulary: kata apa pun dirakit dari potongan yang dikenal, sampai ke karakter atau byte.",
+              "options": [
+                "Model menebak artinya dari kamus",
+                "Kata dipecah menjadi subword yang dikenal",
+                "Kata itu selalu dihapus",
+                "Model dilatih ulang tiap kata baru"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
               "heading": "BPE: menggabung pasangan tersering",
-              "body": "Penyusun singkatan warung mulai dari huruf-huruf, lalu menggabungkan pasangan yang paling sering berdampingan menjadi singkatan baru, dan mengulanginya sampai daftar singkatannya cukup. Cara paling umum membangun kosakata subword adalah **Byte Pair Encoding (BPE)**, yang dibawa ke NLP neural oleh Sennrich dan kolega. Algoritmenya mulai dari karakter atau byte sebagai unit terkecil, lalu berulang kali **menggabung pasangan unit yang paling sering muncul berdampingan** di korpus latih menjadi unit baru. Setiap penggabungan (merge) menambah satu entri kosakata, jadi jumlah merge menentukan ukuran vocabulary akhir. Urutan merge yang dipelajari saat pelatihan tokenizer kemudian dipakai untuk memecah teks baru: pasangan dengan prioritas merge tertinggi digabung lebih dulu sampai tidak ada lagi yang bisa digabung.",
-              "example": "Jika pasangan \"t\"+\"h\" sangat sering muncul, keduanya digabung menjadi token \"th\"; berikutnya \"th\"+\"e\" bisa digabung menjadi \"the\", dan seterusnya."
+              "body": "Penyusun singkatan warung mulai dari huruf-huruf, lalu menggabungkan pasangan yang paling sering berdampingan menjadi singkatan baru. **Byte Pair Encoding (BPE)** mulai dari karakter/byte, berulang kali menggabung pasangan bersebelahan tersering, dan tiap gabungan menambah satu entri kosakata. Jumlah merge yang dipilih menentukan ukuran **vocabulary** akhir."
             },
             {
-              "heading": "Open-vocabulary: tidak ada kata tak dikenal",
-              "body": "Nama tamu asing yang belum pernah datang tetap bisa ditulis huruf demi huruf di buku tamu, hanya barisnya lebih panjang daripada nama yang sudah dikenal. Keuntungan besar subword adalah sifat **open-vocabulary**: kata apa pun, termasuk nama orang, istilah baru, atau salah ketik, selalu bisa diwakili sebagai rangkaian potongan yang lebih kecil, sampai ke level karakter atau byte bila perlu. Model lama berbasis kata utuh terpaksa mengganti kata di luar kosakata dengan token khusus **UNK** (unknown), sehingga informasi kata itu hilang sama sekali. Dengan subword, tidak ada informasi yang dibuang; kata langka hanya menjadi rangkaian token yang lebih panjang. Harga yang dibayar adalah urutan token yang lebih panjang untuk teks yang tidak lazim, yang berarti komputasi lebih banyak.",
-              "example": "Nama tempat yang belum pernah dilihat model tetap terbaca sebagai gabungan potongan huruf yang dikenal, bukan berubah menjadi satu token UNK yang tidak bermakna."
+              "type": "visual",
+              "heading": "Dari teks mentah ke vektor",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Teks",
+                    "desc": "kalimat pengguna"
+                  },
+                  {
+                    "label": "Tokenizer BPE",
+                    "desc": "potongan subword"
+                  },
+                  {
+                    "label": "ID token",
+                    "desc": "nomor di kosakata"
+                  },
+                  {
+                    "label": "Embedding",
+                    "desc": "vektor angka padat"
+                  },
+                  {
+                    "label": "Transformer",
+                    "desc": "konteks dicampur"
+                  }
+                ]
+              },
+              "caption": "Tokenizer dan model adalah pasangan: mengganti tokenizer berarti mengganti bahasa masukan model."
             },
             {
-              "heading": "Embedding: token menjadi vektor angka",
-              "body": "Penataan lapak pasar terbentuk dari kebiasaan pembeli: rempah dekat bumbu karena sering dicari bersama, sedangkan sepatu jauh di ujung lain karena kegunaannya berbeda. Setelah teks menjadi urutan token, setiap token diubah menjadi **embedding**: vektor angka berdimensi ratusan sampai ribuan yang disimpan dalam tabel embedding model. Tabel ini berukuran vocabulary × dimensi, dan isinya **dipelajari selama pelatihan**, bukan ditentukan manusia. Selama pelatihan, token yang muncul dalam konteks mirip terdorong memiliki vektor yang berdekatan, sehingga kemiripan makna tercermin sebagai kedekatan geometris, misalnya diukur dengan cosine similarity. Embedding awal ini masih sama untuk token yang sama di mana pun ia muncul; lapisan-lapisan Transformer berikutnya yang membuatnya peka terhadap konteks kalimat.",
-              "example": "Vektor kata \"raja\" dan \"ratu\" cenderung berdekatan karena sering muncul dalam konteks serupa, sedangkan \"raja\" dan \"pisang\" berjauhan."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: ukuran tabel embedding",
+              "steps": [
+                {
+                  "label": "1 · Ukuran kosakata dan dimensi",
+                  "body": "Vocabulary 50.000 token, dimensi embedding 768."
+                },
+                {
+                  "label": "2 · Kalikan",
+                  "body": "50.000 × 768 = 38.400.000 parameter hanya untuk tabel embedding."
+                },
+                {
+                  "label": "3 · Maknanya",
+                  "body": "Vocabulary besar memperpendek urutan token tetapi memperbesar tabel dan menyisakan token langka yang jarang terlatih."
+                }
+              ],
+              "coba": {
+                "prompt": "Vocabulary 32.000, dimensi 4.096. Parameter tabel embedding?",
+                "options": [
+                  "131 juta",
+                  "32 juta",
+                  "8 juta",
+                  "4 juta"
+                ],
+                "answerIndex": 0,
+                "feedback": "32.000 × 4.096 = 131.072.000 ≈ 131 juta parameter."
+              }
             },
             {
-              "heading": "Ukuran vocabulary adalah trade-off",
-              "body": "Buku menu sangat ringkas membuat pesanan harus diuraikan panjang-panjang, sedangkan buku menu raksasa memuat hidangan langka yang hampir tak pernah dipesan atau dilatihkan ke pelayan. Memilih ukuran vocabulary berarti menimbang dua sisi. Vocabulary **kecil** membuat tabel embedding ringkas dan tiap token sering terlatih, tetapi kalimat menjadi urutan token yang panjang sehingga komputasi attention membengkak. Vocabulary **besar** memadatkan teks menjadi token lebih sedikit dan kata umum utuh satu token, tetapi tabel embedding membesar dan token langka jarang terlatih sehingga vektornya kurang matang. Bahasa dengan morfologi kaya atau aksara yang jarang ada di data latih juga cenderung terpecah menjadi lebih banyak token untuk isi yang sama, yang berdampak pada biaya dan ruang konteks yang terpakai.",
-              "example": "Dua kalimat bermakna sama dalam bahasa berbeda bisa berbeda jauh jumlah tokennya; yang tokennya lebih banyak menghabiskan jatah konteks dan biaya proses lebih besar."
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Sifat ____ membuat subword tidak memerlukan token UNK: kata apa pun selalu bisa diwakili potongan yang dikenal.",
+              "feedback": "Open-vocabulary: kosakata tetap, tetapi cakupan katanya tak terbatas karena kata dirakit dari potongan.",
+              "options": [
+                "open-vocabulary",
+                "autoregresif",
+                "kausal",
+                "kuantisasi"
+              ],
+              "answerIndex": 0
             },
             {
-              "heading": "Pendalaman dari video: jebakan tokenisasi dan makna distributional",
-              "body": "Menebak huruf di dalam bungkusan tersegel itu sulit, apalagi bungkusan yang labelnya sering terlihat tetapi isinya hampir tak pernah dipakai memasak. Dua pelajaran praktis muncul dari video. Pertama, banyak keanehan LLM berakar di tokenisasi, bukan di jaringan: kata yang sama dengan kapitalisasi atau spasi awal berbeda bisa menjadi token berbeda, dan angka bisa terpecah tak beraturan, sehingga tugas mengeja huruf atau berhitung menjadi sulit karena model tidak melihat huruf satu per satu. Bahkan ada token **glitch**: potongan yang sering muncul di korpus tokenizer tetapi hampir tidak pernah di korpus pelatihan model, sehingga baris embedding-nya nyaris tak terlatih. Kedua, embedding awal adalah **rata-rata makna**: vektor satu token merangkum semua konteks pemakaiannya, berbeda dari vektor one-hot lama yang saling tegak lurus dan tak mengenal kemiripan sama sekali.",
-              "example": "Meminta model menghitung huruf \"a\" pada kata yang terpecah menjadi dua token besar itu seperti bertanya isi huruf di dalam kotak tersegel — model harus menebak dari pola, bukan menghitung langsung."
+              "type": "teks",
+              "heading": "Embedding: makna sebagai kedekatan",
+              "body": "Penataan lapak pasar terbentuk dari kebiasaan pembeli: rempah dekat bumbu karena sering dicari bersama. **Embedding** adalah vektor angka terpelajar untuk tiap token; token yang muncul dalam konteks mirip berakhir berdekatan di ruang vektor. Embedding awal ini masih bebas konteks — kata bermakna ganda mendapat satu vektor rata-rata — sebelum Transformer mencampurkan konteksnya."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: spasi dan kapitalisasi tidak mengubah tokenisasi sebuah kata.",
+              "feedback": "Salah. Tokenizer peka pada spasi dan huruf besar; variasi kecil bisa menghasilkan token yang sama sekali berbeda.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "videoSources": [
             {
-              "afterBlock": 1,
-              "prompt": "Dalam BPE, apa yang menentukan ukuran vocabulary akhir?",
-              "options": [
-                "Jumlah merge yang dilakukan",
-                "Jumlah kalimat di korpus",
-                "Panjang kata terpanjang",
-                "Jumlah bahasa yang didukung"
-              ],
-              "answerIndex": 0,
-              "feedback": "Setiap merge menambah satu entri kosakata, jadi banyaknya merge yang dipilih menentukan ukuran vocabulary."
+              "title": "Let's build the GPT Tokenizer",
+              "channel": "Andrej Karpathy",
+              "url": "https://www.youtube.com/watch?v=zduSFxRajkE",
+              "durationSec": 8014,
+              "concepts": "Jebakan tokenisasi: kapitalisasi/spasi mengubah token, angka terpecah tak beraturan, dan token glitch yang nyaris tak terlatih karena korpus tokenizer berbeda dari korpus model."
             },
             {
-              "afterBlock": 3,
-              "prompt": "Dari mana isi vektor embedding token berasal?",
-              "options": [
-                "Ditulis manual oleh ahli bahasa",
-                "Dipelajari model selama pelatihan",
-                "Diambil dari kamus resmi",
-                "Dihitung dari ejaan katanya"
-              ],
-              "answerIndex": 1,
-              "feedback": "Embedding adalah parameter model yang diperbarui selama pelatihan agar token berkonteks mirip menjadi berdekatan."
+              "title": "Stanford CS224N: NLP with Deep Learning | Spring 2024 | Lecture 1 - Intro and Word Vectors",
+              "channel": "Stanford Online",
+              "url": "https://www.youtube.com/watch?v=DzpHeXVSC5I",
+              "durationSec": 4817,
+              "concepts": "Semantik distributional: one-hot tidak mengenal kemiripan, sedangkan embedding padat belajar dari konteks dan satu vektor merata-ratakan semua makna kata."
             }
           ],
           "bank": [
@@ -374,84 +475,169 @@
               "explain": "Model hanya menerima nomor token yang merujuk ke baris tabel embedding; nomor yang sama dari tokenizer lain bisa berarti potongan teks yang sama sekali berbeda.",
               "source": "Hugging Face Transformers documentation, Tokenizers"
             }
-          ],
-          "videoSources": [
-            {
-              "title": "Let's build the GPT Tokenizer",
-              "channel": "Andrej Karpathy",
-              "url": "https://www.youtube.com/watch?v=zduSFxRajkE",
-              "durationSec": 8014,
-              "concepts": "Jebakan tokenisasi: kapitalisasi/spasi mengubah token, angka terpecah tak beraturan, dan token glitch yang nyaris tak terlatih karena korpus tokenizer berbeda dari korpus model."
-            },
-            {
-              "title": "Stanford CS224N: NLP with Deep Learning | Spring 2024 | Lecture 1 - Intro and Word Vectors",
-              "channel": "Stanford Online",
-              "url": "https://www.youtube.com/watch?v=DzpHeXVSC5I",
-              "durationSec": 4817,
-              "concepts": "Semantik distributional: one-hot tidak mengenal kemiripan, sedangkan embedding padat belajar dari konteks dan satu vektor merata-ratakan semua makna kata."
-            }
           ]
         },
         {
           "id": "llm-transformer-attention",
-          "title": "Transformer & Attention",
-          "goal": "Menjelaskan cara self-attention, multi-head attention, dan informasi posisi bekerja, serta membedakan arsitektur encoder-only, decoder-only, dan encoder-decoder.",
+          "title": "Transformer & Attention: Token Saling Menengok",
+          "goal": "Menghitung attention sederhana dari Query, Key, Value, dan membedakan encoder, decoder, serta causal mask.",
           "blocks": [
             {
+              "type": "teks",
               "heading": "Self-attention: tiap token menengok token lain",
-              "body": "Saat mendengar cerita di pos ronda, tiap orang menimbang ucapan siapa yang paling nyambung dengan dirinya, bukan hanya mendengarkan orang tepat di sebelahnya. Inti Transformer dari paper **Attention Is All You Need** (Vaswani dkk., 2017) adalah **self-attention**: setiap token membentuk representasi barunya dengan menimbang token-token lain dalam urutan yang sama. Token yang relevan diberi bobot besar, yang tidak relevan bobot kecil, lalu representasi baru adalah gabungan berbobot dari token-token itu. Berbeda dengan model sekuens lama yang membaca kata demi kata berurutan, attention menghubungkan token yang berjauhan secara langsung dalam satu langkah. Karena semua token diproses bersamaan, pelatihan bisa diparalelkan besar-besaran di GPU — salah satu alasan Transformer bisa diskalakan menjadi LLM.",
-              "example": "Pada kalimat \"Kucing itu mengejar tikus karena ia lapar\", kata \"ia\" perlu menengok \"kucing\" untuk tahu siapa yang lapar; attention memberi bobot besar ke sana."
+              "body": "Saat mendengar cerita di pos ronda, tiap orang menimbang ucapan siapa yang paling nyambung dengan dirinya. **Self-attention** membentuk representasi baru tiap token sebagai gabungan berbobot dari token lain dalam urutan yang sama. Bobotnya dihitung dari kecocokan isi, bukan jarak posisi, sehingga hubungan jauh bisa ditangkap dalam satu langkah."
             },
             {
-              "heading": "Query, Key, dan Value",
-              "body": "Di loket pasar, kebutuhanmu dicocokkan dengan papan nama kios, lalu barang dari kios yang paling cocok itulah yang akhirnya kamu terima. Setiap token menghasilkan tiga vektor turunan dari embedding-nya: **Query** (apa yang sedang kucari), **Key** (apa yang kutawarkan sebagai penanda isi), dan **Value** (isi yang kuberikan bila dipilih). Skor kecocokan antara token i dan j dihitung dari dot product Query i dengan Key j, dibagi akar dimensi key (√d_k) agar tidak terlalu besar, lalu dilewatkan softmax menjadi bobot yang jumlahnya satu. Representasi baru token i adalah jumlah Value semua token dikali bobotnya. Pembagian √d_k penting: tanpa itu, dot product berdimensi besar membesar, softmax jenuh ke satu token, dan gradiennya mengecil sehingga pelatihan macet.",
-              "example": "Seperti perpustakaan: Query adalah pertanyaanmu, Key adalah label di punggung buku, dan Value adalah isi buku yang benar-benar kamu baca setelah memilih."
+              "type": "visual",
+              "heading": "Langkah attention, satu per satu",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Embedding token",
+                    "desc": "vektor awal + posisi"
+                  },
+                  {
+                    "label": "Buat Q, K, V",
+                    "desc": "tiga proyeksi terpelajar"
+                  },
+                  {
+                    "label": "Skor Q·K/√d_k",
+                    "desc": "kecocokan tiap pasangan"
+                  },
+                  {
+                    "label": "Softmax",
+                    "desc": "skor jadi bobot"
+                  },
+                  {
+                    "label": "Gabung V berbobot",
+                    "desc": "representasi baru token"
+                  }
+                ]
+              },
+              "caption": "Inti Transformer dalam lima langkah; blok ini ditumpuk puluhan kali."
             },
             {
-              "heading": "Multi-head: banyak sudut pandang sekaligus",
-              "body": "Menilai pertandingan kampung lebih kaya bila beberapa wasit sekaligus memperhatikan pelanggaran, posisi pemain, dan arah bola, lalu catatan mereka digabungkan sebelum keputusan diambil. Satu attention hanya bisa menekankan satu pola hubungan pada satu waktu. Karena itu Transformer menjalankan beberapa **head** secara paralel — paper aslinya memakai delapan — masing-masing dengan proyeksi Query, Key, Value sendiri di subruang berdimensi lebih kecil. Head yang berbeda bisa menangkap hubungan berbeda: satu mengikuti subjek kalimat, satu mengikuti kata sifat, satu menengok token sebelumnya, dan seterusnya. Hasil semua head digabung lalu diproyeksikan kembali ke dimensi model. Jadi multi-head bukan sekadar mengulang attention yang sama, melainkan memberi model beberapa cara menengok konteks secara bersamaan dalam satu lapisan.",
-              "example": "Dalam satu lapisan, satu head bisa melacak siapa melakukan apa, sementara head lain melacak rujukan kata ganti — keduanya terjadi serentak."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: attention dua token dihitung tangan",
+              "steps": [
+                {
+                  "label": "1 · Skor kecocokan",
+                  "body": "Token penanya memberi skor [2, 0] kepada dua token sumber."
+                },
+                {
+                  "label": "2 · Softmax",
+                  "body": "e²/(e² + e⁰) ≈ 7,389/8,389 ≈ 0,881; bobotnya [0,881; 0,119]."
+                },
+                {
+                  "label": "3 · Gabung Value",
+                  "body": "Value kedua token [10, 0]: keluaran = 0,881×10 + 0,119×0 = 8,81."
+                }
+              ],
+              "coba": {
+                "prompt": "Skor kedua token sama besar, Value [10, 0]. Keluarannya?",
+                "options": [
+                  "10",
+                  "5",
+                  "0",
+                  "8,81"
+                ],
+                "answerIndex": 1,
+                "feedback": "Bobot sama 0,5 dan 0,5, jadi keluaran rata-rata: 5."
+              }
             },
             {
-              "heading": "Posisi harus ditambahkan secara eksplisit",
-              "body": "Antrean ojek yang orangnya sama tetapi urutannya ditukar menghasilkan giliran berangkat berbeda, jadi nomor urut harus ditempelkan, bukan hanya mengingat siapa saja yang menunggu. Attention murni tidak tahu urutan: menukar posisi dua token menghasilkan himpunan hubungan yang sama, karena perhitungan bobot hanya bergantung pada isi token, bukan tempatnya. Agar model peka urutan, **positional encoding** ditambahkan ke embedding token sebelum masuk lapisan pertama. Paper aslinya memakai pola sinus dan kosinus dengan frekuensi berbeda untuk tiap posisi; model modern sering memakai varian yang dipelajari atau rotasi posisi pada Query dan Key. Tanpa informasi posisi, \"anjing menggigit orang\" dan \"orang menggigit anjing\" akan terlihat sama bagi model, padahal maknanya berlawanan.",
-              "example": "Positional encoding ibarat nomor kursi: penonton yang sama duduk di kursi berbeda menghasilkan susunan yang berbeda dan bisa dibedakan."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Dimensi Key d_k = 64 dan skor mentah Q·K = 16. Skor sesudah scaling √d_k adalah?",
+              "feedback": "√64 = 8, jadi 16/8 = 2. Scaling menjaga softmax tidak jenuh saat dimensi besar.",
+              "options": [
+                "16",
+                "8",
+                "2",
+                "0,25"
+              ],
+              "answerIndex": 2
             },
             {
-              "heading": "Encoder, decoder, dan mask",
-              "body": "Pembaca novel utuh boleh menengok halaman sebelum dan sesudahnya, sedangkan penulis kelanjutan cerita hanya boleh melihat halaman yang sudah ia tulis. Transformer punya dua rasa utama. **Encoder** membiarkan tiap token menengok semua token lain dua arah, cocok untuk memahami teks utuh seperti pada BERT. **Decoder** memakai **causal mask**: token hanya boleh menengok dirinya dan token sebelumnya, tidak boleh mengintip masa depan, karena tugasnya menebak token berikutnya — inilah arsitektur GPT dan LLM generatif pada umumnya. Gabungan keduanya, **encoder-decoder**, dipakai untuk tugas mengubah urutan menjadi urutan lain seperti terjemahan dan peringkasan. Di sekeliling attention, tiap lapisan juga punya jaringan feed-forward per token, koneksi residual, dan normalisasi agar jaringan dalam bisa dilatih stabil.",
-              "example": "Saat menulis kelanjutan kalimat, decoder tidak boleh melihat kata yang belum ditulis; mask menutup akses ke posisi-posisi masa depan itu."
+              "type": "teks",
+              "heading": "Query, Key, Value dan banyak kepala",
+              "body": "Di loket pasar, kebutuhanmu dicocokkan dengan papan nama kios, lalu barang dari kios paling cocok itulah yang kamu terima. **Query** menyatakan yang dicari token, **Key** yang ditawarkan token lain, **Value** isi yang diberikan bila dipilih. **Multi-head attention** menjalankan banyak pencocokan paralel di ruang berbeda — sintaks, posisi, makna — lalu menggabungkan hasilnya."
             },
             {
-              "heading": "Pendalaman dari video: attention berkomunikasi, feed-forward berpikir",
-              "body": "Rapat arisan berjalan bergantian: semua saling mendengar dulu, lalu tiap orang merenung sendiri, dan catatan lama ditambah koreksi baru, bukan dibuang seluruhnya. Cara pandang yang membantu: satu blok Transformer bergantian antara **komunikasi** dan **komputasi**. Attention adalah satu-satunya tempat token saling bertukar informasi; sesudahnya, jaringan feed-forward mengolah tiap token sendirian, seolah token \"berpikir\" atas apa yang baru ia dengar. Hasil tiap sublapisan tidak menggantikan representasi lama, melainkan **ditambahkan** sebagai koreksi ke aliran residual, jadi vektor token makin kaya lapis demi lapis — vektor posisi terakhir akhirnya harus merangkum seluruh konteks untuk menebak token berikutnya. Dua jebakan: mask kausal diterapkan sebagai nilai sangat negatif **sebelum** softmax, bukan menolkan bobot sesudahnya; dan cerita \"head ini mengurus kata sifat\" hanyalah ilustrasi, perilaku head asli jauh lebih sulit ditafsirkan.",
-              "example": "Pada \"Sari meminjamkan payungnya kepada Tono karena hujan deras\", vektor token terakhir harus sudah menyerap siapa, apa, dan kenapa, sebelum model menebak kata selanjutnya."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: biaya attention terhadap panjang urutan",
+              "steps": [
+                {
+                  "label": "1 · Pasangan token",
+                  "body": "Attention membandingkan tiap token dengan tiap token: urutan n membentuk matriks skor n×n."
+                },
+                {
+                  "label": "2 · Hitung",
+                  "body": "n = 1.000 menghasilkan 1.000.000 skor per head per lapisan."
+                },
+                {
+                  "label": "3 · Skala",
+                  "body": "Menggandakan n menjadi 2.000 melipat skor menjadi 4.000.000: biaya tumbuh kuadratik, O(n²)."
+                }
+              ],
+              "coba": {
+                "prompt": "Urutan 4.000 token membentuk berapa skor attention per head?",
+                "options": [
+                  "4.000",
+                  "8.000",
+                  "16.000.000",
+                  "400.000"
+                ],
+                "answerIndex": 2,
+                "feedback": "4.000² = 16.000.000; inilah alasan konteks panjang mahal."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Decoder memakai ____ agar token tidak bisa menengok token masa depan saat generasi.",
+              "feedback": "Causal mask menutup posisi masa depan sebelum softmax, sehingga prediksi hanya bergantung pada token sebelumnya.",
+              "options": [
+                "causal mask",
+                "dropout",
+                "pooling",
+                "tokenizer"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Posisi, encoder, decoder",
+              "body": "Antrean ojek yang orangnya sama tetapi urutannya ditukar menghasilkan giliran berbeda, jadi nomor urut harus ditempelkan. Attention murni tidak tahu urutan, sehingga **positional encoding** ditambahkan ke embedding. **Encoder** menengok dua arah (BERT), **decoder-only** hanya ke belakang untuk generasi (GPT), dan **encoder–decoder** memisahkan pembaca dan penulis (T5/BART)."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: FlashAttention mengubah hasil matematis attention agar lebih cepat.",
+              "feedback": "Salah. FlashAttention menghitung attention eksak yang sama, hanya lebih hemat memori lewat tiling SRAM/HBM.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "videoSources": [
             {
-              "afterBlock": 1,
-              "prompt": "Mengapa skor attention dibagi √d_k sebelum softmax?",
-              "options": [
-                "Agar hasil akhirnya selalu bilangan bulat",
-                "Agar softmax tidak jenuh dan gradien tetap mengalir",
-                "Agar jumlah bobot menjadi lebih dari satu",
-                "Agar Query dan Key berdimensi sama"
-              ],
-              "answerIndex": 1,
-              "feedback": "Dot product berdimensi besar nilainya membesar; pembagian √d_k menjaganya wajar sehingga softmax tidak jenuh ke satu token."
+              "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
+              "channel": "3Blue1Brown",
+              "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
+              "durationSec": 1569,
+              "concepts": "Attention sebagai pembaruan vektor yang ditambahkan ke embedding, mask sebelum softmax, dan kehati-hatian menafsirkan peran tiap head."
             },
             {
-              "afterBlock": 4,
-              "prompt": "Apa fungsi causal mask pada decoder?",
-              "options": [
-                "Mencegah token melihat token masa depan",
-                "Mempercepat tokenisasi teks masukan",
-                "Menghapus token yang berulang",
-                "Menambah jumlah head attention"
-              ],
-              "answerIndex": 0,
-              "feedback": "Decoder menebak token berikutnya, jadi ia hanya boleh menengok token saat ini dan sebelumnya."
+              "title": "Let's build GPT: from scratch, in code, spelled out.",
+              "channel": "Andrej Karpathy",
+              "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
+              "durationSec": 6980,
+              "concepts": "Self-attention sebagai agregasi berbobot yang bergantung data, bergantian komunikasi antar-token dan komputasi feed-forward per token di aliran residual."
             }
           ],
           "bank": [
@@ -755,84 +941,165 @@
               "explain": "Query datang dari decoder, sedangkan Key dan Value dari keluaran encoder, sehingga decoder bisa menengok bagian sumber yang relevan saat menghasilkan tiap token.",
               "source": "Vaswani et al. (2017), Attention Is All You Need"
             }
-          ],
-          "videoSources": [
-            {
-              "title": "Attention in transformers, step-by-step | Deep Learning Chapter 6",
-              "channel": "3Blue1Brown",
-              "url": "https://www.youtube.com/watch?v=eMlx5fFNoYc",
-              "durationSec": 1569,
-              "concepts": "Attention sebagai pembaruan vektor yang ditambahkan ke embedding, mask sebelum softmax, dan kehati-hatian menafsirkan peran tiap head."
-            },
-            {
-              "title": "Let's build GPT: from scratch, in code, spelled out.",
-              "channel": "Andrej Karpathy",
-              "url": "https://www.youtube.com/watch?v=kCc8FmEb1nY",
-              "durationSec": 6980,
-              "concepts": "Self-attention sebagai agregasi berbobot yang bergantung data, bergantian komunikasi antar-token dan komputasi feed-forward per token di aliran residual."
-            }
           ]
         },
         {
           "id": "llm-pretraining-scaling",
           "title": "Pretraining & Scaling Laws",
-          "goal": "Menjelaskan tujuan pretraining next-token prediction dan bagaimana scaling laws serta temuan Chinchilla mengatur keseimbangan ukuran model, data, dan komputasi.",
+          "goal": "Menjelaskan next-token prediction, perplexity, dan keseimbangan Chinchilla antara ukuran model dan jumlah token.",
           "blocks": [
             {
+              "type": "teks",
               "heading": "Pretraining: menebak token berikutnya",
-              "body": "Anak yang rajin menebak kata berikutnya saat dibacakan dongeng lama-lama menyerap tata bahasa dan isi cerita, karena jawabannya selalu tersedia di halaman itu. LLM decoder dilatih dengan tujuan yang sangat sederhana: **next-token prediction**, yaitu diberi rangkaian token, tebak token berikutnya. Labelnya tidak perlu dibuat manusia karena teks itu sendiri menyediakan jawabannya — token berikutnya memang sudah tertulis. Inilah **self-supervised learning**, yang memungkinkan pelatihan memakai korpus teks raksasa dari buku, web, dan kode. Untuk menebak dengan baik, model terpaksa mempelajari tata bahasa, fakta, pola penalaran, dan gaya bahasa sekaligus, karena semua itu membantu prediksi. Saat dipakai, model menghasilkan teks secara **autoregresif**: token hasil tebakannya sendiri dimasukkan kembali sebagai masukan untuk menebak token selanjutnya.",
-              "example": "Dari kalimat \"Ibu kota Indonesia adalah ...\", model yang menebak \"Jakarta\" dengan peluang tinggi menunjukkan ia menyerap fakta dari pola teks selama pretraining."
+              "body": "Anak yang rajin menebak kata berikutnya saat dibacakan dongeng lama-lama menyerap tata bahasa dan isi cerita. LLM decoder dilatih dengan **next-token prediction**: memaksimalkan peluang token yang benar-benar muncul berikutnya. Labelnya berasal dari teks itu sendiri (**self-supervised**), sehingga triliunan token bisa jadi bahan latih tanpa anotasi manusia."
             },
             {
-              "heading": "Loss dan perplexity: mengukur tebakan",
-              "body": "Semakin sering tebakanmu meleset jauh dari kata sebenarnya, semakin bingung kamu memilih; kebingungan itu bisa dihitung, walau belum menjamin ceritamu bermanfaat. Kualitas tebakan diukur dengan **loss**: seberapa kecil peluang yang model berikan pada token yang sebenarnya muncul. Model yang yakin dan benar mendapat loss rendah; model yang ragu atau salah mendapat loss tinggi. Loss rata-rata sering dinyatakan sebagai **perplexity**, yang bisa dibaca sebagai \"rata-rata model bingung memilih di antara sekian token\": perplexity 10 berarti kebingungannya setara memilih di antara 10 opsi sama rata. Perplexity lebih rendah berarti model lebih baik memprediksi teks sejenis data ujinya, tetapi ia tidak langsung menjamin jawaban yang membantu atau benar secara faktual untuk pengguna.",
-              "example": "Model dengan perplexity 8 pada teks berita lebih fasih memprediksi gaya berita daripada model ber-perplexity 20, walau keduanya belum tentu pandai menjawab pertanyaan."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: dari loss ke perplexity",
+              "steps": [
+                {
+                  "label": "1 · Loss rata-rata",
+                  "body": "Misalkan loss cross-entropy rata-rata model adalah 2,3 nat per token."
+                },
+                {
+                  "label": "2 · Eksponensialkan",
+                  "body": "**Perplexity** = e^loss = e^2,3 ≈ 9,97."
+                },
+                {
+                  "label": "3 · Baca artinya",
+                  "body": "Model seolah memilih di antara sekitar 10 token yang sama mungkin; makin kecil perplexity, makin tajam tebakannya."
+                }
+              ],
+              "coba": {
+                "prompt": "Loss turun menjadi 0. Perplexity-nya?",
+                "options": [
+                  "0",
+                  "1",
+                  "e",
+                  "Tak hingga"
+                ],
+                "answerIndex": 1,
+                "feedback": "e⁰ = 1: model selalu yakin penuh pada token yang benar."
+              }
             },
             {
-              "heading": "Scaling laws: loss mengikuti power law",
-              "body": "Menambah bahan, panci, dan waktu memasak menaikkan hasil dengan pola teratur yang bisa diramalkan, meski tambahan terakhir memberi perbaikan makin kecil. Kaplan dan kolega (2020) menemukan bahwa loss model bahasa turun mengikuti **power law** yang mulus terhadap tiga hal: jumlah parameter (N), jumlah data latih (D), dan total komputasi (C). Artinya perbaikan bisa diprediksi: menaikkan skala memberi penurunan loss yang teratur, walau dengan hasil yang makin mengecil (diminishing returns). Temuan ini mengubah cara lab merencanakan pelatihan — ukuran model dan data dipilih berdasarkan rumus, bukan coba-coba. Kaplan menyarankan, untuk anggaran komputasi tertentu, model dibuat sebesar mungkin dan dilatih relatif singkat; saran alokasi inilah yang kemudian dikoreksi penelitian berikutnya.",
-              "example": "Karena hubungannya power law, menggandakan komputasi tidak memotong loss menjadi separuh; penurunannya teratur tetapi makin landai."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kenapa pretraining disebut self-supervised, bukan unsupervised murni?",
+              "feedback": "Ada label yang jelas — token berikutnya di teks — hanya saja label itu dibuat dari data itu sendiri, bukan anotasi manusia.",
+              "options": [
+                "Karena model memilih datanya sendiri",
+                "Karena label berasal dari teks itu sendiri",
+                "Karena tidak ada loss",
+                "Karena manusia memberi label tiap token"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Chinchilla: model dan data harus seimbang",
-              "body": "Panci raksasa dengan bahan sedikit kalah dari panci sedang yang bahannya cukup, karena ukuran alat dan jumlah bahan harus tumbuh seimbang. Hoffmann dan kolega di DeepMind (2022) melatih ratusan model berbagai ukuran dan menemukan alokasi Kaplan kurang tepat: untuk komputasi yang sama, **ukuran model dan jumlah token latih harus diskalakan seimbang**, kira-kira **20 token per parameter**. Buktinya, Chinchilla 70 miliar parameter yang dilatih 1,4 triliun token mengalahkan Gopher 280 miliar parameter yang hanya dilatih 300 miliar token, padahal komputasi pelatihannya setara. Model raksasa yang datanya kurang ternyata kalah dari model lebih kecil yang datanya cukup. Temuan ini membuat generasi model berikutnya dilatih jauh lebih lama pada data yang lebih banyak.",
-              "example": "Model 7 miliar parameter menurut patokan Chinchilla membutuhkan sekitar 140 miliar token latih agar komputasinya terpakai optimal."
+              "type": "teks",
+              "heading": "Scaling laws: pola teratur, hasil makin kecil",
+              "body": "Menambah bahan, panci, dan waktu memasak menaikkan hasil dengan pola teratur, meski tambahan terakhir memberi perbaikan makin kecil. Kaplan dkk. menemukan loss turun mengikuti **power law** terhadap parameter, data, dan komputasi. Artinya kinerja bisa diramalkan dari eksperimen kecil, tetapi tiap penurunan loss berikutnya makin mahal (**diminishing returns**)."
             },
             {
-              "heading": "Dari pretraining ke kemampuan few-shot",
-              "body": "Pelayan berpengalaman bisa meniru cara menyajikan hidangan baru hanya dari beberapa contoh di meja, tanpa perlu dilatih ulang dari awal di dapur. Hasil pretraining skala besar bukan hanya teks yang fasih. Paper GPT-3 (Brown dkk., 2020) menunjukkan model besar bisa mengerjakan tugas baru hanya dari **contoh di dalam prompt** — disebut **in-context learning**: tanpa contoh (zero-shot), satu contoh (one-shot), atau beberapa contoh (few-shot), tanpa mengubah bobot sama sekali. Konteks prompt berfungsi seperti memori kerja sementara yang mengarahkan perilaku model. Namun kemampuan ini ada batasnya: few-shot tidak selalu sekuat fine-tuning khusus, dan model hasil pretraining murni belum tentu mengikuti instruksi dengan baik — itu urusan tahap alignment berikutnya.",
-              "example": "Memberi tiga contoh pasangan kata dan terjemahannya di prompt membuat model menerjemahkan kata keempat mengikuti pola yang sama, tanpa pelatihan tambahan."
+              "type": "visual",
+              "heading": "Chinchilla melawan Gopher pada komputasi setara",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Gopher: parameter (miliar)",
+                    "value": 280
+                  },
+                  {
+                    "label": "Chinchilla: parameter (miliar)",
+                    "value": 70
+                  },
+                  {
+                    "label": "Gopher: token latih (×100 miliar)",
+                    "value": 3
+                  },
+                  {
+                    "label": "Chinchilla: token latih (×100 miliar)",
+                    "value": 14
+                  }
+                ]
+              },
+              "caption": "Chinchilla 70B/1,4T token mengalahkan Gopher 280B/300B token: model raksasa yang kekurangan data kalah dari model sedang yang kenyang data."
             },
             {
-              "heading": "Pendalaman dari video: optimal melatih belum tentu optimal memakai",
-              "body": "Resep yang paling hemat saat latihan belum tentu paling hemat dipakai tiap hari, jadi dapur kadang melatih juru masak lebih lama agar layanannya murah. Patokan Chinchilla menjawab pertanyaan sempit: dengan anggaran komputasi **pelatihan** tertentu, bagaimana membaginya antara ukuran model dan data? Untuk produk nyata pertanyaannya berbeda, karena model yang sudah jadi akan dipakai menjawab jutaan permintaan. Model lebih kecil yang dilatih jauh melampaui patokan itu — praktik **overtraining** — bisa tetap membaik dan jauh lebih murah dijalankan per token, seperti ditunjukkan keluarga LLaMA. Selain jumlah token, **campuran dan kualitas data** ikut menentukan: sumber berkualitas tinggi sengaja diambil berulang dalam proporsi lebih besar. Ingat juga hasil pretraining adalah kompresi lossy yang stokastik: pengetahuan tersimpan sebagai pola statistik, bukan basis data yang bisa dikutip persis.",
-              "example": "Layanan chat dengan sejuta pengguna harian mungkin lebih untung memakai model 8 miliar parameter yang dilatih sangat lama daripada model 70 miliar yang optimal menurut patokan pelatihan saja."
+              "type": "contoh",
+              "heading": "Contoh terstruktur: patokan Chinchilla",
+              "steps": [
+                {
+                  "label": "1 · Patokannya",
+                  "body": "Hoffmann dkk. menemukan keseimbangan optimal sekitar 20 token latih per parameter."
+                },
+                {
+                  "label": "2 · Hitung untuk model 7B",
+                  "body": "7 miliar × 20 = 140 miliar token latih."
+                },
+                {
+                  "label": "3 · Catatan praktik",
+                  "body": "Model modern sering sengaja dilatih melebihi patokan ini (overtraining) agar inferensinya murah; optimal melatih belum tentu optimal memakai."
+                }
+              ],
+              "coba": {
+                "prompt": "Model 1,3 miliar parameter menurut patokan Chinchilla butuh berapa token?",
+                "options": [
+                  "2,6 miliar",
+                  "26 miliar",
+                  "130 miliar",
+                  "1,3 miliar"
+                ],
+                "answerIndex": 1,
+                "feedback": "1,3 × 20 = 26 miliar token."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Kemampuan menjawab tugas dari contoh di prompt tanpa mengubah bobot disebut ____ learning.",
+              "feedback": "In-context learning: contoh di konteks mengarahkan perilaku model, tanpa update gradien sama sekali.",
+              "options": [
+                "in-context",
+                "transfer",
+                "reinforcement",
+                "federated"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Dari base model ke kemampuan few-shot",
+              "body": "Pelayan berpengalaman bisa meniru cara menyajikan hidangan baru hanya dari beberapa contoh di meja. Pretraining skala besar melahirkan **in-context learning**: GPT-3 menunjukkan tugas bisa diarahkan lewat contoh di prompt (**zero/one/few-shot**) tanpa pelatihan ulang. Tetapi base model tetap mesin pelanjut teks; ia belum tentu mengikuti instruksi — itu urusan alignment."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: memperbesar model selalu pilihan terbaik pada anggaran komputasi tetap.",
+              "feedback": "Salah. Chinchilla menunjukkan ukuran model dan token harus tumbuh seimbang; model terlalu besar untuk datanya membuang komputasi.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "videoSources": [
             {
-              "afterBlock": 0,
-              "prompt": "Mengapa pretraining next-token disebut self-supervised?",
-              "options": [
-                "Karena model melatih dirinya tanpa komputer",
-                "Karena labelnya berasal dari teks itu sendiri",
-                "Karena manusia memberi label tiap token",
-                "Karena model memilih data latihnya sendiri"
-              ],
-              "answerIndex": 1,
-              "feedback": "Token berikutnya yang sudah tertulis di teks menjadi label, jadi tidak perlu anotasi manusia."
+              "title": "Deep Dive into LLMs like ChatGPT",
+              "channel": "Andrej Karpathy",
+              "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+              "durationSec": 12683,
+              "concepts": "Pretraining menghasilkan base model berupa kompresi lossy dan stokastik dari korpus, belum menjadi asisten yang mengikuti instruksi."
             },
             {
-              "afterBlock": 3,
-              "prompt": "Menurut Chinchilla, model 10 miliar parameter idealnya dilatih dengan berapa token?",
-              "options": [
-                "Sekitar 2 miliar token",
-                "Sekitar 20 miliar token",
-                "Sekitar 200 miliar token",
-                "Sekitar 2 triliun token"
-              ],
-              "answerIndex": 2,
-              "feedback": "Patokannya kira-kira 20 token per parameter, jadi 10 miliar × 20 = 200 miliar token."
+              "title": "LLaMA: Open and Efficient Foundation Language Models (Paper Explained)",
+              "channel": "Yannic Kilcher",
+              "url": "https://www.youtube.com/watch?v=E5OnoYF2oAk",
+              "durationSec": 2467,
+              "concepts": "Overtraining model kecil melampaui patokan Chinchilla demi biaya inferensi, plus peran campuran dan kualitas data pretraining."
             }
           ],
           "bank": [
@@ -1136,84 +1403,167 @@
               "explain": "Next-token prediction mengajarkan kelanjutan teks yang masuk akal, bukan perilaku asisten; tahap alignment yang mengajarkan mengikuti instruksi.",
               "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
             }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llm-unit-2",
+      "title": "Alignment, RAG & Pemakaian",
+      "lessons": [
+        {
+          "id": "llm-sft-rlhf",
+          "title": "SFT & RLHF: Dari Fasih Menjadi Membantu",
+          "goal": "Menjelaskan pipeline SFT, reward model, dan PPO berpenalti KL, beserta risiko reward hacking.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Pintar belum tentu membantu",
+              "body": "Juru masak hafal ribuan resep belum tentu pandai melayani tamu. Model hasil pretraining fasih melanjutkan teks, tetapi belum tentu mengikuti instruksi atau berhenti pada tempatnya. **Alignment** menyelaraskan perilaku dengan maksud pengguna; InstructGPT 1,3B yang di-align lebih disukai penilai daripada GPT-3 175B yang belum — perilaku membantu bukan sekadar soal ukuran."
+            },
+            {
+              "type": "visual",
+              "heading": "Pipeline RLHF tiga tahap",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Base model",
+                    "desc": "fasih, belum terarah"
+                  },
+                  {
+                    "label": "SFT",
+                    "desc": "tiru contoh jawaban baik"
+                  },
+                  {
+                    "label": "Reward model",
+                    "desc": "belajar dari ranking manusia"
+                  },
+                  {
+                    "label": "PPO + penalti KL",
+                    "desc": "kejar reward, tetap wajar"
+                  },
+                  {
+                    "label": "Asisten",
+                    "desc": "mengikuti instruksi"
+                  }
+                ]
+              },
+              "caption": "Tiap tahap memakai keluaran tahap sebelumnya; melompat tahap biasanya berantakan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: reward dikurangi penalti KL",
+              "steps": [
+                {
+                  "label": "1 · Skor reward model",
+                  "body": "Sebuah jawaban mendapat reward 2,0 dari reward model."
+                },
+                {
+                  "label": "2 · Penalti penyimpangan",
+                  "body": "Jarak KL dari model referensi SFT adalah 5, koefisien penalti β = 0,1, jadi penaltinya 0,5."
+                },
+                {
+                  "label": "3 · Tujuan akhir",
+                  "body": "Skor yang dioptimalkan PPO = 2,0 − 0,5 = 1,5. Jawaban berskor reward sama tetapi lebih menyimpang akan kalah."
+                }
+              ],
+              "coba": {
+                "prompt": "Reward 2,0, KL naik menjadi 20, β tetap 0,1. Skor akhirnya?",
+                "options": [
+                  "2,0",
+                  "1,5",
+                  "0",
+                  "−2"
+                ],
+                "answerIndex": 2,
+                "feedback": "2,0 − 0,1×20 = 0; penyimpangan besar menghapus seluruh reward."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Reward naik terus selama PPO, tetapi jawaban makin aneh dan kualitas manusiawi turun. Nama fenomenanya?",
+              "feedback": "Reward hacking: model menemukan celah reward model yang lossy, mengoptimalkan skor, bukan kualitas sebenarnya.",
+              "options": [
+                "Reward hacking",
+                "Overfitting tokenizer",
+                "Vanishing gradient",
+                "Mode collapse"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "SFT lalu reward model: meniru, lalu menilai",
+              "body": "Pelayan baru belajar sopan santun dengan meniru senior, sebelum menghadapi tamu sendirian. **Supervised Fine-Tuning (SFT)** melatih model meniru pasangan instruksi–jawaban berkualitas dari manusia. Lalu penilai **mengurutkan** beberapa keluaran model — menilai lebih mudah daripada menulis sempurna — dan urutan itu melatih **reward model**, penilai pengganti yang bisa ditanya jutaan kali."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: ranking menjadi data latih reward",
+              "steps": [
+                {
+                  "label": "1 · Satu prompt, empat jawaban",
+                  "body": "Penilai mengurutkan jawaban A > B > C > D untuk prompt yang sama."
+                },
+                {
+                  "label": "2 · Pasangan perbandingan",
+                  "body": "Urutan itu memberi 6 pasangan menang–kalah, misalnya A mengalahkan B, C, dan D."
+                },
+                {
+                  "label": "3 · Latih reward model",
+                  "body": "Reward model dilatih memberi skor lebih tinggi pada jawaban pemenang tiap pasangan."
+                }
+              ],
+              "coba": {
+                "prompt": "Lima jawaban diurutkan penilai. Berapa pasangan menang–kalah yang terbentuk?",
+                "options": [
+                  "5",
+                  "10",
+                  "20",
+                  "25"
+                ],
+                "answerIndex": 1,
+                "feedback": "Kombinasi 5 pilih 2 = 10 pasangan."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan tahap alignment RLHF dari awal.",
+              "feedback": "Base model di-SFT dulu, ranking manusia melatih reward model, terakhir PPO mengoptimalkan model terhadap reward berpenalti KL.",
+              "items": [
+                "Pretraining base model",
+                "SFT dari contoh instruksi",
+                "Reward model dari ranking manusia",
+                "PPO dengan penalti KL"
+              ]
+            },
+            {
+              "type": "teks",
+              "heading": "PPO, KL, dan harga alignment",
+              "body": "Melatih anjing pelacak dengan hadiah harus dibarengi tali penahan, supaya ia tidak berlari liar. **PPO** mengoptimalkan model bahasa mengejar reward, **penalti KL** menahannya dekat perilaku model SFT. Pipeline ini bekerja tetapi rumit dan sensitif; ada pula **alignment tax**, penurunan kecil kemampuan mentah sebagai harga perilaku yang lebih terarah."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: SFT saja sudah mengajarkan model membedakan jawaban lumayan dari jawaban terbaik.",
+              "feedback": "Salah. SFT meniru contoh yang ada; membedakan kualitas relatif dipelajari dari data preferensi pada tahap berikutnya.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
           ],
+          "microChecks": [],
           "videoSources": [
             {
               "title": "Deep Dive into LLMs like ChatGPT",
               "channel": "Andrej Karpathy",
               "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
               "durationSec": 12683,
-              "concepts": "Pretraining menghasilkan base model berupa kompresi lossy dan stokastik dari korpus, belum menjadi asisten yang mengikuti instruksi."
-            },
-            {
-              "title": "LLaMA: Open and Efficient Foundation Language Models (Paper Explained)",
-              "channel": "Yannic Kilcher",
-              "url": "https://www.youtube.com/watch?v=E5OnoYF2oAk",
-              "durationSec": 2467,
-              "concepts": "Overtraining model kecil melampaui patokan Chinchilla demi biaya inferensi, plus peran campuran dan kualitas data pretraining."
-            }
-          ]
-        },
-        {
-          "id": "llm-alignment-rlhf-dpo",
-          "title": "Alignment: RLHF & DPO",
-          "goal": "Menjelaskan pipeline alignment SFT, reward model, dan PPO dalam RLHF, serta bagaimana DPO menyederhanakannya dengan pasangan preferensi.",
-          "blocks": [
-            {
-              "heading": "Kenapa model pintar belum tentu membantu",
-              "body": "Juru masak hafal ribuan resep belum tentu pandai melayani tamu, sedangkan juru masak lebih sederhana yang diarahkan baik bisa jauh lebih menyenangkan. Model hasil pretraining pandai melanjutkan teks, tetapi belum tentu **mengikuti instruksi**, menjawab seperlunya, atau menghindari keluaran yang tidak diinginkan. **Alignment** adalah tahap sesudah pretraining yang menyelaraskan perilaku model dengan maksud pengguna. Paper InstructGPT (Ouyang dkk., 2022) menunjukkan hasilnya mencolok: model 1,3 miliar parameter yang di-align lebih disukai penilai manusia daripada GPT-3 175 miliar parameter yang belum di-align. Pelajarannya, perilaku yang membantu bukan sekadar soal ukuran model; model raksasa yang tidak diarahkan bisa kalah berguna dari model kecil yang diarahkan dengan baik.",
-              "example": "Ditanya \"jelaskan fotosintesis untuk anak SD\", model mentah mungkin melanjutkan daftar soal ujian, sedangkan model ter-align menjawab sederhana sesuai permintaan."
-            },
-            {
-              "heading": "Tahap 1 — SFT: belajar dari contoh jawaban",
-              "body": "Pelayan baru belajar sopan santun dengan meniru contoh sapaan dan jawaban baik dari seniornya, sebelum menghadapi tamu sungguhan sendirian di meja. Alignment dimulai dengan **Supervised Fine-Tuning (SFT)**, juga disebut instruction tuning. Manusia menulis contoh pasangan instruksi dan jawaban yang baik, lalu model dilatih meniru jawaban itu dengan tujuan next-token yang sama seperti pretraining, hanya datanya jauh lebih sedikit dan berkualitas. SFT mengajarkan format dan gaya dasar asisten: menjawab pertanyaan, mengikuti perintah, berhenti pada tempatnya. Keterbatasannya, menulis jawaban ideal untuk semua situasi itu mahal, dan SFT hanya meniru contoh yang ada — ia tidak secara langsung belajar membedakan jawaban yang sekadar lumayan dari jawaban yang benar-benar lebih baik.",
-              "example": "Ribuan contoh tanya-jawab berkualitas dipakai melatih model agar menanggapi instruksi sebagai asisten, bukan melanjutkan teks seenaknya."
-            },
-            {
-              "heading": "Tahap 2 — Reward model: belajar dari perbandingan",
-              "body": "Menilai mana dari dua sambal yang lebih enak jauh lebih mudah daripada menciptakan sambal sempurna, dan penilaian berulang itu melatih lidah penilai pengganti. Menilai mana dari dua jawaban yang lebih baik jauh lebih mudah bagi manusia daripada menulis jawaban sempurna. Karena itu penilai manusia **mengurutkan (ranking)** beberapa keluaran model untuk prompt yang sama. Urutan itu dipakai melatih **reward model**: model terpisah yang menerima prompt dan jawaban, lalu mengeluarkan satu skor kualitas. Reward model belajar meniru selera penilai, sehingga sesudahnya ia bisa memberi skor pada keluaran baru tanpa manusia menilai satu per satu. Kualitas reward model dibatasi kualitas dan konsistensi ranking manusia yang melatihnya.",
-              "example": "Penilai memilih jawaban A lebih membantu dari B, dan B lebih baik dari C; reward model belajar memberi skor tertinggi untuk gaya jawaban seperti A."
-            },
-            {
-              "heading": "Tahap 3 — PPO dengan penalti KL",
-              "body": "Melatih anjing pelacak dengan hadiah harus dibarengi tali penahan, supaya ia mengejar hadiah tanpa berlari liar meninggalkan cara berjalan yang wajar. Dalam **RLHF** (Reinforcement Learning from Human Feedback), model bahasa dioptimalkan dengan algoritme **PPO** untuk menghasilkan jawaban berskor reward tinggi. Agar model tidak menyimpang liar demi mengejar skor — misalnya menghasilkan teks aneh yang kebetulan disukai reward model — ditambahkan **penalti KL** yang menghukum jarak perilaku model dari model referensi hasil SFT. Jadi model didorong lebih membantu, tetapi tetap dekat dengan bahasa yang wajar. Pipeline tiga tahap ini bekerja baik, namun rumit: banyak model harus dijalankan bersamaan dan pelatihannya sensitif terhadap pengaturan.",
-              "example": "Tanpa penalti KL, model bisa menemukan celah reward model dan mengulang frasa yang berskor tinggi tetapi tidak berguna bagi pengguna."
-            },
-            {
-              "heading": "DPO: jalan pintas tanpa reward model eksplisit",
-              "body": "Daripada menyewa juri tetap, juru masak langsung belajar dari pasangan hidangan yang dipilih dan ditolak tamu, sambil tetap menjaga gaya masakan asalnya. **Direct Preference Optimization** (Rafailov dkk., 2023) menunjukkan tujuan RLHF bisa diselesaikan langsung menjadi loss sederhana pada pasangan preferensi: jawaban terpilih (**chosen**) dibuat lebih mungkin, jawaban tertolak (**rejected**) dibuat lebih tidak mungkin, relatif terhadap model referensi. Tidak ada reward model terpisah dan tidak ada sampling PPO yang rumit; pelatihannya mirip klasifikasi biasa sehingga lebih stabil dan murah. Parameter **beta** mengatur seberapa kuat model dijaga tetap dekat ke referensi, peran yang mirip penalti KL. DPO tetap membutuhkan data preferensi berkualitas dan model referensi, jadi ia menyederhanakan RLHF, bukan menghapus kebutuhan akan umpan balik manusia.",
-              "example": "Dataset DPO berisi baris prompt, jawaban chosen, dan jawaban rejected; model dilatih menaikkan peluang chosen dan menurunkan peluang rejected."
-            },
-            {
-              "heading": "Pendalaman dari video: menilai lebih mudah daripada menulis",
-              "body": "Menilai lima masakan yang sudah jadi lebih mudah daripada memasak satu yang sempurna, tetapi penilai pengganti yang dipakai berlebihan bisa diakali sampai kualitasnya runtuh. Alasan RLHF bekerja adalah **celah diskriminator–generator**: manusia jauh lebih mudah mengurutkan lima jawaban yang sudah ada daripada menulis satu jawaban ideal dari nol, terutama untuk tugas kreatif. Reward model lalu menjadi simulator penilaian manusia yang bisa ditanya jutaan kali — tetapi simulator ini **lossy**, dan optimasi yang terlalu lama akan menemukan celahnya: skor naik, kualitas justru runtuh, fenomena reward hacking. Karena itu RLHF praktiknya hanya dijalankan terbatas lalu dihentikan, dijaga penalti KL. DPO menghindari simulator terpisah itu, tetapi bukan berarti bebas reward: ia tetap memakai model referensi dan secara implisit mendefinisikan reward dari selisih log-probabilitas terhadap referensi.",
-              "example": "Memilih ringkasan berita terbaik dari empat kandidat buatan model jauh lebih cepat dan konsisten bagi penilai daripada menulis ringkasan idealnya sendiri untuk setiap artikel."
-            }
-          ],
-          "microChecks": [
-            {
-              "afterBlock": 1,
-              "prompt": "Apa yang diajarkan tahap SFT kepada model?",
-              "options": [
-                "Meniru contoh jawaban baik untuk instruksi",
-                "Memberi skor pada jawaban model lain",
-                "Mengurutkan jawaban dari yang terbaik",
-                "Menghitung reward tanpa bantuan manusia"
-              ],
-              "answerIndex": 0,
-              "feedback": "SFT melatih model dengan contoh pasangan instruksi-jawaban berkualitas yang ditulis manusia."
-            },
-            {
-              "afterBlock": 4,
-              "prompt": "Apa yang tidak dibutuhkan DPO dibanding RLHF klasik?",
-              "options": [
-                "Data pasangan preferensi manusia",
-                "Model referensi pembanding",
-                "Reward model eksplisit dan sampling PPO",
-                "Model hasil SFT sebagai titik awal"
-              ],
-              "answerIndex": 2,
-              "feedback": "DPO mengoptimalkan preferensi secara langsung; reward model terpisah dan loop PPO tidak diperlukan."
+              "concepts": "Segmen RLHF: reward model sebagai simulator lossy penilaian manusia, celah diskriminator-generator, dan reward hacking bila optimasi berjalan terlalu lama."
             }
           ],
           "bank": [
@@ -1368,6 +1718,191 @@
               "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
             },
             {
+              "id": "llm-alignment-16",
+              "topic": "keterbatasan SFT saja",
+              "stem": "Mengapa SFT saja sering belum cukup untuk alignment yang baik?",
+              "options": [
+                "Karena SFT menghapus kemampuan bahasa model",
+                "Karena SFT tidak belajar membedakan jawaban lumayan dari yang lebih baik",
+                "Karena data SFT tidak boleh ditulis manusia",
+                "Karena SFT hanya bekerja pada model kecil",
+                "Karena SFT membutuhkan reward model"
+              ],
+              "key": 1,
+              "explain": "SFT meniru contoh yang ada; sinyal perbandingan dari preferensi mengajarkan nuansa kualitas yang sulit ditangkap contoh tunggal.",
+              "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
+            },
+            {
+              "id": "llm-sft-baru-01",
+              "topic": "data sft",
+              "stem": "Data SFT yang baik terutama berisi apa?",
+              "options": [
+                "Ranking lima jawaban tanpa prompt",
+                "Dokumen mentah tanpa instruksi",
+                "Pasangan instruksi dan jawaban berkualitas yang ditulis/dikurasi manusia",
+                "Skor reward numerik saja",
+                "Token acak untuk pretraining"
+              ],
+              "key": 2,
+              "explain": "SFT mengajarkan format dan gaya asisten dengan meniru contoh jawaban baik untuk instruksi.",
+              "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
+            }
+          ]
+        },
+        {
+          "id": "llm-dpo-alignment",
+          "title": "DPO: Belajar Langsung dari Preferensi",
+          "goal": "Menjelaskan loss DPO pada pasangan chosen/rejected, peran beta dan model referensi, dan bedanya dari RLHF penuh.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Tanpa juri tetap, belajar dari pilihan tamu",
+              "body": "Daripada menyewa juri tetap, juru masak langsung belajar dari pasangan hidangan yang dipilih dan ditolak tamu. **Direct Preference Optimization (DPO)** melatih model pada pasangan jawaban **chosen** dan **rejected**: yang dipilih dibuat lebih mungkin, yang ditolak lebih tidak mungkin, relatif terhadap **model referensi**. Tidak ada reward model terpisah dan tidak ada sampling PPO."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: margin DPO dihitung tangan",
+              "steps": [
+                {
+                  "label": "1 · Log-probabilitas",
+                  "body": "Model: chosen −1, rejected −3. Referensi: chosen −2, rejected −2."
+                },
+                {
+                  "label": "2 · Selisih terhadap referensi",
+                  "body": "Chosen naik 1, rejected turun 1; margin total = 1 − (−1) = 2, dikali β = 0,1 menjadi 0,2."
+                },
+                {
+                  "label": "3 · Loss",
+                  "body": "Loss = −log sigmoid(0,2) ≈ 0,598. Margin lebih besar menurunkan loss menuju nol."
+                }
+              ],
+              "coba": {
+                "prompt": "Margin sesudah β menjadi 0 (model sama persis dengan referensi). Loss DPO?",
+                "options": [
+                  "0",
+                  "0,693",
+                  "1",
+                  "Tak hingga"
+                ],
+                "answerIndex": 1,
+                "feedback": "−log sigmoid(0) = −log 0,5 ≈ 0,693; belum ada preferensi yang dipelajari."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Beta DPO diperkecil mendekati nol. Akibat yang diharapkan?",
+              "feedback": "Tahanan terhadap referensi melemah: model bebas menyimpang jauh demi memisahkan chosen dari rejected, berisiko merusak kefasihan.",
+              "options": [
+                "Model terkunci ke referensi",
+                "Model bebas menyimpang jauh dari referensi",
+                "Data preferensi tak lagi dibutuhkan",
+                "Loss selalu nol"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Koreksi penting: DPO bukan ekuivalen RLHF",
+              "body": "Jalan pintas ke pasar yang sama bukan berarti jalannya identik. DPO diturunkan dari tujuan RLHF berpenalti KL di bawah asumsi tertentu, dan reward-nya **implisit** dari selisih log-probabilitas terhadap referensi. Tetapi praktiknya berbeda: DPO belajar dari data preferensi **offline** yang tetap, tanpa eksplorasi online dan tanpa reward model eksplisit yang bisa menilai jawaban baru. Menyederhanakan RLHF bukan berarti identik dengannya."
+            },
+            {
+              "type": "visual",
+              "heading": "RLHF penuh vs DPO",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "RLHF (PPO)",
+                  "points": [
+                    "Reward model eksplisit terpisah",
+                    "Sampling jawaban baru saat training",
+                    "Banyak model berjalan bersamaan",
+                    "Sensitif, rumit, mahal"
+                  ]
+                },
+                "right": {
+                  "title": "DPO",
+                  "points": [
+                    "Loss klasifikasi pada pasangan preferensi",
+                    "Data offline chosen/rejected",
+                    "Tanpa reward model dan PPO",
+                    "Lebih stabil dan murah, tetap butuh referensi"
+                  ]
+                }
+              },
+              "caption": "Keduanya butuh data preferensi manusia berkualitas; yang dihemat DPO adalah mesin RL-nya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: membaca arah update DPO",
+              "steps": [
+                {
+                  "label": "1 · Keadaan awal",
+                  "body": "Peluang chosen dan rejected sama-sama 0,2 menurut model dan referensi."
+                },
+                {
+                  "label": "2 · Arah gradien",
+                  "body": "Loss mendorong log-probabilitas chosen naik dan rejected turun, dengan kekuatan diatur β dan seberapa salah model saat ini."
+                },
+                {
+                  "label": "3 · Rem referensi",
+                  "body": "Kenaikan diukur relatif terhadap referensi, sehingga model tidak perlu menaikkan chosen tanpa batas."
+                }
+              ],
+              "coba": {
+                "prompt": "Dataset DPO minimal berisi apa per contoh?",
+                "options": [
+                  "Prompt saja",
+                  "Prompt + chosen + rejected",
+                  "Reward numerik saja",
+                  "Token dan embedding"
+                ],
+                "answerIndex": 1,
+                "feedback": "Format baku TRL: prompt, chosen, rejected untuk tiap pasangan preferensi."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Dalam DPO, parameter ____ mengatur kekuatan model dijaga dekat ke model referensi, mirip peran penalti KL di RLHF.",
+              "feedback": "Beta: beta besar menahan model dekat referensi, beta kecil membebaskannya menyimpang.",
+              "options": [
+                "beta",
+                "temperature",
+                "stride",
+                "vocabulary"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Kualitas data menentukan segalanya",
+              "body": "Juri yang asal memilih menghasilkan murid yang asal pula. DPO mewarisi **bias** dan **kebisingan** data preferensinya; pasangan yang ambigu atau salah label langsung menjadi target latih. Karena datanya **offline**, DPO juga tidak bisa menemukan jawaban baru di luar distribusi data — di situlah RLHF online atau putaran data baru tetap punya tempat."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: DPO menghapus kebutuhan akan umpan balik manusia.",
+              "feedback": "Salah. DPO menghapus reward model eksplisit dan PPO, tetapi tetap belajar dari pasangan preferensi hasil penilaian manusia.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [
+            {
+              "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model | DPO paper explained",
+              "channel": "AI Coffee Break with Letitia",
+              "url": "https://www.youtube.com/watch?v=XZLc09hkMwA",
+              "durationSec": 535,
+              "concepts": "DPO melatih langsung dari pasangan jawaban terpilih dan tertolak tanpa reward model eksplisit maupun RL, dengan tetap menjaga jarak dari model awal."
+            }
+          ],
+          "bank": [
+            {
               "id": "llm-alignment-11",
               "topic": "data DPO",
               "stem": "Satu baris data latih DPO berisi apa?",
@@ -1443,21 +1978,6 @@
               "source": "Rafailov et al. (2023), Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
             },
             {
-              "id": "llm-alignment-16",
-              "topic": "keterbatasan SFT saja",
-              "stem": "Mengapa SFT saja sering belum cukup untuk alignment yang baik?",
-              "options": [
-                "Karena SFT menghapus kemampuan bahasa model",
-                "Karena SFT tidak belajar membedakan jawaban lumayan dari yang lebih baik",
-                "Karena data SFT tidak boleh ditulis manusia",
-                "Karena SFT hanya bekerja pada model kecil",
-                "Karena SFT membutuhkan reward model"
-              ],
-              "key": 1,
-              "explain": "SFT meniru contoh yang ada; sinyal perbandingan dari preferensi mengajarkan nuansa kualitas yang sulit ditangkap contoh tunggal.",
-              "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
-            },
-            {
               "id": "llm-alignment-17",
               "topic": "kualitas data preferensi",
               "stem": "Apa yang terjadi bila data preferensi manusia tidak konsisten atau bias?",
@@ -1516,22 +2036,731 @@
               "key": 0,
               "explain": "Trainer DPO mengharapkan tiap contoh berisi prompt beserta jawaban terpilih dan tertolak, sesuai pasangan preferensi.",
               "source": "Hugging Face TRL documentation, DPO Trainer"
-            }
-          ],
-          "videoSources": [
-            {
-              "title": "Deep Dive into LLMs like ChatGPT",
-              "channel": "Andrej Karpathy",
-              "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
-              "durationSec": 12683,
-              "concepts": "Segmen RLHF: reward model sebagai simulator lossy penilaian manusia, celah diskriminator-generator, dan reward hacking bila optimasi berjalan terlalu lama."
             },
             {
-              "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model | DPO paper explained",
-              "channel": "AI Coffee Break with Letitia",
-              "url": "https://www.youtube.com/watch?v=XZLc09hkMwA",
-              "durationSec": 535,
-              "concepts": "DPO melatih langsung dari pasangan jawaban terpilih dan tertolak tanpa reward model eksplisit maupun RL, dengan tetap menjaga jarak dari model awal."
+              "id": "llm-dpo-baru-01",
+              "topic": "dpo offline",
+              "stem": "Keterbatasan DPO dibanding RLHF online adalah ...",
+              "options": [
+                "Tidak bisa memakai GPU",
+                "Tidak membutuhkan prompt",
+                "Belajar dari data preferensi tetap, tanpa eksplorasi jawaban baru",
+                "Selalu lebih mahal dari PPO",
+                "Menghapus model referensi"
+              ],
+              "key": 2,
+              "explain": "DPO mengoptimalkan pasangan offline yang sudah ada; ia tidak menilai dan belajar dari jawaban segar model saat training.",
+              "source": "Rafailov et al. (2023), Direct Preference Optimization"
+            },
+            {
+              "id": "llm-dpo-baru-02",
+              "topic": "reward implisit",
+              "stem": "Reward dalam DPO disebut implisit karena ...",
+              "options": [
+                "Diturunkan dari selisih log-probabilitas model terhadap referensi",
+                "Disembunyikan dari peneliti",
+                "Diberikan manusia sebagai angka",
+                "Selalu bernilai nol",
+                "Dihitung tokenizer"
+              ],
+              "key": 0,
+              "explain": "Tidak ada jaringan reward terpisah; selisih log-probabilitas terhadap referensi memainkan peran reward.",
+              "source": "Rafailov et al. (2023), Direct Preference Optimization"
+            },
+            {
+              "id": "llm-dpo-baru-03",
+              "topic": "beta besar",
+              "stem": "Beta DPO yang sangat besar mengakibatkan ...",
+              "options": [
+                "Model bebas menyimpang tanpa batas",
+                "Data chosen diabaikan tokenizer",
+                "Loss menjadi negatif besar",
+                "Referensi tidak diperlukan",
+                "Model nyaris terkunci ke referensi dan sulit belajar preferensi"
+              ],
+              "key": 4,
+              "explain": "Beta mengatur kekuatan tahanan KL implisit; terlalu besar membuat update preferensi nyaris tidak bergerak.",
+              "source": "Rafailov et al. (2023), Direct Preference Optimization"
+            }
+          ]
+        },
+        {
+          "id": "llm-rag",
+          "title": "RAG: Model yang Membuka Buku Dulu",
+          "goal": "Merancang pipeline retrieval-augmented generation: chunking, embedding, pencarian, dan jawaban berpijak dokumen.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Ujian terbuka buku melawan hafalan",
+              "body": "Peserta ujian yang boleh membuka buku tidak perlu menghafal semua halaman, asal cepat menemukan halaman yang tepat. **Retrieval-Augmented Generation (RAG)** menggabungkan memori parametrik model dengan memori non-parametrik berupa indeks dokumen. Fakta berubah cukup diperbarui di indeks, tanpa melatih ulang model — inilah keunggulan utama RAG atas fine-tuning untuk pengetahuan yang bergerak."
+            },
+            {
+              "type": "visual",
+              "heading": "Pipeline RAG dari dokumen ke jawaban",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Chunking",
+                    "desc": "dokumen dipotong-potong"
+                  },
+                  {
+                    "label": "Embedding",
+                    "desc": "chunk jadi vektor"
+                  },
+                  {
+                    "label": "Indeks vektor",
+                    "desc": "siap dicari cepat"
+                  },
+                  {
+                    "label": "Retrieve",
+                    "desc": "ambil chunk paling relevan"
+                  },
+                  {
+                    "label": "Generate",
+                    "desc": "jawab berpijak chunk + sitasi"
+                  }
+                ]
+              },
+              "caption": "Dua fase: menyiapkan indeks sekali, lalu retrieve–generate tiap pertanyaan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: kemiripan kosinus untuk retrieval",
+              "steps": [
+                {
+                  "label": "1 · Vektor pertanyaan dan dokumen",
+                  "body": "Query q = [1, 0]; dokumen A = [0,8; 0,6]; dokumen B = [0, 1]. Semua panjangnya 1."
+                },
+                {
+                  "label": "2 · Dot product",
+                  "body": "q·A = 0,8 dan q·B = 0, jadi A jauh lebih mirip arahnya dengan query."
+                },
+                {
+                  "label": "3 · Urutkan",
+                  "body": "Retriever mengambil A lebih dulu; inilah inti **dense retrieval** dengan embedding."
+                }
+              ],
+              "coba": {
+                "prompt": "q = [1, 0], dokumen C = [0,6; 0,8]. Kemiripan kosinusnya?",
+                "options": [
+                  "0,8",
+                  "0,6",
+                  "1,4",
+                  "0"
+                ],
+                "answerIndex": 1,
+                "feedback": "q·C = 0,6 karena kedua vektor berpanjang satu."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Dokumen kebijakan berubah tiap minggu dan jawaban wajib menyebut sumbernya. Pilihan paling tepat?",
+              "feedback": "RAG: perbarui indeks dokumen dan minta sitasi; fine-tuning mahal diulang dan tidak memberi sumber yang bisa diperiksa.",
+              "options": [
+                "Fine-tuning tiap minggu",
+                "RAG dengan indeks yang diperbarui",
+                "Model lebih besar saja",
+                "Temperature dinaikkan"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Chunking: potongan terlalu besar dan terlalu kecil",
+              "body": "Memotong ensiklopedia jadi kartu-kartu: kartu terlalu besar susah dicari, terlalu kecil kehilangan konteks kalimatnya. **Chunking** menimbang ukuran potongan melawan keutuhan konteks, sering dengan **overlap** agar kalimat di perbatasan tidak terputus. Model embedding query dan dokumen harus sama, kalau tidak vektornya hidup di ruang yang berbeda dan perbandingannya tak bermakna."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: menghitung jumlah chunk",
+              "steps": [
+                {
+                  "label": "1 · Dokumen dan aturan potong",
+                  "body": "Dokumen 10.000 token, chunk 500 token, overlap 100, jadi langkah geser 400 token."
+                },
+                {
+                  "label": "2 · Hitung",
+                  "body": "Chunk pertama menutup 500; sisanya 9.500/400 = 23,75 dibulatkan ke atas 24 chunk tambahan."
+                },
+                {
+                  "label": "3 · Total",
+                  "body": "25 chunk masuk indeks, masing-masing di-embed dan disimpan."
+                }
+              ],
+              "coba": {
+                "prompt": "Dokumen 2.000 token, chunk 500, tanpa overlap. Jumlah chunk?",
+                "options": [
+                  "2",
+                  "4",
+                  "5",
+                  "10"
+                ],
+                "answerIndex": 1,
+                "feedback": "2.000/500 = 4 chunk persis."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan fase penyiapan indeks RAG.",
+              "feedback": "Dokumen dipotong, tiap chunk di-embed, lalu vektornya disimpan di indeks sebelum bisa dicari.",
+              "items": [
+                "Kumpulkan dan bersihkan dokumen",
+                "Chunking dengan overlap",
+                "Embedding tiap chunk",
+                "Simpan ke indeks vektor"
+              ]
+            },
+            {
+              "type": "teks",
+              "heading": "Grounding, sitasi, dan jebakan konteks",
+              "body": "Jawaban yang berpijak dokumen tetap bisa meleset bila dokumen yang terambil salah atau model mengabaikannya. **Grounding** menuntut jawaban didukung chunk terambil, idealnya dengan **sitasi** yang bisa diperiksa. Waspadai **lost in the middle**: informasi di tengah konteks panjang cenderung terabaikan, sehingga urutan dan jumlah chunk ikut menentukan kualitas jawaban."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: menambah chunk sebanyak-banyaknya ke prompt selalu memperbaiki jawaban RAG.",
+              "feedback": "Salah. Chunk tak relevan mengaburkan konteks dan informasi penting bisa tenggelam di tengah; relevansi mengalahkan kuantitas.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bank": [
+            {
+              "id": "llm-rag-01",
+              "topic": "memori nonparametrik",
+              "stem": "Dalam RAG, memori non-parametrik merujuk pada ...",
+              "options": [
+                "Bobot model bahasa",
+                "Cache GPU",
+                "Indeks dokumen eksternal yang bisa diganti tanpa melatih ulang model",
+                "Vocabulary tokenizer",
+                "Prompt sistem"
+              ],
+              "key": 2,
+              "explain": "Lewis dkk. membedakan pengetahuan di bobot (parametrik) dan di indeks dokumen (non-parametrik) yang mudah diperbarui.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-02",
+              "topic": "pipeline rag",
+              "stem": "Urutan pipeline RAG yang benar adalah ...",
+              "options": [
+                "Chunk, embed, indeks, retrieve, generate",
+                "Generate, chunk, indeks, embed, retrieve",
+                "Embed, generate, chunk, retrieve, indeks",
+                "Retrieve, chunk, generate, embed, indeks",
+                "Indeks, generate, retrieve, chunk, embed"
+              ],
+              "key": 0,
+              "explain": "Dokumen disiapkan menjadi indeks vektor dulu; tiap pertanyaan mengambil chunk relevan lalu model menjawab berpijak padanya.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-03",
+              "topic": "dense vs sparse",
+              "stem": "Dense retrieval berbeda dari BM25 karena mencocokkan berdasarkan ...",
+              "options": [
+                "Urutan abjad dokumen",
+                "Panjang dokumen saja",
+                "Jumlah halaman",
+                "Nama berkas",
+                "Kemiripan vektor embedding, bukan sekadar kata yang sama persis"
+              ],
+              "key": 4,
+              "explain": "Embedding menangkap kemiripan makna sehingga sinonim dan parafrase tetap terambil, kelemahan pencarian kata kunci.",
+              "source": "Karpukhin et al. (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+            },
+            {
+              "id": "llm-rag-04",
+              "topic": "dual encoder",
+              "stem": "DPR memakai dual-encoder, artinya ...",
+              "options": [
+                "Dua model bahasa menjawab bergantian",
+                "Encoder pertanyaan dan encoder passage terpisah, skornya dot product",
+                "Satu encoder untuk gambar dan teks",
+                "Decoder ganda untuk dua bahasa",
+                "Dua indeks untuk satu dokumen"
+              ],
+              "key": 1,
+              "explain": "Pertanyaan dan passage di-embed terpisah lalu dibandingkan; passage bisa diindeks sebelum pertanyaan datang.",
+              "source": "Karpukhin et al. (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+            },
+            {
+              "id": "llm-rag-05",
+              "topic": "chunk overlap",
+              "stem": "Overlap antar-chunk dipakai untuk ...",
+              "options": [
+                "Memperbesar vocabulary",
+                "Menghapus duplikat dokumen",
+                "Menambah parameter model",
+                "Menjaga konteks kalimat di perbatasan potongan tidak terputus",
+                "Mempercepat tokenizer"
+              ],
+              "key": 3,
+              "explain": "Tanpa overlap, kalimat penting yang terbelah di batas chunk bisa kehilangan konteks di kedua potongan.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-06",
+              "topic": "embedding sama",
+              "stem": "Model embedding query dan dokumen harus sama karena ...",
+              "options": [
+                "Agar berkasnya lebih kecil",
+                "Agar tokenizer tidak berubah",
+                "Vektornya harus hidup di ruang yang sama agar perbandingan bermakna",
+                "Agar temperature stabil",
+                "Agar sitasi otomatis benar"
+              ],
+              "key": 2,
+              "explain": "Embedding dari model berbeda tidak sebanding; kemiripan kosinusnya tidak mengukur makna yang sama.",
+              "source": "OpenAI API docs, Embeddings tutorial (dokumentasi resmi)"
+            },
+            {
+              "id": "llm-rag-07",
+              "topic": "rag vs finetuning",
+              "stem": "Untuk fakta yang berubah tiap minggu, RAG lebih tepat daripada fine-tuning karena ...",
+              "options": [
+                "Cukup memperbarui indeks, tanpa melatih ulang bobot model",
+                "RAG menambah parameter model",
+                "Fine-tuning tidak bisa mengubah perilaku",
+                "RAG menghapus kebutuhan prompt",
+                "Indeks tidak pernah basi"
+              ],
+              "key": 0,
+              "explain": "Pengetahuan di indeks mudah diganti dan bisa disitasi; fine-tuning lebih cocok mengubah perilaku dan format.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-08",
+              "topic": "grounding sitasi",
+              "stem": "Grounding dalam RAG berarti jawaban ...",
+              "options": [
+                "Selalu benar tanpa pemeriksaan",
+                "Dihasilkan tanpa dokumen",
+                "Memakai temperature nol",
+                "Lebih panjang dari dokumen",
+                "Didukung chunk terambil dan idealnya bisa ditunjuk sumbernya"
+              ],
+              "key": 4,
+              "explain": "Jawaban berpijak bukti terambil dengan sitasi membuat klaim bisa diperiksa manusia.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-09",
+              "topic": "lost in middle",
+              "stem": "Temuan lost in the middle berimplikasi pada RAG bahwa ...",
+              "options": [
+                "Dokumen tengah selalu terhapus",
+                "Chunk relevan di tengah konteks panjang rawan terabaikan model",
+                "Indeks vektor tidak bisa dicari",
+                "Model hanya membaca chunk pertama",
+                "Sitasi menjadi mustahil"
+              ],
+              "key": 1,
+              "explain": "Informasi di awal dan akhir konteks dipakai lebih baik; urutan dan jumlah chunk memengaruhi jawaban.",
+              "source": "Liu et al. (2023), Lost in the Middle"
+            },
+            {
+              "id": "llm-rag-10",
+              "topic": "hard negative",
+              "stem": "Hard negative dalam training retriever adalah ...",
+              "options": [
+                "Dokumen kosong",
+                "Pertanyaan tanpa jawaban",
+                "Chunk terpanjang di korpus",
+                "Passage yang tampak relevan tetapi sebenarnya tidak menjawab",
+                "Token yang dihapus"
+              ],
+              "key": 3,
+              "explain": "Contoh negatif yang sulit membedakan mengajarkan retriever batas relevansi yang halus.",
+              "source": "Karpukhin et al. (2020), Dense Passage Retrieval for Open-Domain Question Answering"
+            },
+            {
+              "id": "llm-rag-11",
+              "topic": "hitung chunk",
+              "stem": "Dokumen 6.000 token, chunk 1.000 tanpa overlap menghasilkan berapa chunk?",
+              "options": [
+                "5 chunk",
+                "7 chunk",
+                "6 chunk",
+                "60 chunk",
+                "600 chunk"
+              ],
+              "key": 2,
+              "explain": "6.000/1.000 = 6 chunk persis.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            },
+            {
+              "id": "llm-rag-12",
+              "topic": "kegagalan rag",
+              "stem": "Jawaban RAG tetap bisa salah terutama bila ...",
+              "options": [
+                "Retriever mengambil chunk tak relevan atau model mengabaikannya",
+                "Indeksnya memakai vektor",
+                "Promptnya berbahasa Indonesia",
+                "Chunknya punya overlap",
+                "Modelnya decoder-only"
+              ],
+              "key": 0,
+              "explain": "RAG memindahkan sebagian risiko ke kualitas retrieval dan kepatuhan model pada konteks.",
+              "source": "Lewis et al. (2020), Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+            }
+          ]
+        },
+        {
+          "id": "llm-inference-evaluasi",
+          "title": "Inferensi & Evaluasi: Decoding dan Mengukur Mutu",
+          "goal": "Mengatur temperature dan top-p, menghitung biaya KV cache dan kuantisasi, serta mengevaluasi model melampaui satu angka akurasi.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Memilih token berikutnya adalah keputusan",
+              "body": "Di persimpangan jalan, pengemudi bisa selalu mengambil jalan paling ramai atau sesekali mencoba gang baru. **Decoding** adalah cara memilih token dari distribusi peluang model: **greedy** selalu mengambil yang tertinggi, sedangkan **sampling** mengundi menurut peluang. Pilihan ini mengubah rasa jawaban tanpa mengubah bobot model sama sekali."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: temperature meratakan distribusi",
+              "steps": [
+                {
+                  "label": "1 · Logit dua token",
+                  "body": "Logit [2, 1] pada temperature 1 memberi peluang ≈ [0,731; 0,269]."
+                },
+                {
+                  "label": "2 · Naikkan temperature ke 2",
+                  "body": "Logit dibagi 2 menjadi [1; 0,5], peluangnya ≈ [0,622; 0,378]: lebih rata, lebih berani mencoba."
+                },
+                {
+                  "label": "3 · Turunkan mendekati 0",
+                  "body": "Distribusi menajam ke token tertinggi, mendekati greedy yang deterministik."
+                }
+              ],
+              "coba": {
+                "prompt": "Temperature sangat tinggi membuat sampling mendekati apa?",
+                "options": [
+                  "Selalu token tertinggi",
+                  "Undian hampir seragam",
+                  "Jawaban kosong",
+                  "Token terpanjang"
+                ],
+                "answerIndex": 1,
+                "feedback": "Logit yang dibagi bilangan besar menjadi hampir sama, jadi peluangnya merata."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Peluang token terurut 0,5; 0,3; 0,15; 0,05 dan top-p = 0,8. Token mana saja yang masuk undian?",
+              "feedback": "Kumulatif 0,5 lalu 0,8 mencapai ambang pada token kedua, jadi hanya dua token teratas yang diundi (dinormalisasi ulang).",
+              "options": [
+                "Keempatnya",
+                "Dua teratas",
+                "Satu teratas saja",
+                "Tiga teratas"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Top-k, top-p, dan konteks sebagai biaya",
+              "body": "Membatasi undian hanya ke kandidat masuk akal menjaga jawaban tetap waras tanpa jadi robot. **Top-k** mengambil k token teratas, **top-p (nucleus)** mengambil himpunan terkecil yang peluang kumulatifnya mencapai p, sehingga ukurannya menyesuaikan keyakinan model. Konteks panjang juga bukan gratis: tiap token menambah memori dan komputasi perhatian."
+            },
+            {
+              "type": "visual",
+              "heading": "Top-p: undian berhenti saat kumulatif cukup",
+              "caption": "Peluang terurut 0,5; 0,3; 0,15; 0,05 dengan top-p 0,8: hanya dua token teratas yang ikut undian.",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Token 1",
+                    "value": 0.5
+                  },
+                  {
+                    "label": "+ token 2",
+                    "value": 0.8
+                  },
+                  {
+                    "label": "+ token 3",
+                    "value": 0.95
+                  },
+                  {
+                    "label": "+ token 4",
+                    "value": 1.0
+                  }
+                ]
+              }
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terstruktur: memori KV cache per token",
+              "steps": [
+                {
+                  "label": "1 · Rumusnya",
+                  "body": "KV cache per token = 2 (K dan V) × lapisan × head KV × dimensi head × byte per angka."
+                },
+                {
+                  "label": "2 · Masukkan angka",
+                  "body": "2 × 32 × 8 × 128 × 2 byte = 131.072 byte = 128 KiB per token."
+                },
+                {
+                  "label": "3 · Untuk konteks 4.096",
+                  "body": "128 KiB × 4.096 = 512 MiB per urutan; inilah yang membatasi batch saat serving."
+                }
+              ],
+              "coba": {
+                "prompt": "Model 7 miliar parameter fp16 (2 byte) butuh memori bobot berapa?",
+                "options": [
+                  "3,5 GB",
+                  "7 GB",
+                  "14 GB",
+                  "28 GB"
+                ],
+                "answerIndex": 2,
+                "feedback": "7 × 2 byte = 14 GB; kuantisasi 4-bit memangkasnya mendekati 3,5 GB."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Teknik ____ menyimpan bobot dalam bit lebih sedikit, misalnya 4-bit, untuk memangkas memori inferensi dengan sedikit penurunan mutu.",
+              "feedback": "Kuantisasi: GPTQ dan AWQ adalah metode post-training yang menjaga bobot penting agar mutu tidak runtuh.",
+              "options": [
+                "kuantisasi",
+                "tokenisasi",
+                "augmentasi",
+                "distilasi label"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "teks",
+              "heading": "Evaluasi: satu angka tidak pernah cukup",
+              "body": "Nilai rapor satu mata pelajaran tidak menceritakan seluruh anak. **MMLU** menguji pengetahuan 57 subjek pilihan ganda (acak = 25%), sedangkan **HELM** menilai banyak sisi sekaligus: akurasi, kalibrasi, robustness, bias, toksisitas, efisiensi. Waspadai **kontaminasi** data uji di korpus latih dan jangan samakan skor benchmark dengan kegunaan nyata; evaluasi preferensi manusia tetap diperlukan."
+            },
+            {
+              "type": "visual",
+              "heading": "Membaca benchmark dengan baseline-nya",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Tebakan acak MMLU (%)",
+                    "value": 25
+                  },
+                  {
+                    "label": "GPT-3 175B di MMLU (%)",
+                    "value": 43.9
+                  },
+                  {
+                    "label": "Estimasi ahli manusia (%)",
+                    "value": 89.8
+                  }
+                ],
+                "unit": "%"
+              },
+              "caption": "Angka benchmark hanya bermakna dibanding baseline acak dan langit-langit ahlinya."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: model dengan skor MMLU tertinggi pasti paling membantu untuk semua tugas pengguna.",
+              "feedback": "Salah. MMLU mengukur pengetahuan pilihan ganda; kegunaan nyata juga bergantung instruksi, kalibrasi, keamanan, dan biaya.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "videoSources": [],
+          "bank": [
+            {
+              "id": "llm-inference-01",
+              "topic": "greedy",
+              "stem": "Greedy decoding memilih token berikutnya dengan cara ...",
+              "options": [
+                "Mengundi semua token sama rata",
+                "Mengambil token terpanjang",
+                "Selalu mengambil token berpeluang tertinggi",
+                "Menyalin token sebelumnya",
+                "Menghapus token langka"
+              ],
+              "key": 2,
+              "explain": "Greedy deterministik dan aman, tetapi bisa berulang dan membosankan untuk teks kreatif.",
+              "source": "Stanford CS224N, Natural Language Processing with Deep Learning"
+            },
+            {
+              "id": "llm-inference-02",
+              "topic": "temperature rendah",
+              "stem": "Menurunkan temperature mendekati nol membuat keluaran ...",
+              "options": [
+                "Makin deterministik, menajam ke token tertinggi",
+                "Makin acak dan liar",
+                "Selalu lebih panjang",
+                "Bebas dari konteks",
+                "Tidak memakai softmax"
+              ],
+              "key": 0,
+              "explain": "Logit dibagi bilangan kecil memperbesar selisih, sehingga peluang terkonsentrasi pada token teratas.",
+              "source": "Stanford CS224N, Natural Language Processing with Deep Learning"
+            },
+            {
+              "id": "llm-inference-03",
+              "topic": "top-p",
+              "stem": "Top-p (nucleus sampling) membatasi undian pada ...",
+              "options": [
+                "P token pertama menurut abjad",
+                "Token dengan peluang di bawah p",
+                "Seluruh vocabulary selalu",
+                "Token terpanjang saja",
+                "Himpunan token terkecil yang peluang kumulatifnya mencapai p"
+              ],
+              "key": 4,
+              "explain": "Ukuran himpunan menyesuaikan keyakinan model, berbeda dari top-k yang tetap.",
+              "source": "Stanford CS224N, Natural Language Processing with Deep Learning"
+            },
+            {
+              "id": "llm-inference-04",
+              "topic": "kv cache",
+              "stem": "KV cache mempercepat generasi autoregresif dengan cara ...",
+              "options": [
+                "Menghapus attention",
+                "Menyimpan Key dan Value token lama agar tidak dihitung ulang",
+                "Memperkecil vocabulary",
+                "Menambah lapisan model",
+                "Mengompresi prompt menjadi gambar"
+              ],
+              "key": 1,
+              "explain": "Tanpa cache, tiap token baru menghitung ulang seluruh konteks; cache menukar memori dengan kecepatan.",
+              "source": "Kwon et al. (2023), Efficient Memory Management for LLM Serving with PagedAttention"
+            },
+            {
+              "id": "llm-inference-05",
+              "topic": "pagedattention",
+              "stem": "PagedAttention dari vLLM meminjam ide apa dari sistem operasi?",
+              "options": [
+                "Penjadwalan proses CPU",
+                "Sistem berkas jurnal",
+                "Antivirus memori",
+                "Paging memori virtual untuk mengelola blok KV cache",
+                "Kompresi disk"
+              ],
+              "key": 3,
+              "explain": "Blok KV cache dialokasikan seperti halaman memori, memangkas fragmentasi dan memungkinkan berbagi copy-on-write.",
+              "source": "Kwon et al. (2023), Efficient Memory Management for LLM Serving with PagedAttention"
+            },
+            {
+              "id": "llm-inference-06",
+              "topic": "kuantisasi hitung",
+              "stem": "Bobot 7 miliar parameter dari fp16 ke 4-bit memangkas memori kira-kira dari ...",
+              "options": [
+                "7 GB menjadi 3,5 GB",
+                "14 GB menjadi 7 GB",
+                "14 GB menjadi 3,5 GB",
+                "28 GB menjadi 14 GB",
+                "3,5 GB menjadi 14 GB"
+              ],
+              "key": 2,
+              "explain": "7 miliar × 2 byte = 14 GB; 7 miliar × 0,5 byte = 3,5 GB, belum termasuk overhead skala.",
+              "source": "Frantar et al. (2023), GPTQ"
+            },
+            {
+              "id": "llm-inference-07",
+              "topic": "gptq awq",
+              "stem": "Perbedaan inti GPTQ dan AWQ adalah ...",
+              "options": [
+                "GPTQ memakai informasi Hessian dan kalibrasi; AWQ melindungi bobot salient menurut aktivasi",
+                "GPTQ untuk gambar, AWQ untuk teks",
+                "AWQ menambah parameter, GPTQ menghapusnya",
+                "Keduanya melatih ulang dari nol",
+                "GPTQ tanpa data, AWQ tanpa bobot"
+              ],
+              "key": 0,
+              "explain": "Keduanya kuantisasi post-training 3–4 bit dengan strategi memilih bobot penting yang berbeda.",
+              "source": "Lin et al. (2024), AWQ; Frantar et al. (2023), GPTQ"
+            },
+            {
+              "id": "llm-inference-08",
+              "topic": "mmlu baseline",
+              "stem": "Skor MMLU 25% berarti ...",
+              "options": [
+                "Model menguasai seperempat ilmu",
+                "Ahli manusia rata-rata segitu",
+                "Model gagal tokenisasi",
+                "Benchmarknya rusak",
+                "Setara tebakan acak pada soal empat opsi"
+              ],
+              "key": 4,
+              "explain": "MMLU berisi 57 subjek soal empat opsi; acak memberi 25% dan estimasi ahli sekitar 89,8%.",
+              "source": "Hendrycks et al. (2021), Measuring Massive Multitask Language Understanding"
+            },
+            {
+              "id": "llm-inference-09",
+              "topic": "helm",
+              "stem": "HELM menilai model melampaui akurasi dengan metrik seperti ...",
+              "options": [
+                "Ukuran berkas dan warna antarmuka",
+                "Kalibrasi, robustness, bias, toksisitas, dan efisiensi",
+                "Jumlah karyawan lab",
+                "Kecepatan mengetik penilai",
+                "Harga saham perusahaan"
+              ],
+              "key": 1,
+              "explain": "Evaluasi holistik Stanford menunjukkan akurasi saja tidak cukup menggambarkan mutu dan risiko model.",
+              "source": "Liang et al. (2023), Holistic Evaluation of Language Models"
+            },
+            {
+              "id": "llm-inference-10",
+              "topic": "kontaminasi",
+              "stem": "Kontaminasi data uji membuat skor benchmark menipu karena ...",
+              "options": [
+                "Benchmarknya terlalu sulit",
+                "Modelnya terlalu kecil",
+                "Penilainya manusia",
+                "Soal uji mungkin sudah terlihat model saat pretraining",
+                "Soalnya pilihan ganda"
+              ],
+              "key": 3,
+              "explain": "Skor tinggi bisa berarti menghafal soal, bukan kemampuan menggeneralisasi ke soal baru.",
+              "source": "Liang et al. (2023), Holistic Evaluation of Language Models"
+            },
+            {
+              "id": "llm-inference-11",
+              "topic": "kalibrasi",
+              "stem": "Model yang terkalibrasi baik berarti ...",
+              "options": [
+                "Selalu menjawab paling panjang",
+                "Tidak pernah ragu",
+                "Keyakinan yang dinyatakan sesuai frekuensi kebenarannya",
+                "Temperature-nya nol",
+                "Vocabulary-nya besar"
+              ],
+              "key": 2,
+              "explain": "Bila model mengaku yakin 80% pada banyak soal, sekitar 80% jawabannya seharusnya benar.",
+              "source": "Liang et al. (2023), Holistic Evaluation of Language Models"
+            },
+            {
+              "id": "llm-inference-12",
+              "topic": "evaluasi preferensi",
+              "stem": "Evaluasi preferensi manusia tetap diperlukan karena ...",
+              "options": [
+                "Kegunaan dan gaya jawaban tidak tertangkap penuh oleh benchmark pilihan ganda",
+                "Manusia selalu lebih cepat dari komputer",
+                "Benchmark tidak punya kunci jawaban",
+                "Model tidak bisa diukur otomatis",
+                "Skor akurasi selalu nol"
+              ],
+              "key": 0,
+              "explain": "Alignment dinilai dari jawaban mana yang lebih disukai manusia untuk instruksi nyata.",
+              "source": "Ouyang et al. (2022), Training language models to follow instructions with human feedback"
             }
           ]
         }

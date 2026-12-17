@@ -5,83 +5,188 @@
   "desc": "Praktik engineering di balik model yang benar-benar jalan: autograd dan pelatihan terdistribusi di PyTorch, pipeline data dbt-Airflow-Spark yang idempoten dan teruji, serta MLOps pipeline dengan tracking, feature store, dan serving yang aman.",
   "icon": "🛠️",
   "color": "#0e9f8a",
-  "version": 1,
+  "version": 2,
   "units": [
     {
-      "id": "ds-ml-engineering-unit-1",
-      "title": "Engineering untuk ML",
+      "id": "ds-ml-engineering-unit-pytorch",
+      "title": "PyTorch",
       "lessons": [
         {
-          "id": "ds-eng-pytorch",
-          "title": "PyTorch Praktik",
-          "goal": "Menguasai autograd, training loop, presisi campuran, dan pelatihan terdistribusi sampai hitungan memorinya.",
+          "id": "ds-eng-pytorch-dasar",
+          "title": "PyTorch Dasar: Tensor & Autograd",
+          "goal": "Memahami tensor, graf autograd yang dibangun ulang tiap iterasi, dan kenapa training memakan memori jauh lebih besar dari inference.",
           "blocks": [
             {
-              "heading": "Autograd: graf yang dibangun ulang tiap iterasi",
-              "body": "Koki yang mencatat setiap langkah masaknya bisa menelusuri kembali dari rasa akhir untuk tahu bumbu mana yang perlu diubah. PyTorch mencatat operasi tensor dalam **graf komputasi dinamis** yang dibangun ulang setiap forward pass, sehingga control flow Python biasa — if, loop, rekursi — bebas dipakai. **Reverse-mode autodiff** menghitung gradien semua parameter dalam satu lintasan mundur dari loss skalar, jauh lebih efisien daripada menurunkan satu per satu. Harga yang dibayar adalah **saved tensors**: aktivasi antara disimpan untuk backward, dan inilah sebab utama training boros memori dibanding inference. Saat evaluasi, **no_grad** atau inference mode mematikan pencatatan graf dan menghemat memori serta waktu.",
-              "example": "Model dengan cabang if berdasarkan isi batch tetap bisa dilatih karena grafnya dibuat ulang tiap iterasi."
+              "type": "teks",
+              "heading": "Koki yang mencatat langkahnya",
+              "body": "Koki yang mencatat setiap langkah masaknya bisa menelusuri kembali dari rasa akhir untuk tahu bumbu mana yang perlu diubah. **Tensor** adalah array multidimensi PyTorch. Saat tensor ber-**requires_grad** melewati operasi, **autograd** mencatat graf komputasi; **backward()** menelusurinya mundur dari loss memakai aturan rantai untuk mengisi **.grad** tiap parameter. Graf dibangun ulang tiap iterasi, sehingga alur kontrol Python biasa (if, loop) bebas dipakai."
             },
             {
-              "heading": "Data dan urutan training loop",
-              "body": "Antrean di loket harus dikosongkan catatannya tiap giliran, kalau tidak urusan pelanggan sebelumnya ikut terbawa ke pelanggan berikutnya. **Custom Dataset** cukup menyediakan panjang dan pengambilan satu sampel; **DataLoader** mengurus batching, shuffle, dan pemuatan paralel lewat **num_workers**. Urutan training loop yang benar: kosongkan gradien, forward, hitung loss, backward, lalu optimizer step — gradien terakumulasi secara default, jadi lupa zero_grad berarti gradien batch lama ikut terpakai. Jumlah langkah per epoch adalah jumlah batch, yaitu data dibagi batch size dibulatkan ke atas bila sisa batch dipertahankan. Loader yang lambat membuat GPU menganggur; tuning worker dan pin memory sering lebih berdampak daripada mengubah model.",
-              "example": "Dataset 10.000 sampel, batch 256: 40 langkah per epoch bila batch sisa terakhir tetap dipakai."
+              "type": "contoh",
+              "heading": "Contoh: gradien dengan tangan dan autograd",
+              "steps": [
+                {
+                  "label": "Definisikan variabel",
+                  "body": "y = x kuadrat di x = 3. Turunannya 2x = 6.",
+                  "code": "import torch\nx = torch.tensor(3.0, requires_grad=True)\ny = x ** 2"
+                },
+                {
+                  "label": "Backward mengisi grad",
+                  "body": "Satu panggilan backward menghitung gradien y terhadap x.",
+                  "code": "y.backward()\nprint(x.grad)  # tensor(6.)"
+                },
+                {
+                  "label": "Loss skalar adalah syaratnya",
+                  "body": "backward() tanpa argumen butuh keluaran skalar, seperti loss. Itulah kenapa training selalu mereduksi ke satu angka loss.",
+                  "code": "loss = ((x - 5) ** 2)  # skalar"
+                }
+              ]
             },
             {
-              "heading": "Presisi campuran dan akumulasi gradien",
-              "body": "Mengangkat beras sekarung dicicil beberapa ember kecil lebih ringan, asal timbangannya tetap dihitung dengan benar setiap kali. **AMP** dengan autocast menjalankan operasi yang aman dalam fp16 atau bf16 dan menjaga operasi sensitif dalam fp32, memangkas memori dan mempercepat matmul. Gradien fp16 bisa underflow menjadi nol, jadi **GradScaler** memperbesar loss sebelum backward dan membatalkan step bila muncul inf atau NaN. **Gradient accumulation** meniru batch besar dengan menjumlahkan gradien beberapa micro-batch sebelum step; batch efektif adalah hasil kalinya. **Gradient clipping** wajib dilakukan setelah unscale, dan warmup learning rate menstabilkan awal training. Memori Adam sendiri besar: dua state momen per parameter di luar bobot dan gradien.",
-              "example": "Batch 32 diakumulasi 8 kali setara batch efektif 256 tanpa memuat semuanya sekaligus di GPU."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "x = 2.0 (requires_grad), y = 3 * x, lalu y.backward(). Nilai x.grad?",
+              "feedback": "dy/dx = 3, jadi x.grad = 3.",
+              "code": "x = torch.tensor(2.0, requires_grad=True)\ny = 3 * x\ny.backward()",
+              "options": [
+                "2",
+                "3",
+                "6",
+                "Error, y bukan skalar"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Skala besar: DDP, compile, reproduksibilitas",
-              "body": "Gotong royong membangun rumah butuh pembagian tugas dan catatan bahan yang sama, supaya pekerjaan bisa dilanjutkan esok hari. **DistributedDataParallel** menjalankan satu proses per GPU dan menyinkronkan gradien dengan all-reduce, umumnya lewat backend **NCCL**; **DistributedSampler** membagi data antar proses karena DDP tidak memotong input sendiri, dan buffer BatchNorm disiarkan dari rank utama. **torch.compile** mengompilasi graf untuk mempercepat eksekusi, tetapi **graph break** memecahnya menjadi potongan yang kurang optimal. **Reproducibility** menuntut seed Python, NumPy, dan PyTorch sekaligus; mode deterministik mengorbankan kecepatan dan tak dijamin identik lintas platform. Checkpoint yang benar menyimpan bobot, optimizer, dan scaler agar resume persis melanjutkan, bukan mulai ulang diam-diam.",
-              "example": "Resume hanya dari bobot model tanpa state optimizer membuat kurva loss melompat seperti training baru."
+              "type": "visual",
+              "heading": "Geser learning rate, lihat langkahnya",
+              "visual": {
+                "kind": "slider",
+                "model": "gradient-lr",
+                "param": {
+                  "label": "Learning rate",
+                  "min": 0.01,
+                  "max": 1.0,
+                  "step": 0.01,
+                  "initial": 0.1
+                },
+                "note": "Learning rate terlalu kecil: belajar lambat. Terlalu besar: langkah melompat melewati lembah dan loss bisa meledak."
+              },
+              "caption": "Gradien memberi arah dan kemiringan; learning rate menentukan seberapa jauh melangkah."
             },
             {
-              "heading": "Pendalaman dari video",
-              "body": "Jalan pintas yang sering terputus portal membuat perjalanan tak jadi lebih cepat, meski peta awalnya terlihat sangat menjanjikan. Video resmi PyTorch tentang autograd menekankan tensor membawa riwayat operasinya, dan backward menelusuri riwayat itu; video torch.compile 'missing manual' menambahkan sisi praktisnya: kompilasi bekerja pada graf yang ditangkap, jadi kode yang memaksa graf putus — misalnya mencetak tensor atau bergantung pada nilai data untuk control flow — mengurangi manfaatnya. Pelajaran gabungannya: pahami dulu graf dinamis yang membuat PyTorch fleksibel, lalu sadari compile menukar sebagian fleksibilitas itu dengan kecepatan, dan graph break adalah titik tukarnya yang harus dicari saat speedup tak muncul.",
-              "example": "Compile yang terasa tak mempercepat apa pun sering berarti grafnya putus di banyak tempat."
+              "type": "visual",
+              "heading": "Graf autograd: maju lalu mundur",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Forward",
+                    "desc": "operasi dicatat sebagai graf"
+                  },
+                  {
+                    "label": "Loss skalar",
+                    "desc": "satu angka kesalahan"
+                  },
+                  {
+                    "label": "Backward",
+                    "desc": "aturan rantai mundur"
+                  },
+                  {
+                    "label": "grad terisi",
+                    "desc": "tiap parameter tahu arah perbaikan"
+                  }
+                ]
+              },
+              "caption": "Satu lintasan mundur dari loss mengisi gradien semua parameter."
+            },
+            {
+              "type": "teks",
+              "heading": "Memori training vs inference",
+              "body": "Menghafal jalan pulang sambil mencatat setiap belokan jelas lebih berat daripada sekadar berjalan. Training menyimpan **saved tensors** (aktivasi antara) untuk menghitung gradien saat backward — itulah biaya memori utamanya, di luar bobot dan keadaan optimizer. Saat evaluasi, **torch.no_grad()** (atau inference_mode) mematikan pencatatan graf: lebih hemat dan cepat. Lupa mematikannya saat inference adalah kebocoran memori klasik."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: evaluasi hemat",
+              "steps": [
+                {
+                  "label": "Matikan grad saat menilai",
+                  "body": "Model ke mode eval dan no_grad: tidak ada graf yang dicatat.",
+                  "code": "model.eval()\nwith torch.no_grad():\n    pred = model(x_uji)"
+                },
+                {
+                  "label": "Kembali ke train",
+                  "body": "Mode train mengaktifkan lagi perilaku seperti dropout dan batchnorm pelatihan.",
+                  "code": "model.train()"
+                }
+              ],
+              "coba": {
+                "prompt": "Kenapa training memakai memori jauh lebih besar daripada inference?",
+                "options": [
+                  "Bobot model membesar saat training",
+                  "Aktivasi disimpan untuk backward, ditambah keadaan optimizer",
+                  "Batch training selalu lebih besar",
+                  "Dataset disalin ke GPU seluruhnya"
+                ],
+                "answerIndex": 1,
+                "feedback": "Saved tensors untuk gradien adalah biaya utama; inference dengan no_grad tidak menyimpannya."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: graf autograd PyTorch dibangun sekali lalu dipakai ulang untuk semua iterasi.",
+              "feedback": "Salah. Graf dibangun ulang tiap forward pass; itulah yang membuat alur kontrol Python dinamis bisa dipakai.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: sesudah backward(), gradien parameter tersimpan di atribut ____.",
+              "feedback": "Autograd mengisi .grad; optimizer membacanya saat step().",
+              "options": [
+                ".data",
+                ".grad",
+                ".loss",
+                ".weight"
+              ],
+              "answerIndex": 1
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "bank": [
             {
-              "afterBlock": 1,
-              "prompt": "Mengapa training memakai memori jauh lebih besar daripada inference?",
+              "id": "ds-eng-baru-001",
+              "topic": "autograd-chain-rule",
+              "stem": "Autograd PyTorch menghitung gradien loss terhadap semua parameter dengan cara …",
               "options": [
-                "Bobot model membesar",
-                "Aktivasi disimpan untuk backward",
-                "Optimizer menggandakan data",
-                "Batch selalu lebih besar"
+                "Menelusuri graf komputasi mundur dari loss memakai aturan rantai",
+                "Menyelesaikan persamaan simbolik sebelum training",
+                "Menyalin gradien layer terakhir ke semua layer",
+                "Mengukur selisih loss dua epoch",
+                "Mencoba mengubah tiap parameter satu per satu"
               ],
-              "answerIndex": 1,
-              "feedback": "Saved tensors untuk menghitung gradien adalah biaya memori utama training."
+              "key": 0,
+              "explain": "Reverse-mode automatic differentiation: satu lintasan mundur dari skalar loss ke semua parameter.",
+              "source": "Dokumentasi resmi PyTorch (docs.pytorch.org)"
             },
             {
-              "afterBlock": 3,
-              "prompt": "Sebelum gradient clipping pada AMP, wajib…",
+              "id": "ds-eng-baru-002",
+              "topic": "no-grad-eval",
+              "stem": "Saat evaluasi model, torch.no_grad() dipakai terutama untuk …",
               "options": [
-                "zero_grad dua kali",
-                "unscale gradien terlebih dahulu",
-                "Menaikkan learning rate",
-                "Mematikan autocast permanen"
+                "Mempercepat konvergensi training",
+                "Tidak mencatat graf autograd sehingga hemat memori dan waktu",
+                "Mengunci bobot agar tidak berubah selamanya",
+                "Menghapus optimizer",
+                "Mengubah model menjadi mode train"
               ],
-              "answerIndex": 1,
-              "feedback": "Clipping pada gradien yang masih diskalakan scaler akan salah ambang."
-            }
-          ],
-          "videoSources": [
-            {
-              "title": "The Fundamentals of Autograd",
-              "channel": "PyTorch Foundation",
-              "url": "https://www.youtube.com/watch?v=M0fX15_-xrY",
-              "durationSec": 842,
-              "concepts": "Cara autograd melacak komputasi dan menghitung gradien."
-            },
-            {
-              "title": "torch.compile: The Missing Manual",
-              "channel": "PyTorch Foundation",
-              "url": "https://www.youtube.com/watch?v=rew5CSUaIXg",
-              "durationSec": 915,
-              "concepts": "Praktik torch.compile dan penyebab graph break."
+              "key": 1,
+              "explain": "Tanpa kebutuhan gradien, pencatatan graf hanya membuang memori dan waktu.",
+              "source": "Dokumentasi resmi PyTorch (docs.pytorch.org)"
             }
           ],
           "bankRefs": {
@@ -91,100 +196,385 @@
               "ds-mle-002",
               "ds-mle-003",
               "ds-mle-004",
-              "ds-mle-005",
-              "ds-mle-006",
-              "ds-mle-007",
               "ds-mle-008",
               "ds-mle-009",
-              "ds-mle-010",
               "ds-mle-011",
-              "ds-mle-012",
-              "ds-mle-013",
-              "ds-mle-014",
               "ds-mle-015",
               "ds-mle-016",
               "ds-mle-017",
+              "ds-mle-021",
+              "ds-mle-022"
+            ]
+          },
+          "videoSources": [
+            {
+              "title": "The Fundamentals of Autograd",
+              "channel": "PyTorch Foundation",
+              "url": "https://www.youtube.com/watch?v=M0fX15_-xrY",
+              "durationSec": 842,
+              "concepts": "Cara autograd melacak komputasi dan menghitung gradien."
+            }
+          ]
+        },
+        {
+          "id": "ds-eng-training-loop",
+          "title": "Training Loop: Dataset, DataLoader & Langkah",
+          "goal": "Menulis training loop yang urutannya benar, memahami effective batch, dan mengenali bottleneck pemuatan data.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Antrean loket yang rapi",
+              "body": "Antrean di loket harus dikosongkan catatannya tiap giliran, kalau tidak urusan pelanggan sebelumnya ikut terbawa. **Dataset** tahu cara mengambil satu contoh (**__len__** dan **__getitem__**); **DataLoader** membungkusnya jadi minibatch, mengacak urutan tiap epoch, dan memuat paralel lewat **num_workers**. Urutan loop yang benar: kosongkan gradien, forward, hitung loss, backward, lalu optimizer melangkah. Tertukar satu saja, model belajar dari sisa giliran sebelumnya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: satu epoch yang benar",
+              "steps": [
+                {
+                  "label": "Siapkan loader",
+                  "body": "Batch 32, acak tiap epoch, pekerja pemuat paralel.",
+                  "code": "loader = DataLoader(dataset, batch_size=32, shuffle=True, num_workers=4)"
+                },
+                {
+                  "label": "Loop per batch",
+                  "body": "zero_grad sebelum backward; step sesudahnya. Urutan ini tidak boleh tertukar.",
+                  "code": "for x, y in loader:\n    optimizer.zero_grad()\n    loss = loss_fn(model(x), y)\n    loss.backward()\n    optimizer.step()"
+                },
+                {
+                  "label": "Hitung langkah per epoch",
+                  "body": "1.000 contoh, batch 32: ceil(1000/32) = 32 langkah per epoch.",
+                  "code": "import math\nlangkah = math.ceil(1000 / 32)  # 32"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan langkah training loop per batch.",
+              "feedback": "zero_grad, forward, loss, backward, step — gradien lama dibersihkan sebelum yang baru dihitung.",
+              "items": [
+                "optimizer.zero_grad()",
+                "Forward: pred = model(x)",
+                "Hitung loss",
+                "loss.backward()",
+                "optimizer.step()"
+              ]
+            },
+            {
+              "type": "visual",
+              "heading": "Alur data ke model",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Dataset",
+                    "desc": "__getitem__ satu contoh"
+                  },
+                  {
+                    "label": "DataLoader",
+                    "desc": "minibatch + shuffle + workers"
+                  },
+                  {
+                    "label": "Forward",
+                    "desc": "prediksi model"
+                  },
+                  {
+                    "label": "Loss & backward",
+                    "desc": "gradien dihitung"
+                  },
+                  {
+                    "label": "Optimizer step",
+                    "desc": "bobot diperbarui"
+                  }
+                ]
+              },
+              "caption": "GPU yang menganggur menunggu data adalah bottleneck loader, bukan model."
+            },
+            {
+              "type": "teks",
+              "heading": "Effective batch dan akumulasi",
+              "body": "Mengangkat beras sekarung dicicil beberapa ember kecil lebih ringan, asal timbangannya dihitung benar. Bila memori GPU membatasi batch, **gradient accumulation** menjalankan beberapa micro-batch sebelum optimizer melangkah: **effective batch** = batch per iterasi × jumlah akumulasi (× jumlah GPU pada DDP). Loss tiap micro-batch dibagi jumlah akumulasi agar skala gradien benar. **AMP** (autocast fp16/bf16) mempercepat dan menghemat memori; GradScaler menjaga gradien fp16 tidak underflow."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: akumulasi gradien",
+              "steps": [
+                {
+                  "label": "Micro-batch 16, akumulasi 4",
+                  "body": "Effective batch = 64 tanpa memuat 64 contoh sekaligus.",
+                  "code": "akumulasi = 4\nfor i, (x, y) in enumerate(loader):\n    loss = loss_fn(model(x), y) / akumulasi\n    loss.backward()"
+                },
+                {
+                  "label": "Step tiap 4 micro-batch",
+                  "body": "Optimizer hanya melangkah dan mengosongkan gradien di batas akumulasi.",
+                  "code": "    if (i + 1) % akumulasi == 0:\n        optimizer.step()\n        optimizer.zero_grad()"
+                }
+              ],
+              "coba": {
+                "prompt": "Batch per GPU 16, akumulasi 2, DDP 4 GPU. Effective batch global?",
+                "options": [
+                  "32",
+                  "64",
+                  "128",
+                  "16"
+                ],
+                "answerIndex": 2,
+                "feedback": "16 × 2 × 4 = 128 contoh per langkah optimizer."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Dataset 500 contoh, batch_size 64, drop_last=False. Berapa batch per epoch?",
+              "feedback": "ceil(500/64) = 8 batch; batch terakhir berisi 52 contoh.",
+              "options": [
+                "7",
+                "8",
+                "64",
+                "500"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: lupa zero_grad() tidak masalah karena backward() menimpa gradien lama.",
+              "feedback": "Salah. Gradien terakumulasi (ditambahkan) ke .grad; tanpa zero_grad, langkah optimizer memakai campuran gradien batch-batch sebelumnya.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-003",
+              "topic": "training-loop-urutan",
+              "stem": "Urutan training loop PyTorch yang benar per batch adalah …",
+              "options": [
+                "loss, step, backward, zero_grad",
+                "step, backward, zero_grad, forward",
+                "zero_grad, forward, loss, backward, step",
+                "backward, forward, step, zero_grad",
+                "forward, step, loss, backward"
+              ],
+              "key": 2,
+              "explain": "Gradien dibersihkan, prediksi dan loss dihitung, gradien dihitung mundur, lalu bobot diperbarui.",
+              "source": "Dokumentasi resmi PyTorch (docs.pytorch.org)"
+            },
+            {
+              "id": "ds-eng-baru-004",
+              "topic": "effective-batch",
+              "stem": "Batch per iterasi 8 dengan akumulasi gradien 8 kali menghasilkan effective batch …",
+              "options": [
+                "Tidak berubah, akumulasi hanya soal memori",
+                "8",
+                "16",
+                "64",
+                "128"
+              ],
+              "key": 3,
+              "explain": "Effective batch = 8 × 8 = 64 contoh per langkah optimizer.",
+              "source": "Dokumentasi resmi PyTorch (docs.pytorch.org)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-engineering",
+            "qIds": [
+              "ds-mle-005",
+              "ds-mle-006",
+              "ds-mle-007",
+              "ds-mle-010",
+              "ds-mle-012",
+              "ds-mle-013",
+              "ds-mle-014",
               "ds-mle-018",
               "ds-mle-019",
               "ds-mle-020",
-              "ds-mle-021",
-              "ds-mle-022",
               "ds-mle-023",
               "ds-mle-024"
             ]
-          }
-        },
-        {
-          "id": "ds-eng-dataeng",
-          "title": "Data Engineering",
-          "goal": "Membangun pipeline data yang idempoten, teruji, dan efisien dengan dbt, Airflow, dan Spark.",
-          "blocks": [
-            {
-              "heading": "dbt: transformasi sebagai kode teruji",
-              "body": "Buku kas warung yang rapi hanya menambah catatan baru tiap hari, sambil menyimpan alamat lama pelanggan sebagai riwayat. Di dbt tiap model adalah satu SELECT, dan **ref** antar model membangun graf dependensi yang dijalankan dalam urutan benar. Model **incremental** hanya memproses baris baru atau berubah sesudah build pertama, biasanya dengan unique_key dan merge, sehingga tabel fakta besar tak dibangun ulang tiap hari. **Snapshot** menangkap riwayat perubahan dimensi sebagai SCD Type 2 dengan masa berlaku tiap versi baris. **Data tests** generik — unique, not_null, accepted_values, dan **relationships** untuk integritas referensial — mengubah asumsi kualitas data menjadi pemeriksaan otomatis yang gagal keras saat dilanggar.",
-              "example": "Snapshot pelanggan menyimpan alamat lama dan baru beserta tanggal berlakunya, bukan menimpa sejarah."
-            },
-            {
-              "heading": "Airflow: jadwal berbasis interval data",
-              "body": "Jadwal ronda untuk malam Senin baru bisa dinilai Selasa pagi, dan mengulang laporan yang sama tak boleh menggandakan nama. Airflow mengorkestrasi **DAG** tugas berdependensi tanpa siklus. Konsep yang paling sering menjebak adalah **data interval**: run untuk interval tertentu baru dibuat setelah interval itu berakhir, sehingga DAG harian untuk data Senin berjalan Selasa. **Catchup** menjalankan run historis yang terlewat saat DAG diaktifkan, sedangkan **backfill** menjalankan ulang rentang tanggal tertentu atas permintaan. Keduanya hanya aman bila tugas **idempoten**: menjalankan ulang untuk interval yang sama menghasilkan keadaan akhir yang sama, bukan baris ganda. Idempotency dirancang, bukan diharapkan.",
-              "example": "Pipeline yang append tanpa kunci akan menggandakan data setiap kali backfill dijalankan."
-            },
-            {
-              "heading": "Spark: malas, lalu mahal di shuffle",
-              "body": "Memindahkan seluruh isi gudang antar cabang itu mahal, jadi daftar harga kecil saja yang difotokopi ke semua cabang. Spark **lazy**: transformasi hanya dicatat sebagai rencana, dan eksekusi baru terjadi saat action seperti count atau write dipanggil, memberi optimizer kesempatan menyusun ulang. Operasi termahal adalah **shuffle**, pemindahan data antar partisi untuk join dan agregasi; jumlah dan ukuran partisi menentukan apakah shuffle efisien atau meledak jadi file kecil-kecil. **AQE** menyesuaikan rencana saat runtime, termasuk menggabungkan partisi shuffle yang terlalu kecil dan menangani skew. **Broadcast join** mengirim tabel kecil ke semua executor untuk menghindari shuffle tabel besar, dan caching hanya berguna untuk data yang dipakai berulang.",
-              "example": "Join tabel fakta raksasa dengan tabel negara kecil: broadcast negara itu, jangan shuffle faktanya."
-            },
-            {
-              "heading": "Kontrak data dan aliran streaming",
-              "body": "Kesepakatan bentuk kemasan antara petani dan pengepul membuat perubahan diam-diam ketahuan sebelum sayur sampai dan ditolak di pasar. **Data contract** menyepakati skema, makna, dan jaminan kualitas antara produsen dan konsumen data, sehingga perubahan diam-diam ketahuan sebelum merusak hilir. **ELT** memuat data mentah ke warehouse lalu mentransformasi di dalamnya, memanfaatkan komputasi warehouse dan menyimpan bahan mentah untuk diproses ulang; ETL mentransformasi sebelum memuat. **Schema evolution** harus ditangani sadar: kolom baru biasanya aman, kolom hilang atau berganti tipe mematahkan konsumen. Pada streaming, jaminan **exactly-once** berarti tiap event berpengaruh tepat sekali walau ada retry, dicapai lewat idempotency dan transaksi, bukan sekadar pengiriman yang tak pernah gagal.",
-              "example": "Menambah kolom baru aman; mengganti nama kolom lama mematahkan semua dashboard yang memakainya."
-            },
-            {
-              "heading": "Pendalaman dari video",
-              "body": "Menambah catatan kas saja tak cukup bila ada pembayaran terlambat tiga hari yang harus tetap masuk ke hitungan. Sesi dbt Labs Coalesce tentang optimasi model incremental di Snowflake menunjukkan incremental bukan sekadar menyalakan konfigurasi: strategi merge, kunci unik, dan jendela lookback untuk data terlambat menentukan apakah penghematan komputasi nyata atau justru menghasilkan data salah yang murah. Sesi Apache Airflow Summit tentang DAG dinamis dan kualitas data melengkapinya dari sisi orkestrasi: saat pipeline bertambah banyak, pola pabrik DAG dan pemeriksaan kualitas yang terstandar menjaga konsistensi tanpa menyalin konfigurasi manual. Keduanya menekankan hal sama — skala menuntut pola, bukan ketekunan per pipeline.",
-              "example": "Incremental tanpa lookback melewatkan baris yang datang terlambat tiga hari."
-            }
-          ],
-          "microChecks": [
-            {
-              "afterBlock": 1,
-              "prompt": "Run Airflow untuk data interval Senin biasanya dibuat…",
-              "options": [
-                "Senin pagi",
-                "Setelah interval Senin berakhir",
-                "Saat DAG ditulis",
-                "Hanya bila catchup aktif"
-              ],
-              "answerIndex": 1,
-              "feedback": "Run dibuat sesudah interval datanya selesai, bukan di awalnya."
-            },
-            {
-              "afterBlock": 3,
-              "prompt": "Broadcast join tepat bila…",
-              "options": [
-                "Kedua tabel sama besar",
-                "Satu tabel cukup kecil untuk dikirim ke semua executor",
-                "Data sudah terurut",
-                "Tidak ada kunci join"
-              ],
-              "answerIndex": 1,
-              "feedback": "Tabel kecil disiarkan agar tabel besar tak perlu di-shuffle."
-            }
-          ],
+          },
           "videoSources": [
             {
-              "title": "Coalesce 2024: How Amplify optimized their incremental models with dbt on Snowflake",
-              "channel": "dbt Labs",
-              "url": "https://www.youtube.com/watch?v=td7lG--46rQ",
-              "durationSec": 1792,
-              "concepts": "Optimasi model incremental dbt di produksi."
+              "title": "torch.compile: The Missing Manual",
+              "channel": "PyTorch Foundation",
+              "url": "https://www.youtube.com/watch?v=rew5CSUaIXg",
+              "durationSec": 915,
+              "concepts": "Praktik torch.compile dan penyebab graph break."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-ml-engineering-unit-data",
+      "title": "Data Engineering",
+      "lessons": [
+        {
+          "id": "ds-eng-data-pipeline",
+          "title": "Data Pipeline: ETL/ELT, dbt & Airflow DAG",
+          "goal": "Membangun pipeline yang idempoten dan teruji: transformasi dbt sebagai kode, orkestrasi Airflow berbasis interval data.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Dapur produksi, bukan masak sekali",
+              "body": "Buku kas warung yang rapi hanya menambah catatan baru tiap hari, sambil menyimpan alamat lama pelanggan sebagai riwayat. **ETL** mentransformasi sebelum memuat ke warehouse; **ELT** memuat mentah dulu lalu mentransformasi di warehouse — pola dominan era cloud karena compute warehouse elastis. Di **dbt**, tiap model adalah satu SELECT yang teruji dan berversi; **Airflow** mengorkestrasi kapan dan urutan apa yang jalan sebagai **DAG** tugas yang saling bergantung."
             },
             {
-              "title": "Dynamic DAGs and Data Quality using DAGFactory - Airflow Summit 2025",
-              "channel": "Apache Airflow",
-              "url": "https://www.youtube.com/watch?v=fLzuAcDskiA",
-              "durationSec": 1216,
-              "concepts": "Pola DAG dinamis dan kualitas data di Airflow."
+              "type": "contoh",
+              "heading": "Contoh: model dbt incremental",
+              "steps": [
+                {
+                  "label": "Model sebagai SELECT",
+                  "body": "ref() menyatakan ketergantungan antar model; dbt menyusun urutan bangunnya.",
+                  "code": "-- models/fct_transaksi.sql\nSELECT * FROM {{ ref('stg_transaksi') }}"
+                },
+                {
+                  "label": "Incremental: hanya yang baru",
+                  "body": "unique_key membuat merge idempoten: jalan ulang tidak menggandakan baris.",
+                  "code": "{{ config(materialized='incremental', unique_key='transaksi_id') }}\n{% if is_incremental() %}\nWHERE tanggal > (SELECT MAX(tanggal) FROM {{ this }})\n{% endif %}"
+                },
+                {
+                  "label": "Uji datanya",
+                  "body": "Generic test dbt: unique, not_null, accepted_values, relationships.",
+                  "code": "# schema.yml: tests: [unique, not_null] pada transaksi_id"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Pipeline dijalankan ulang untuk tanggal yang sama dan jumlah baris menjadi dua kali lipat. Sifat apa yang dilanggar?",
+              "feedback": "Idempotensi: menjalankan ulang input yang sama harus menghasilkan keadaan akhir yang sama.",
+              "options": [
+                "Elastisitas",
+                "Idempotensi",
+                "Lokalitas data",
+                "Lazy evaluation"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Alur pipeline ELT",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Sumber",
+                    "desc": "aplikasi, API, file"
+                  },
+                  {
+                    "label": "Load mentah",
+                    "desc": "lake/warehouse staging"
+                  },
+                  {
+                    "label": "Transform dbt",
+                    "desc": "model + test teruji"
+                  },
+                  {
+                    "label": "Airflow DAG",
+                    "desc": "jadwal + dependensi"
+                  },
+                  {
+                    "label": "Konsumsi",
+                    "desc": "BI, fitur ML, laporan"
+                  }
+                ]
+              },
+              "caption": "Mentah dimuat dulu, transformasi sebagai kode teruji di warehouse, orkestrasi terpisah dari logika."
+            },
+            {
+              "type": "teks",
+              "heading": "Airflow: interval data, bukan jam dinding",
+              "body": "Jadwal ronda untuk malam Senin baru bisa dinilai Selasa pagi, dan mengulang laporan yang sama tak boleh menggandakan nama. Run Airflow untuk **data interval** Senin dibuat sesudah interval itu berakhir; **logical date** menandai awal intervalnya. **Catchup** menjalankan run historis yang terlewat, **backfill** mengulang rentang tertentu secara sengaja. Keduanya aman hanya bila tugasnya **idempoten** dan menulis per partisi tanggal, bukan menimpa seluruh tabel."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: DAG harian",
+              "steps": [
+                {
+                  "label": "Definisikan DAG dan jadwal",
+                  "body": "Jadwal harian; tugas ekstrak mendahului transformasi.",
+                  "code": "from airflow import DAG\nfrom airflow.operators.bash import BashOperator\n# dag = DAG('etl_harian', schedule='@daily', catchup=False)"
+                },
+                {
+                  "label": "Rantai dependensi",
+                  "body": "Operator panah menyatakan urutan; kegagalan hulu menghentikan hilir.",
+                  "code": "# ekstrak >> transformasi >> uji_kualitas"
+                }
+              ],
+              "coba": {
+                "prompt": "Run untuk data interval Senin biasanya dibuat …",
+                "options": [
+                  "Senin pukul 00.00",
+                  "Setelah interval Senin berakhir (Selasa dini hari)",
+                  "Saat DAG pertama ditulis",
+                  "Hanya bila catchup aktif"
+                ],
+                "answerIndex": 1,
+                "feedback": "Airflow menunggu interval data selesai agar data sehari penuh tersedia."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: data contract yang baik membuat perubahan skema diam-diam dari produsen ketahuan sebelum merusak konsumen hilir.",
+              "feedback": "Benar. Kontrak menyepakati skema, semantik, dan jaminan kualitas; pelanggaran gagal di gerbang, bukan di laporan direksi.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: dbt snapshot menyimpan riwayat perubahan baris dengan kolom dbt_valid_from dan ____.",
+              "feedback": "dbt_valid_to menandai kapan versi baris itu berhenti berlaku (SCD type 2).",
+              "options": [
+                "dbt_valid_to",
+                "dbt_deleted_at",
+                "valid_until",
+                "expired_flag"
+              ],
+              "answerIndex": 0
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-005",
+              "topic": "elt-vs-etl",
+              "stem": "Perbedaan ELT dan ETL yang benar adalah …",
+              "options": [
+                "Keduanya sama, hanya beda ejaan",
+                "ETL hanya untuk streaming",
+                "ELT tidak membutuhkan warehouse",
+                "ELT mentransformasi sebelum memuat; ETL sesudahnya",
+                "ELT memuat data mentah dulu lalu mentransformasi di warehouse; ETL mentransformasi sebelum memuat"
+              ],
+              "key": 4,
+              "explain": "ELT memanfaatkan compute warehouse elastis untuk transformasi sesudah pemuatan mentah.",
+              "source": "Dokumentasi resmi dbt Labs (docs.getdbt.com)"
+            },
+            {
+              "id": "ds-eng-baru-006",
+              "topic": "airflow-data-interval",
+              "stem": "Run Airflow terjadwal harian untuk interval Senin dibuat …",
+              "options": [
+                "Setelah interval Senin berakhir",
+                "Tepat saat DAG di-deploy",
+                "Hanya saat backfill manual",
+                "Setiap jam selama Senin",
+                "Senin pagi sebelum data masuk"
+              ],
+              "key": 0,
+              "explain": "Run dibuat sesudah data interval-nya selesai agar data sehari penuh.",
+              "source": "Dokumentasi resmi Apache Airflow (airflow.apache.org/docs)"
             }
           ],
           "bankRefs": {
@@ -209,73 +599,312 @@
               "ds-mle-041",
               "ds-mle-042"
             ]
-          }
-        },
-        {
-          "id": "ds-eng-mlops",
-          "title": "MLOps Praktik Pipeline",
-          "goal": "Mengoperasikan pipeline ML nyata: tracking, feature store, serving, dan utang teknis yang tersembunyi.",
-          "blocks": [
-            {
-              "heading": "MLflow: mencatat agar bisa diulang",
-              "body": "Buku resep bernomor membuat koki tahu versi sambal mana yang sedang dijual, lengkap dengan takaran dan hasil cicipnya. **Experiment tracking** mencatat parameter, metrik, artefak, dan versi kode tiap run, sehingga hasil bagus bisa ditelusuri dan diulang, bukan sekadar diingat. MLflow memisahkan **backend store** untuk metadata run dari **artifact store** untuk file besar seperti bobot model; mencampur keduanya membuat query riwayat lambat dan rapuh. **Model registry** memberi versi dan **alias** seperti champion pada model terdaftar, sehingga kode serving menunjuk alias yang stabil sementara versi di belakangnya berganti lewat promosi terkendali. Tanpa tracking, perbandingan antar eksperimen adalah adu ingatan.",
-              "example": "Serving memuat models:/fraud@champion; promosi versi baru cukup memindahkan aliasnya."
-            },
-            {
-              "heading": "Feature store dan kebenaran waktu",
-              "body": "Menilai keputusan belanja kemarin hanya adil memakai harga yang diketahui kemarin, bukan harga promo yang baru muncul hari ini. **Feature store** menyediakan definisi fitur yang sama untuk training dan serving: **offline store** menyimpan riwayat untuk membangun dataset latih, **online store** menyajikan nilai terbaru per entitas dengan latensi rendah, dan materialisasi memindahkan fitur dari offline ke online. Kunci kebenarannya **point-in-time correctness**: dataset latih untuk kejadian pada waktu tertentu hanya boleh memakai nilai fitur yang sudah diketahui sebelum waktu itu. Melanggarnya adalah leakage versi pipeline — metrik offline cantik, performa online mengecewakan — dan juga sumber utama **training-serving skew**.",
-              "example": "Fitur 'total transaksi 30 hari' untuk label kemarin tak boleh memasukkan transaksi hari ini."
-            },
-            {
-              "heading": "Serving: batching, bayangan, dan canary",
-              "body": "Kasir baru dilatih mengamati antrean dulu, lalu melayani sedikit pelanggan, sebelum akhirnya dipercaya menangani jam sibuk sendirian. Server inferensi seperti Triton memakai **dynamic batching**: permintaan yang datang berdekatan digabung menjadi satu batch GPU, menukar sedikit latensi tunggu — dibatasi **max queue delay** — dengan throughput jauh lebih tinggi. **Shadow deployment** menjalankan model baru menerima trafik nyata tanpa memengaruhi pengguna, untuk membandingkan prediksinya dengan model lama. **Canary** melangkah lebih jauh: sebagian kecil pengguna benar-benar dilayani model baru sambil metrik dipantau, dan proporsinya dinaikkan bertahap. Urutan shadow lalu canary mengurangi risiko rilis yang tak terlihat di pengujian offline.",
-              "example": "Shadow menemukan model baru lambat di jam sibuk sebelum satu pun pengguna merasakannya."
-            },
-            {
-              "heading": "Utang teknis khas sistem ML",
-              "body": "Warung yang hanya memajang barang laris akan makin yakin barang lain tak laku, padahal barang itu tak pernah ditawarkan. Paper Google tentang **hidden technical debt** memperingatkan sistem ML menumpuk utang yang tak terlihat di kode model: **entanglement** membuat mengubah satu fitur menggeser perilaku fitur lain, **hidden feedback loop** membuat prediksi model memengaruhi data latih berikutnya, dan konsumen tak terdeklarasi bergantung diam-diam pada outputmu. **Rules of ML** menyarankan pipeline end-to-end yang solid dan metrik yang jelas sebelum model rumit. Praktiknya: **CI/CD** menguji data dan model, bukan hanya kode; **Docker** mengunci lingkungan dengan RUN saat build dan CMD saat container start; **Kubernetes** menjaga keadaan yang diinginkan lewat Deployment; drift memicu retraining yang dinilai juga dari metrik bisnis, bukan akurasi semata.",
-              "example": "Model rekomendasi yang hanya menampilkan item populer melatih dirinya makin percaya item lain tak laku."
-            },
-            {
-              "heading": "Pendalaman dari video",
-              "body": "Bumbu dasar yang dibuat sekali dan dipakai banyak masakan menghemat waktu, asal rasanya sama di setiap panci. Sesi Databricks tentang MLflow 3.0 menunjukkan tracking dan registry berevolusi mengikuti kebutuhan AI modern, tetapi fondasinya tetap: run tercatat, model berversi, promosi terkendali. Video Hopsworks tentang feature store menambahkan alasan organisasionalnya: fitur mahal dibuat — sering memakan porsi terbesar waktu membangun model — sehingga definisi yang bisa dipakai ulang antar tim, dengan kebenaran yang sama saat training maupun inferensi batch dan online, adalah penghematan sekaligus penjaga kualitas. Pipeline yang baik pada akhirnya adalah soal menghilangkan pekerjaan dan kesalahan yang berulang.",
-              "example": "Fitur yang dibuat sekali dan dipakai lima model menghemat waktu sekaligus menyamakan definisinya."
-            }
-          ],
-          "microChecks": [
-            {
-              "afterBlock": 1,
-              "prompt": "Point-in-time correctness mencegah…",
-              "options": [
-                "GPU kehabisan memori",
-                "Leakage fitur dari masa depan ke data latih",
-                "Model registry penuh",
-                "Batching yang terlalu besar"
-              ],
-              "answerIndex": 1,
-              "feedback": "Nilai fitur harus yang sudah diketahui sebelum waktu kejadian label."
-            },
-            {
-              "afterBlock": 3,
-              "prompt": "Shadow deployment berarti model baru…",
-              "options": [
-                "Melayani semua pengguna",
-                "Menerima trafik nyata tanpa memengaruhi pengguna",
-                "Hanya diuji di notebook",
-                "Diganti tiap jam"
-              ],
-              "answerIndex": 1,
-              "feedback": "Prediksinya dibandingkan diam-diam sebelum benar-benar dirilis."
-            }
-          ],
+          },
           "videoSources": [
             {
-              "title": "MLflow 3.0: AI and MLOps on Databricks",
-              "channel": "Databricks",
-              "url": "https://www.youtube.com/watch?v=UezTglxJC88",
-              "durationSec": 2901,
-              "concepts": "Tracking, registry, dan evolusi MLflow 3.0."
+              "title": "Coalesce 2024: How Amplify optimized their incremental models with dbt on Snowflake",
+              "channel": "dbt Labs",
+              "url": "https://www.youtube.com/watch?v=td7lG--46rQ",
+              "durationSec": 1792,
+              "concepts": "Optimasi model incremental dbt di produksi."
             },
+            {
+              "title": "Dynamic DAGs and Data Quality using DAGFactory - Airflow Summit 2025",
+              "channel": "Apache Airflow",
+              "url": "https://www.youtube.com/watch?v=fLzuAcDskiA",
+              "durationSec": 1216,
+              "concepts": "Pola DAG dinamis dan kualitas data di Airflow."
+            }
+          ]
+        },
+        {
+          "id": "ds-eng-feature-store",
+          "title": "Feature Store: Offline, Online & Kebenaran Waktu",
+          "goal": "Menjaga satu definisi fitur untuk training dan serving, dengan point-in-time correctness yang mencegah leakage.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Satu bumbu dasar, semua panci",
+              "body": "Bumbu dasar yang dibuat sekali dan dipakai banyak masakan menghemat waktu, asal rasanya sama di setiap panci. **Feature store** menyediakan definisi fitur bersama: **offline store** menyimpan nilai historis untuk membangun dataset latih, **online store** menyimpan nilai terbaru per entitas untuk inferensi latensi rendah. Tanpa itu, tiap tim menghitung fitur sendiri-sendiri dan definisi training menyimpang dari serving — **training-serving skew**."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: fitur jumlah transaksi 7 hari",
+              "steps": [
+                {
+                  "label": "Definisikan sekali",
+                  "body": "Fitur melekat pada entitas pengguna dengan jendela waktu yang jelas.",
+                  "code": "# fitur: jumlah_transaksi_7d per user_id\n# sumber: tabel transaksi, jendela 7 hari ke belakang"
+                },
+                {
+                  "label": "Training: join historis",
+                  "body": "Untuk label tanggal 10, fitur dihitung dari transaksi sebelum tanggal 10 saja.",
+                  "code": "-- point-in-time join: nilai terakhir sebelum waktu kejadian"
+                },
+                {
+                  "label": "Serving: ambil nilai terbaru",
+                  "body": "Online store menjawab per user_id dalam milidetik.",
+                  "code": "# lookup online: user_id=123 -> jumlah_transaksi_7d=14"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Model dilatih dengan fitur yang dihitung memakai data sesudah label terjadi. Akibatnya?",
+              "feedback": "Leakage: performa offline tampak hebat, tetapi di produksi fitur masa depan itu tidak tersedia sehingga performa jatuh.",
+              "options": [
+                "Model makin akurat di produksi",
+                "Leakage — nilai offline menipu, produksi jatuh",
+                "Training lebih cepat",
+                "Tidak berpengaruh"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Offline vs online store",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Offline store",
+                  "points": [
+                    "Nilai historis lengkap",
+                    "Join point-in-time untuk training",
+                    "Latensi tidak kritis",
+                    "Sumber: warehouse/lake"
+                  ]
+                },
+                "right": {
+                  "title": "Online store",
+                  "points": [
+                    "Nilai terbaru per entitas",
+                    "Lookup latensi milidetik",
+                    "Dimaterialisasi berkala",
+                    "Untuk inferensi real-time"
+                  ]
+                }
+              },
+              "caption": "Dua toko, satu definisi fitur — itulah inti feature store."
+            },
+            {
+              "type": "teks",
+              "heading": "Kebenaran waktu dan kesegaran",
+              "body": "Menilai keputusan belanja kemarin hanya adil memakai harga yang diketahui kemarin, bukan harga promo yang baru muncul hari ini. **Point-in-time correctness** mewajibkan nilai fitur yang sudah diketahui sebelum waktu kejadian label. Di sisi serving, **freshness** menentukan seberapa basi nilai boleh; **materialisasi** menyalin nilai terbaru offline ke online secara berkala, dan **TTL** menandai nilai yang terlalu tua. Fitur basi merusak prediksi diam-diam, tanpa error."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: deteksi fitur basi",
+              "steps": [
+                {
+                  "label": "Pantau umur nilai",
+                  "body": "Catat kapan tiap fitur terakhir dimaterialisasi.",
+                  "code": "# metrik: umur_menit per fitur; alarm bila > 60"
+                },
+                {
+                  "label": "Gagal dengan aman",
+                  "body": "Nilai melewati TTL diperlakukan sebagai hilang, bukan disajikan sebagai segar.",
+                  "code": "# lookup: nilai basi -> None -> model memakai jalur cadangan"
+                }
+              ],
+              "coba": {
+                "prompt": "Fitur saldo terakhir dimaterialisasi 3 hari lalu padahal seharusnya per jam. Tindakan pertama?",
+                "options": [
+                  "Abaikan, model tetap jalan",
+                  "Periksa job materialisasi dan tandai fitur basi sampai segar kembali",
+                  "Latih ulang model",
+                  "Hapus online store"
+                ],
+                "answerIndex": 1,
+                "feedback": "Prediksi dengan fitur basi adalah kegagalan diam-diam; perbaiki kesegarannya dan buat terlihat."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: memakai nilai fitur terbaru hari ini untuk semua baris latih historis adalah cara yang benar dan sederhana.",
+              "feedback": "Salah. Itu membocorkan masa depan ke masa lalu (leakage). Dataset latih wajib point-in-time join.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan aliran fitur dari sumber sampai prediksi.",
+              "feedback": "Sumber diolah jadi definisi fitur, disimpan offline, dimaterialisasi ke online, lalu diambil saat inferensi.",
+              "items": [
+                "Data sumber masuk warehouse",
+                "Definisi fitur dihitung dan disimpan offline",
+                "Materialisasi ke online store",
+                "Lookup per entitas saat inferensi",
+                "Prediksi model"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-007",
+              "topic": "feature-offline-online",
+              "stem": "Perbedaan utama offline store dan online store pada feature store adalah …",
+              "options": [
+                "Online store tidak membutuhkan kunci entitas",
+                "Offline untuk nilai historis pelatihan; online untuk nilai terbaru latensi rendah saat inferensi",
+                "Offline hanya untuk gambar; online hanya untuk teks",
+                "Offline berjalan di laptop; online di ponsel",
+                "Keduanya menyimpan model, bukan fitur"
+              ],
+              "key": 1,
+              "explain": "Offline store melayani dataset latih historis; online store melayani nilai fitur terbaru per entitas dengan latensi rendah.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-008",
+              "topic": "point-in-time",
+              "stem": "Point-in-time correctness mencegah …",
+              "options": [
+                "DAG berjalan dua kali",
+                "GPU kehabisan memori",
+                "Leakage: fitur dari masa depan bocor ke data latih",
+                "Model registry penuh",
+                "Batching terlalu besar"
+              ],
+              "key": 2,
+              "explain": "Nilai fitur harus yang sudah diketahui sebelum waktu kejadian label.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-009",
+              "topic": "materialize-fitur",
+              "stem": "Materialisasi fitur berarti …",
+              "options": [
+                "Mengubah fitur menjadi bobot model",
+                "Melatih ulang model",
+                "Mencetak fitur ke kertas",
+                "Menyalin nilai fitur terbaru dari offline store ke online store agar siap dilayani",
+                "Menghapus fitur lama"
+              ],
+              "key": 3,
+              "explain": "Materialisasi memindahkan nilai terbaru per entitas ke online store untuk inferensi latensi rendah.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-010",
+              "topic": "training-serving-skew-fitur",
+              "stem": "Training-serving skew dari sisi fitur paling sering muncul karena …",
+              "options": [
+                "Model terlalu besar",
+                "Learning rate terlalu tinggi",
+                "Dataset terlalu bersih",
+                "GPU berbeda merek",
+                "Definisi fitur dihitung berbeda antara pelatihan dan penyajian"
+              ],
+              "key": 4,
+              "explain": "Satu definisi fitur bersama untuk training dan serving adalah alasan utama feature store.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-011",
+              "topic": "entity-key",
+              "stem": "Kunci entitas (entity key) pada feature store berfungsi untuk …",
+              "options": [
+                "Mengidentifikasi subjek fitur, misalnya user_id, untuk join dan pengambilan nilai terbaru",
+                "Menentukan learning rate",
+                "Mengurutkan DAG",
+                "Menyimpan kata sandi",
+                "Mengenkripsi fitur"
+              ],
+              "key": 0,
+              "explain": "Fitur melekat pada entitas; kunci entitas adalah poros join historis maupun lookup online.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-012",
+              "topic": "fitur-basi",
+              "stem": "Fitur online yang tidak pernah dimaterialisasi ulang akan …",
+              "options": [
+                "Menjadi makin akurat",
+                "Basi: model menilai dengan nilai lama yang tidak lagi mencerminkan keadaan",
+                "Otomatis terhapus",
+                "Berubah menjadi label",
+                "Mempercepat inferensi"
+              ],
+              "key": 1,
+              "explain": "Kesegaran fitur (freshness) harus dipantau; nilai basi merusak kualitas prediksi diam-diam.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-013",
+              "topic": "reuse-fitur",
+              "stem": "Keuntungan organisasional feature store yang paling nyata adalah …",
+              "options": [
+                "Semua tim memakai satu laptop",
+                "Label dibuat otomatis",
+                "Fitur mahal dibuat sekali dan dipakai ulang antar tim dengan definisi yang sama",
+                "Model tidak perlu dilatih",
+                "Data mentah tidak perlu disimpan"
+              ],
+              "key": 2,
+              "explain": "Pemakaian ulang definisi fitur menghemat waktu dan menjaga konsistensi antar model.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-014",
+              "topic": "ttl-fitur",
+              "stem": "TTL (time-to-live) pada definisi fitur online mengatur …",
+              "options": [
+                "Ukuran batch serving",
+                "Jadwal backup registry",
+                "Berapa lama model boleh dilatih",
+                "Seberapa tua nilai fitur masih dianggap berlaku saat diambil",
+                "Jumlah epoch maksimum"
+              ],
+              "key": 3,
+              "explain": "Nilai yang lebih tua dari TTL dianggap basi dan tidak disajikan sebagai nilai segar.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-015",
+              "topic": "join-historis",
+              "stem": "Saat membangun dataset latih, join fitur yang benar adalah …",
+              "options": [
+                "Ambil rata-rata semua nilai fitur",
+                "Ambil nilai fitur sesudah label terjadi",
+                "Ambil nilai acak agar tidak bias",
+                "Ambil nilai fitur terbaru hari ini untuk semua baris historis",
+                "Ambil nilai fitur terakhir yang diketahui sebelum waktu kejadian tiap baris"
+              ],
+              "key": 4,
+              "explain": "Point-in-time join mengambil nilai yang berlaku pada waktu kejadian, bukan nilai masa kini.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            },
+            {
+              "id": "ds-eng-baru-016",
+              "topic": "registry-fitur",
+              "stem": "Registry pada feature store menyimpan …",
+              "options": [
+                "Definisi fitur, entitas, dan sumber datanya sebagai katalog bersama",
+                "Log trafik pengguna",
+                "Kata sandi database",
+                "Hasil A/B test",
+                "Bobot model final"
+              ],
+              "key": 0,
+              "explain": "Registry adalah katalog definisi fitur agar bisa ditemukan dan dipakai ulang.",
+              "source": "Dokumentasi resmi Feast — open source feature store (konsep offline/online store)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-engineering",
+            "qIds": [
+              "ds-mle-046",
+              "ds-mle-047"
+            ]
+          },
+          "videoSources": [
             {
               "title": "What is a Feature Store for Machine Learning?",
               "channel": "Hopsworks",
@@ -283,30 +912,757 @@
               "durationSec": 264,
               "concepts": "Konsep feature store dan pemakaian ulang fitur antar tim."
             }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-ml-engineering-unit-mlops",
+      "title": "MLOps",
+      "lessons": [
+        {
+          "id": "ds-eng-serving",
+          "title": "Serving: Batch vs Real-Time & Triton",
+          "goal": "Memilih batch atau real-time, mengatur dynamic batching, dan merilis model dengan shadow lalu canary.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Kasir baru tidak langsung jam sibuk",
+              "body": "Kasir baru dilatih mengamati antrean dulu, lalu melayani sedikit pelanggan, sebelum akhirnya dipercaya menangani jam sibuk sendirian. **Batch inference** menghitung prediksi berkala untuk banyak entitas (skor churn harian); **real-time serving** menjawab saat permintaan datang dengan anggaran latensi ketat. Server inferensi seperti **Triton** menggabungkan permintaan berdekatan lewat **dynamic batching**: throughput naik, latensi bertambah sedikit — pertukaran yang diatur sadar, bukan kebetulan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: atur dynamic batching",
+              "steps": [
+                {
+                  "label": "Batch pilihan dan batas tunggu",
+                  "body": "preferred_batch_size dan max_queue_delay adalah dua kenop utamanya.",
+                  "code": "# config.pbtxt (Triton)\n# dynamic_batching { preferred_batch_size: [8, 16]\n#   max_queue_delay_microseconds: 5000 }"
+                },
+                {
+                  "label": "Baca pertukarannya",
+                  "body": "Tunggu 5 ms mengumpulkan batch lebih besar; GPU bekerja lebih efisien per permintaan.",
+                  "code": "# latensi naik <= 5 ms, throughput naik jauh lebih besar"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Throughput naik tetapi p99 latensi memburuk sesudah max_queue_delay diperbesar. Penjelasan yang benar?",
+              "feedback": "Permintaan menunggu lebih lama demi batch besar: efisiensi naik, ekor latensi ikut naik. Kecilkan delay atau batasi batch.",
+              "options": [
+                "Model menjadi kurang akurat",
+                "Antrean tunggu membentuk batch besar dengan harga latensi",
+                "GPU rusak",
+                "Dataset berubah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Latensi khas per pola serving (ilustrasi)",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Batch harian",
+                    "value": 86400
+                  },
+                  {
+                    "label": "Near-real-time",
+                    "value": 300
+                  },
+                  {
+                    "label": "Real-time API",
+                    "value": 1
+                  }
+                ],
+                "unit": "detik"
+              },
+              "caption": "Ilustrasi orde besaran anggaran waktu, bukan pengukuran: batch dihitung jam-harian, API real-time di bawah detik."
+            },
+            {
+              "type": "teks",
+              "heading": "Rilis bertahap: shadow, canary, rollback",
+              "body": "Mencicipi sambal baru ke satu meja dulu sebelum mengganti menu seluruh warung. **Shadow deployment** mengirim trafik nyata ke model baru tanpa memengaruhi pengguna; prediksinya dibandingkan diam-diam. **Canary** merilis ke sebagian kecil pengguna dengan pemantauan metrik teknis dan bisnis, lalu diperluas bertahap. Syaratnya: versi lama tetap siap **rollback** dalam hitungan menit, dan ambang penghentian diputuskan sebelum rilis, bukan saat panik."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: rencana canary",
+              "steps": [
+                {
+                  "label": "Tahap bayangan",
+                  "body": "Seminggu shadow: bandingkan distribusi prediksi dan latensi dengan model lama.",
+                  "code": "# shadow 100% trafik cermin, 0% dampak pengguna"
+                },
+                {
+                  "label": "Canary 5 persen",
+                  "body": "Pantau error rate, p99, dan metrik bisnis; naikkan bertahap bila sehat.",
+                  "code": "# 5% -> 25% -> 50% -> 100%, rollback siap tiap tahap"
+                }
+              ],
+              "coba": {
+                "prompt": "Canary 5 persen menunjukkan error rate naik tiga kali lipat. Tindakan yang benar?",
+                "options": [
+                  "Naikkan ke 50 persen agar datanya cukup",
+                  "Rollback ke versi lama dan selidiki dari log canary",
+                  "Abaikan, 5 persen kecil",
+                  "Latih ulang model di tempat"
+                ],
+                "answerIndex": 1,
+                "feedback": "Canary ada untuk membatasi dampak; sinyal buruk berarti mundur dulu, selidiki kemudian."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: latensi rata-rata yang bagus menjamin tidak ada pengguna yang mengalami penantian sangat lama.",
+              "feedback": "Salah. Ekor latensi (p95/p99) bisa buruk walau rata-rata bagus; pantau persentilnya.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan rilis model yang aman.",
+              "feedback": "Shadow tanpa dampak, canary kecil terpantau, perluasan bertahap, lalu rilis penuh dengan rollback tetap siap.",
+              "items": [
+                "Shadow deployment",
+                "Canary sebagian kecil trafik",
+                "Perluasan bertahap terpantau",
+                "Rilis penuh"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-017",
+              "topic": "batch-vs-realtime",
+              "stem": "Kapan batch inference lebih tepat daripada real-time serving?",
+              "options": [
+                "Saat pengguna menunggu jawaban dalam milidetik",
+                "Saat prediksi dihitung berkala untuk banyak entitas, misalnya skor churn harian",
+                "Saat model sangat kecil",
+                "Saat tidak ada data historis",
+                "Saat latensi tidak pernah diukur"
+              ],
+              "key": 1,
+              "explain": "Batch cocok untuk skor berkala massal; real-time untuk keputusan saat permintaan datang.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            },
+            {
+              "id": "ds-eng-baru-018",
+              "topic": "dynamic-batching",
+              "stem": "Dynamic batching pada server inferensi seperti Triton bertujuan …",
+              "options": [
+                "Mengompresi bobot model",
+                "Menghapus kebutuhan GPU",
+                "Menggabungkan permintaan yang datang berdekatan menjadi satu batch agar throughput naik dengan tambahan latensi terbatas",
+                "Mengurutkan pengguna berdasarkan nama",
+                "Melatih model sambil melayani"
+              ],
+              "key": 2,
+              "explain": "Batching menukar sedikit latensi tunggu dengan pemanfaatan GPU yang jauh lebih baik.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            },
+            {
+              "id": "ds-eng-baru-019",
+              "topic": "max-queue-delay",
+              "stem": "Menaikkan max_queue_delay pada dynamic batcher akan …",
+              "options": [
+                "Menghapus model dari memori",
+                "Mengubah akurasi model",
+                "Menurunkan latensi dan throughput sekaligus",
+                "Memberi waktu lebih lama mengumpulkan batch: throughput naik, latensi bertambah",
+                "Menghentikan antrean"
+              ],
+              "key": 3,
+              "explain": "Antrean tunggu yang lebih lama membentuk batch lebih besar dengan harga latensi.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            },
+            {
+              "id": "ds-eng-baru-020",
+              "topic": "shadow-deployment",
+              "stem": "Shadow deployment berarti model baru …",
+              "options": [
+                "Hanya diuji di notebook",
+                "Diganti tiap jam",
+                "Berjalan tanpa data",
+                "Melayani semua pengguna langsung",
+                "Menerima trafik nyata dan prediksinya dicatat tanpa memengaruhi pengguna"
+              ],
+              "key": 4,
+              "explain": "Prediksi bayangan dibandingkan diam-diam sebelum rilis sungguhan.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            },
+            {
+              "id": "ds-eng-baru-021",
+              "topic": "canary",
+              "stem": "Canary deployment yang aman ditandai oleh …",
+              "options": [
+                "Rilis bertahap ke sebagian kecil trafik dengan pemantauan dan rollback siap",
+                "Tanpa metrik sama sekali",
+                "Menghapus versi lama sebelum rilis",
+                "Mengganti data latih diam-diam",
+                "Rilis ke 100 persen pengguna sekaligus"
+              ],
+              "key": 0,
+              "explain": "Paparan bertahap membatasi dampak bila model baru bermasalah.",
+              "source": "Dokumentasi resmi Kubernetes (kubernetes.io/docs)"
+            },
+            {
+              "id": "ds-eng-baru-022",
+              "topic": "latensi-p99",
+              "stem": "Kenapa latensi serving dipantau pada p99, bukan hanya rata-rata?",
+              "options": [
+                "Rata-rata selalu lebih besar",
+                "Ekor latensi menyembunyikan pengalaman terburuk pengguna yang tidak terlihat di rata-rata",
+                "p99 lebih mudah dihitung",
+                "Rata-rata dilarang di produksi",
+                "GPU hanya melaporkan p99"
+              ],
+              "key": 1,
+              "explain": "Sebagian kecil permintaan yang sangat lambat adalah pengalaman nyata pengguna; rata-rata menyembunyikannya.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            },
+            {
+              "id": "ds-eng-baru-023",
+              "topic": "instance-groups",
+              "stem": "Concurrent model execution / instance groups di Triton berguna untuk …",
+              "options": [
+                "Mengubah format model",
+                "Melatih banyak model sekaligus",
+                "Menjalankan beberapa instans model bersamaan agar GPU tidak menganggur menunggu satu permintaan",
+                "Menggandakan dataset latih",
+                "Menghapus antrean"
+              ],
+              "key": 2,
+              "explain": "Beberapa instans menaikkan pemanfaatan perangkat saat satu instans menunggu.",
+              "source": "Dokumentasi resmi NVIDIA Triton Inference Server (docs.nvidia.com)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-engineering",
+            "qIds": [
+              "ds-mle-048",
+              "ds-mle-049",
+              "ds-mle-050",
+              "ds-mle-051",
+              "ds-mle-058"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-eng-tracking",
+          "title": "Tracking & Registry: MLflow",
+          "goal": "Mencatat eksperimen agar bisa diulang dan mempromosikan model berversi dengan alias yang terkendali.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Buku resep bernomor",
+              "body": "Buku resep bernomor membuat koki tahu versi sambal mana yang sedang dijual, lengkap dengan takaran dan hasil cicipnya. **Experiment tracking** mencatat parameter, metrik, artefak, dan versi kode tiap **run**; tanpa itu, akurasi terbaik hanyalah cerita. **Model registry** memberi versi pada model yang layak rilis, lengkap dengan lineage ke run asalnya. Di **MLflow**, metadata run hidup di **backend store**, berkas model di **artifact store**."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: catat satu run MLflow",
+              "steps": [
+                {
+                  "label": "Mulai run dan catat parameter",
+                  "body": "Nama eksperimen mengelompokkan run yang sebanding.",
+                  "code": "import mlflow\nmlflow.set_experiment('churn')\nwith mlflow.start_run():\n    mlflow.log_param('lr', 0.01)"
+                },
+                {
+                  "label": "Catat metrik dan model",
+                  "body": "Metrik per epoch dan artefak model tersimpan bersama run.",
+                  "code": "    mlflow.log_metric('akurasi_uji', 0.87)\n    mlflow.pytorch.log_model(model, name='model')"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Dua run berakurasi sama, tetapi hanya satu yang mencatat versi data dan seed. Run mana yang layak dipromosikan?",
+              "feedback": "Yang bisa diulang dan diaudit. Angka tanpa catatan tidak bisa dipercaya saat bermasalah.",
+              "options": [
+                "Yang pertama selesai",
+                "Yang mencatat versi data dan seed",
+                "Yang modelnya lebih besar",
+                "Keduanya sama saja"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Alur tracking ke produksi",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Eksperimen",
+                    "desc": "run tercatat lengkap"
+                  },
+                  {
+                    "label": "Evaluasi jujur",
+                    "desc": "data uji tak bocor"
+                  },
+                  {
+                    "label": "Registry",
+                    "desc": "model berversi + lineage"
+                  },
+                  {
+                    "label": "Alias champion",
+                    "desc": "penunjuk produksi"
+                  },
+                  {
+                    "label": "Serving",
+                    "desc": "memuat alias, rollback siap"
+                  }
+                ]
+              },
+              "caption": "Promosi memindahkan alias, bukan menimpa berkas — rollback tinggal memindahkan kembali."
+            },
+            {
+              "type": "teks",
+              "heading": "Alias, bukan nama berkas",
+              "body": "Papan nama 'koki hari ini' bisa dipindah ke orang berikutnya tanpa mengganti seluruh dapur. **Alias** seperti **champion** menunjuk versi registry yang sedang dipercaya; kode serving memuat models:/Nama@champion sehingga promosi dan rollback cukup memindahkan alias. Syarat promosi bukan akurasi offline tertinggi semata: evaluasi jujur tanpa leakage, pemeriksaan bias dan latensi, serta persetujuan yang tercatat. Versi lama tidak dihapus — ia adalah jalan pulang."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: promosi dan rollback",
+              "steps": [
+                {
+                  "label": "Promosikan versi baru",
+                  "body": "Alias champion dipindah ke versi 7 sesudah canary sehat.",
+                  "code": "# client.set_registered_model_alias('churn', 'champion', '7')"
+                },
+                {
+                  "label": "Rollback bila bermasalah",
+                  "body": "Kembalikan alias ke versi 6; serving memuat ulang tanpa deploy kode.",
+                  "code": "# client.set_registered_model_alias('churn', 'champion', '6')"
+                }
+              ],
+              "coba": {
+                "prompt": "Model versi baru ternyata buruk di produksi. Rollback tercepat yang aman?",
+                "options": [
+                  "Latih ulang model lama",
+                  "Pindahkan alias champion kembali ke versi sebelumnya",
+                  "Hapus registry",
+                  "Matikan layanan seminggu"
+                ],
+                "answerIndex": 1,
+                "feedback": "Alias adalah penunjuk; memindahkannya kembali adalah rollback tanpa deploy ulang."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: menyimpan berkas model final saja sudah cukup untuk reproduksibilitas.",
+              "feedback": "Salah. Tanpa parameter, seed, versi data dan kode, hasil tidak bisa diulang atau diaudit.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: metadata run MLflow disimpan di ____ store, berkas model di artifact store.",
+              "feedback": "Backend store menyimpan metadata terstruktur; artifact store menyimpan berkasnya.",
+              "options": [
+                "backend",
+                "online",
+                "feature",
+                "vector"
+              ],
+              "answerIndex": 0
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-024",
+              "topic": "mlflow-tracking",
+              "stem": "Experiment tracking yang baik mencatat minimal …",
+              "options": [
+                "Ukuran GPU",
+                "Jadwal rapat tim",
+                "Hanya akurasi akhir",
+                "Parameter, metrik, artefak, dan versi kode tiap run",
+                "Nama pengguna saja"
+              ],
+              "key": 3,
+              "explain": "Tanpa parameter, metrik, artefak, dan versi kode, hasil tidak bisa diulang atau dibandingkan adil.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-025",
+              "topic": "backend-artifact",
+              "stem": "Perbedaan backend store dan artifact store di MLflow adalah …",
+              "options": [
+                "Keduanya menyimpan bobot model",
+                "Backend untuk gambar, artifact untuk teks",
+                "Tidak ada perbedaan",
+                "Artifact store menggantikan registry",
+                "Backend menyimpan metadata run; artifact store menyimpan berkas seperti model dan plot"
+              ],
+              "key": 4,
+              "explain": "Metadata terstruktur di backend store; berkas besar di artifact store.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-026",
+              "topic": "registry-alias",
+              "stem": "Alias champion pada model registry berguna untuk …",
+              "options": [
+                "Menunjuk versi model yang sedang dipercaya produksi tanpa mengubah kode pemanggil",
+                "Melatih model lebih cepat",
+                "Mengenkripsi model",
+                "Mengganti nama eksperimen",
+                "Menghapus versi lama otomatis"
+              ],
+              "key": 0,
+              "explain": "Pemanggil memakai models:/Nama@champion; promosi cukup memindahkan alias.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-027",
+              "topic": "lineage-model",
+              "stem": "Lineage model menjawab pertanyaan …",
+              "options": [
+                "Berapa harga GPU bulan ini",
+                "Model ini dilatih dari data, kode, dan run yang mana",
+                "Siapa pengguna paling aktif",
+                "Kapan server dimatikan",
+                "Format file apa yang terbesar"
+              ],
+              "key": 1,
+              "explain": "Lineage menghubungkan versi model ke run, data, dan kode yang menghasilkannya.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-028",
+              "topic": "autolog",
+              "stem": "Autologging di MLflow membantu dengan cara …",
+              "options": [
+                "Mengompresi dataset",
+                "Menulis kode model otomatis",
+                "Mencatat parameter, metrik, dan model dari framework populer tanpa kode logging manual",
+                "Menghapus run gagal",
+                "Menjadwalkan training"
+              ],
+              "key": 2,
+              "explain": "Autolog mengurangi lupa catat pada framework yang didukung.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-029",
+              "topic": "reproduksibilitas-run",
+              "stem": "Run dengan akurasi terbaik tidak bisa diulang karena seed dan versi data tidak dicatat. Pelajaran utamanya …",
+              "options": [
+                "Ulangi saja sampai dapat lagi",
+                "Hapus run tersebut",
+                "Akurasi tinggi selalu mencurigakan",
+                "Reproduksibilitas menuntut pencatatan seed, versi data, kode, dan lingkungan sejak awal",
+                "Cukup simpan model final"
+              ],
+              "key": 3,
+              "explain": "Hasil yang tidak bisa diulang tidak bisa dipercaya atau diperbaiki.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-030",
+              "topic": "promosi-model",
+              "stem": "Promosi model ke produksi yang sehat mensyaratkan …",
+              "options": [
+                "Menghapus versi lama",
+                "Mengganti alias diam-diam",
+                "Melatih di data produksi",
+                "Akurasi offline tertinggi saja",
+                "Evaluasi pada data uji yang jujur, persetujuan, dan jalur rollback ke versi sebelumnya"
+              ],
+              "key": 4,
+              "explain": "Registry mengelola versi dan alias; promosi adalah keputusan terkendali, bukan sekadar angka tertinggi.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-031",
+              "topic": "tag-run",
+              "stem": "Tag pada run/model paling berguna untuk …",
+              "options": [
+                "Menandai konteks seperti kandidat produksi, dataset, atau pemilik agar mudah dicari",
+                "Mempercepat training",
+                "Mengunci model",
+                "Menghapus artefak",
+                "Menggantikan metrik"
+              ],
+              "key": 0,
+              "explain": "Tag adalah metadata pencarian dan tata kelola.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            },
+            {
+              "id": "ds-eng-baru-032",
+              "topic": "versi-model",
+              "stem": "Kenapa model di registry diberi versi, bukan ditimpa berkas yang sama?",
+              "options": [
+                "Agar berkas lebih besar",
+                "Agar tiap rilis bisa dilacak, dibandingkan, dan di-rollback ke versi persis sebelumnya",
+                "Agar nama berkas panjang",
+                "Agar training lebih lambat",
+                "Agar tidak perlu evaluasi"
+              ],
+              "key": 1,
+              "explain": "Versioning membuat rilis dan rollback menjadi operasi yang aman dan terukur.",
+              "source": "Dokumentasi resmi MLflow (mlflow.org/docs)"
+            }
           ],
           "bankRefs": {
             "packId": "ds-ml-engineering",
             "qIds": [
               "ds-mle-043",
               "ds-mle-044",
-              "ds-mle-045",
-              "ds-mle-046",
-              "ds-mle-047",
-              "ds-mle-048",
-              "ds-mle-049",
-              "ds-mle-050",
-              "ds-mle-051",
+              "ds-mle-045"
+            ]
+          },
+          "videoSources": [
+            {
+              "title": "MLflow 3.0: AI and MLOps on Databricks",
+              "channel": "Databricks",
+              "url": "https://www.youtube.com/watch?v=UezTglxJC88",
+              "durationSec": 2901,
+              "concepts": "Tracking, registry, dan evolusi MLflow 3.0."
+            }
+          ]
+        },
+        {
+          "id": "ds-eng-cicd-ml",
+          "title": "CI/CD ML: Uji Data, Model & Deployment Aman",
+          "goal": "Menguji data dan model seperti kode, mengemas lingkungan dengan Docker/Kubernetes, dan memantau drift sesudah rilis.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Utang tersembunyi sistem ML",
+              "body": "Warung yang hanya memajang barang laris akan makin yakin barang lain tak laku, padahal barang itu tak pernah ditawarkan. Paper Google tentang **hidden technical debt** menunjukkan sistem ML menumpuk utang khas: **entanglement** (mengubah satu fitur menggeser perilaku lain), **hidden feedback loop**, dan konsumen tak terdeklarasi. Penawarnya membosankan tapi efektif: pipeline end-to-end yang solid dan metrik jelas lebih dulu (**Rules of ML**), baru model rumit."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: gerbang CI untuk model",
+              "steps": [
+                {
+                  "label": "Uji data",
+                  "body": "Skema, nilai hilang, dan distribusi fitur diperiksa sebelum training.",
+                  "code": "# uji: kolom wajib ada, tidak ada NULL di label, rentang nilai wajar"
+                },
+                {
+                  "label": "Uji model",
+                  "body": "Kandidat harus mengalahkan model produksi pada data uji jujur dan irisan penting.",
+                  "code": "# gerbang: akurasi >= produksi dan tidak ada irisan yang runtuh"
+                },
+                {
+                  "label": "Kemas lingkungan",
+                  "body": "Docker mengunci dependensi: RUN saat build, CMD saat container start.",
+                  "code": "# FROM python:3.12-slim\n# RUN pip install -r requirements.txt\n# CMD ['python', 'serve.py']"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: CI/CD ML cukup menguji kode; data dan perilaku model tidak perlu gerbang otomatis.",
+              "feedback": "Salah. Perubahan data dan degradasi model adalah kegagalan khas ML; keduanya wajib diuji otomatis sebelum rilis.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Alur CI/CD ML",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Commit",
+                    "desc": "kode + definisi fitur"
+                  },
+                  {
+                    "label": "Uji data & kode",
+                    "desc": "skema, kualitas, unit test"
+                  },
+                  {
+                    "label": "Latih & evaluasi",
+                    "desc": "gerbang metrik jujur"
+                  },
+                  {
+                    "label": "Registry",
+                    "desc": "versi + alias"
+                  },
+                  {
+                    "label": "Canary & pantau",
+                    "desc": "drift + metrik bisnis"
+                  }
+                ]
+              },
+              "caption": "Setiap tahap bisa menghentikan rilis; produksi bukan tempat pertama kali menemukan masalah."
+            },
+            {
+              "type": "teks",
+              "heading": "Deployment dan pemantauan",
+              "body": "Menjaga keadaan yang diinginkan: itulah kerja **Kubernetes** lewat **Deployment** yang memastikan jumlah replika sehat selalu terpenuhi, mengganti pod yang mati sendiri. Sesudah rilis, pekerjaan belum selesai: **drift** data dan penurunan metrik bisnis dipantau, karena dunia berubah dan model menua. **Retraining** dipicu sinyal yang dievaluasi, bukan kalender buta; model baru melewati gerbang yang sama dan rilis bertahap yang sama."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: sinyal drift",
+              "steps": [
+                {
+                  "label": "Bandingkan distribusi",
+                  "body": "Fitur masuk minggu ini vs data latih: pergeseran besar menandai drift.",
+                  "code": "# metrik: jarak distribusi per fitur; alarm melewati ambang"
+                },
+                {
+                  "label": "Nilai dampaknya",
+                  "body": "Drift tanpa penurunan metrik mungkin jinak; penurunan metrik bisnis adalah pemicu kuat.",
+                  "code": "# keputusan: evaluasi ulang -> retraining teruji -> canary"
+                }
+              ],
+              "coba": {
+                "prompt": "Distribusi fitur bergeser jauh dan konversi turun dua minggu berturut-turut. Langkah yang benar?",
+                "options": [
+                  "Abaikan, model tidak berubah",
+                  "Selidiki penyebab, siapkan retraining teruji, rilis lewat canary",
+                  "Hapus pemantauan drift",
+                  "Naikkan learning rate produksi"
+                ],
+                "answerIndex": 1,
+                "feedback": "Drift plus dampak bisnis adalah sinyal retraining; tetap lewat gerbang dan rilis bertahap."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Pada Dockerfile, perintah pip install sebaiknya ditulis sebagai …",
+              "feedback": "RUN dieksekusi saat build image; CMD adalah perintah bawaan saat container start.",
+              "options": [
+                "CMD, agar jalan tiap container start",
+                "RUN, agar menjadi lapisan image saat build",
+                "Keduanya sama saja",
+                "Tidak perlu ditulis"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan gerbang rilis model.",
+              "feedback": "Uji data dan kode, latih dan evaluasi, registry, canary terpantau, lalu rilis penuh.",
+              "items": [
+                "Uji data dan kode",
+                "Latih dan evaluasi kandidat",
+                "Daftarkan versi di registry",
+                "Canary terpantau",
+                "Rilis penuh"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eng-baru-033",
+              "topic": "uji-data-model",
+              "stem": "CI/CD untuk ML berbeda dari CI/CD perangkat lunak biasa karena yang diuji juga …",
+              "options": [
+                "Jadwal rapat",
+                "Hanya sintaks kode",
+                "Data dan perilaku model, bukan hanya kode",
+                "Warna antarmuka",
+                "Nama berkas"
+              ],
+              "key": 2,
+              "explain": "Pipeline ML menguji skema/kualitas data dan metrik model di samping uji kode.",
+              "source": "Dokumentasi resmi Kubernetes (kubernetes.io/docs)"
+            },
+            {
+              "id": "ds-eng-baru-034",
+              "topic": "docker-run-cmd",
+              "stem": "Perbedaan RUN dan CMD pada Dockerfile adalah …",
+              "options": [
+                "Keduanya identik",
+                "RUN hanya untuk Windows",
+                "CMD menghapus image",
+                "RUN saat build image; CMD perintah bawaan saat container start",
+                "RUN saat container start; CMD saat build"
+              ],
+              "key": 3,
+              "explain": "RUN membentuk lapisan image saat build; CMD adalah perintah jalan bawaan container.",
+              "source": "Dokumentasi resmi Docker (docs.docker.com)"
+            },
+            {
+              "id": "ds-eng-baru-035",
+              "topic": "drift-monitoring",
+              "stem": "Data drift terdeteksi ketika …",
+              "options": [
+                "Model di-rollback",
+                "Batch menjadi lebih besar",
+                "Learning rate berubah",
+                "Server berpindah ruangan",
+                "Distribusi data masuk berubah dari data latih sehingga performa bisa turun diam-diam"
+              ],
+              "key": 4,
+              "explain": "Dunia berubah; pemantauan drift dan metrik bisnis memicu evaluasi ulang/retraining.",
+              "source": "Dokumentasi resmi Kubernetes (kubernetes.io/docs)"
+            },
+            {
+              "id": "ds-eng-baru-036",
+              "topic": "hidden-feedback",
+              "stem": "Hidden feedback loop pada sistem rekomendasi berarti …",
+              "options": [
+                "Prediksi model memengaruhi data yang kelak menjadi data latihnya sendiri",
+                "Server mengulang permintaan",
+                "Model melatih dirinya tanpa data",
+                "Antrean tidak pernah kosong",
+                "Pengguna memberi umpan balik tertulis"
+              ],
+              "key": 0,
+              "explain": "Warung yang hanya memajang barang laris makin yakin barang lain tak laku — contoh klasik dari paper utang teknis ML.",
+              "source": "Sculley dkk., Hidden Technical Debt in Machine Learning Systems, NeurIPS 2015"
+            },
+            {
+              "id": "ds-eng-baru-037",
+              "topic": "retraining-pemicu",
+              "stem": "Pemicu retraining yang paling sehat adalah …",
+              "options": [
+                "Kalender semata tanpa melihat kualitas",
+                "Sinyal drift/penurunan metrik yang dievaluasi juga dari dampak bisnis, dengan data baru yang teruji",
+                "Setiap ada pengguna baru",
+                "Saat GPU kosong saja",
+                "Tidak pernah, model sekali jadi"
+              ],
+              "key": 1,
+              "explain": "Retraining adalah keputusan berbasis sinyal dan evaluasi, bukan ritual buta.",
+              "source": "Dokumentasi resmi Kubernetes (kubernetes.io/docs)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-engineering",
+            "qIds": [
               "ds-mle-052",
               "ds-mle-053",
               "ds-mle-054",
               "ds-mle-055",
               "ds-mle-056",
               "ds-mle-057",
-              "ds-mle-058",
               "ds-mle-059",
               "ds-mle-060"
             ]
-          }
+          },
+          "videoSources": []
         }
       ]
     }

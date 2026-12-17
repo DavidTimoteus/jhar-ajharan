@@ -12,6 +12,23 @@ import { loadPack } from './packs';
 import { getActiveSessionId } from './session';
 import { loadSubmateriIndex, SUBMATERI_LIST, type DiagramId, type SubmateriMeta } from './submateri';
 import type { BelajarQuestion } from './belajar-core';
+import { gabungBank, type BelajarBlock } from './belajar-blocks-core';
+
+export type {
+  BelajarBlock,
+  BelajarBlockType,
+  BelajarCoba,
+  BelajarContohBlock,
+  BelajarContohStep,
+  BelajarLatihanBlock,
+  BelajarLatihanKind,
+  BelajarSliderModel,
+  BelajarSliderParam,
+  BelajarTeksBlock,
+  BelajarVisual,
+  BelajarVisualBlock,
+} from './belajar-blocks-core';
+export { blockType } from './belajar-blocks-core';
 
 export {
   hashSeed,
@@ -24,11 +41,8 @@ export {
   type DailyQuestion,
 } from './belajar-core';
 
-export interface BelajarBlock {
-  heading: string;
-  body: string;
-  example?: string;
-}
+// Blok materi bertipe (teks/contoh/visual/latihan) didefinisikan di
+// belajar-blocks-core.ts; blok lama tanpa type diperlakukan 'teks'.
 
 export interface BelajarMicroCheck {
   afterBlock: number;
@@ -160,23 +174,25 @@ function kisiLesson(meta: SubmateriMeta): BelajarLesson {
     diagramId: meta.diagramId,
     kisiRef: { family: meta.family, submateriId: meta.id },
     blocks: [
-      { heading: 'Analogi sederhana', body: meta.analogy },
-      { heading: 'Aturan inti', body: meta.coreRule },
+      { type: 'teks', heading: 'Analogi sederhana', body: meta.analogy },
+      { type: 'teks', heading: 'Aturan inti', body: meta.coreRule },
       {
+        type: 'contoh',
         heading: 'Langkah cepat',
-        body: meta.fastSteps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+        steps: meta.fastSteps.map((s, i) => ({ label: `Langkah ${i + 1}`, body: s })),
       },
-      { heading: 'Alarm jebakan', body: meta.commonTrap },
-    ],
-    microChecks: [
+      { type: 'teks', heading: 'Alarm jebakan', body: meta.commonTrap },
       {
-        afterBlock: 1,
+        type: 'latihan',
+        kind: 'prediksi',
         prompt: meta.microCheck.prompt,
         options: meta.microCheck.options,
         answerIndex: meta.microCheck.answerIndex,
         feedback: meta.microCheck.feedback,
       },
     ],
+    // microCheck kisi sudah jadi blok latihan di atas; jangan dirender dua kali.
+    microChecks: [],
     bank: [], // diisi malas dari paket terpetakan saat pelajaran dibuka
   };
 }
@@ -223,8 +239,10 @@ export async function loadBelajarSubject(meta: BelajarSubjectMeta): Promise<Bela
     // Normalisasi di batas data: pelajaran ber-bankRefs tidak punya field bank
     // di JSON (bank-nya dirujuk dari paket). Tanpa ini lesson.bank undefined
     // dan LessonFlow crash -> seluruh aplikasi blank.
-    for (const unit of subject.units ?? []) {
-      for (const lesson of unit.lessons ?? []) {
+    subject.units ??= [];
+    for (const unit of subject.units) {
+      unit.lessons ??= [];
+      for (const lesson of unit.lessons) {
         lesson.bank ??= [];
         lesson.blocks ??= [];
         lesson.microChecks ??= [];
@@ -235,31 +253,48 @@ export async function loadBelajarSubject(meta: BelajarSubjectMeta): Promise<Bela
   return subject;
 }
 
-/** Isi bank pelajaran kisi dari soal paket terpetakan (rujukan qIds, tanpa duplikasi). */
+// Pelajaran yang bank-nya sudah digabung penuh (bank[] + semua rujukan),
+// supaya pemanggilan ulang tidak mengambil paket lagi. WeakSet: entri ikut
+// hilang bersama objek pelajarannya.
+const bankMerged = new WeakSet<BelajarLesson>();
+
+/**
+ * Isi bank pelajaran dari semua sumbernya sekaligus: bank[] bawaan JSON
+ * DIGABUNG dengan bankRefs (dan rujukan kisi bila ada), dedup by id.
+ * Pelajaran boleh punya bank[] dan bankRefs bersamaan.
+ */
 export async function loadKisiBank(lesson: BelajarLesson): Promise<BelajarQuestion[]> {
   lesson.bank ??= [];
-  if (lesson.bank.length > 0) return lesson.bank;
-  let refs: { packId: string; qIds: string[] }[] = [];
-  if (lesson.bankRefs) {
-    refs = [lesson.bankRefs];
-  } else if (lesson.kisiRef) {
-    const index = await loadSubmateriIndex();
-    refs = index.submateris[lesson.kisiRef.submateriId]?.packs ?? [];
-  } else {
+  if (bankMerged.has(lesson)) return lesson.bank;
+  const refs: { packId: string; qIds: string[] }[] = [];
+  if (lesson.bankRefs) refs.push(lesson.bankRefs);
+  if (lesson.kisiRef) {
+    try {
+      const index = await loadSubmateriIndex();
+      refs.push(...(index.submateris[lesson.kisiRef.submateriId]?.packs ?? []));
+    } catch {
+      /* indeks kisi tidak termuat — rujukan lain tetap dicoba, coba lagi nanti */
+      return lesson.bank;
+    }
+  }
+  if (refs.length === 0) {
+    bankMerged.add(lesson);
     return lesson.bank;
   }
-  const out: BelajarQuestion[] = [];
+  let merged = lesson.bank;
+  let complete = true;
   for (const ref of refs) {
     try {
       const pack = await loadPack(ref.packId);
       const byId = new Map(pack.questions.map((q) => [q.id, q]));
+      const incoming: BelajarQuestion[] = [];
       for (const qid of ref.qIds) {
         const q = byId.get(qid);
         if (!q || q.options.length !== 5) continue;
         const key =
           q.key ?? (q.weights ? q.weights.indexOf(Math.max(...q.weights)) : -1);
         if (key < 0) continue;
-        out.push({
+        incoming.push({
           id: q.id,
           topic: q.topic,
           stem: q.stem,
@@ -269,12 +304,16 @@ export async function loadKisiBank(lesson: BelajarLesson): Promise<BelajarQuesti
           source: q.source ?? pack.source,
         });
       }
+      merged = gabungBank(merged, incoming);
     } catch {
-      /* paket tidak termuat (offline/cache) — lewati, bank lain tetap jalan */
+      /* paket tidak termuat (offline/cache) — lewati; jangan tandai selesai
+         supaya pembukaan berikutnya mencoba lagi (dedup mencegah ganda) */
+      complete = false;
     }
   }
-  lesson.bank = out;
-  return out;
+  lesson.bank = merged;
+  if (complete) bankMerged.add(lesson);
+  return lesson.bank;
 }
 
 export function subjectLessons(subject: BelajarSubject): BelajarLesson[] {

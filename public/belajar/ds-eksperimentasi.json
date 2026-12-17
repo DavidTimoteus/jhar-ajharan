@@ -2,72 +2,206 @@
   "id": "ds-eksperimentasi",
   "title": "Eksperimentasi & Analitik Produk",
   "subtitle": "A/B testing yang bisa dipercaya dan metrik yang layak jadi keputusan",
-  "desc": "Merancang eksperimen online yang valid — unit randomisasi, OEC, power, CUPED, diagnosis SRM dan peeking — lalu membaca metrik produk seperti funnel, retensi kohort, LTV/CAC, dan surrogate index tanpa tertipu angka yang salah arah. Berpijak pada Kohavi, Tang & Xu serta paper KDD/WSDM aslinya.",
+  "desc": "Merancang eksperimen online yang valid — unit randomisasi, SRM, power dan MDE, CUPED, jebakan peeking dan multiple testing — lalu membaca metrik produk seperti north star, guardrail, funnel, dan retensi kohort tanpa tertipu angka yang salah arah. Berpijak pada Kohavi, Tang & Xu.",
   "icon": "🧪",
   "color": "#f59e0b",
-  "version": 1,
+  "version": 2,
   "units": [
     {
       "id": "ds-eks-unit-1",
-      "title": "Eksperimen Tepercaya & Metrik Keputusan",
+      "title": "Dasar Eksperimen & Power",
       "lessons": [
         {
-          "id": "ds-eks-eksperimen",
-          "title": "Eksperimen & A/B Testing",
-          "goal": "Merancang dan menilai A/B test yang hasilnya layak dipercaya: unit randomisasi, OEC, power, dan diagnosis kegagalan validitas.",
+          "id": "ds-eks-ab-dasar",
+          "title": "A/B Test Dasar: Randomisasi & SRM",
+          "goal": "Merancang eksperimen yang hasilnya layak dipercaya: unit randomisasi, OEC, dan cek SRM sebelum membaca efek.",
           "blocks": [
             {
+              "type": "teks",
               "heading": "Unit randomisasi menentukan segalanya",
-              "body": "Menilai sambal baru jadi kacau bila ibu yang sama bergantian mencicipi resep A dan B, sebab pengalamannya tercampur dan tak jelas mana penyebab kepedasannya. Eksperimen online membagi unit ke kontrol dan perlakuan secara acak, lalu membandingkan hasilnya. **Unit randomisasi** harus sejajar dengan siapa yang mengalami dan mengingat perlakuan: untuk perubahan pengalaman, unitnya __pengguna__, bukan sesi, karena sesi membuat orang yang sama berganti kelompok dan efeknya tercampur. Assignment dijaga konsisten dengan ==hashing ID== yang stabil di server mana pun. Banyak eksperimen bisa berjalan bersamaan lewat arsitektur layer dan domain Google: pengacakan antar-layer ortogonal, sedangkan eksperimen yang berpotensi berinteraksi ditaruh satu layer agar interaction effect-nya terkelola.",
-              "example": "Fitur lencana pencapaian menempel pada akun, jadi mengacak per sesi membuat pengguna yang sama menerima dan tidak menerima lencana bergantian — ukurannya kotor sejak desain."
+              "body": "Seperti menilai sambal baru yang kacau bila ibu yang sama bergantian mencicipi resep A dan B, **unit randomisasi** harus sejajar dengan siapa yang mengalami dan mengingat perlakuan: untuk perubahan pengalaman, unitnya **pengguna**, bukan sesi. Assignment dijaga konsisten dengan **hashing ID** yang stabil di server mana pun."
             },
             {
+              "type": "visual",
+              "heading": "Alur A/B test yang sehat",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Hipotesis & OEC",
+                    "desc": "Disepakati sebelum mulai"
+                  },
+                  {
+                    "label": "Randomisasi",
+                    "desc": "Hash ID pengguna, konsisten"
+                  },
+                  {
+                    "label": "Jalankan durasi tetap",
+                    "desc": "Tanpa peeking"
+                  },
+                  {
+                    "label": "Cek SRM & guardrail",
+                    "desc": "Validitas dulu"
+                  },
+                  {
+                    "label": "Baca efek + CI",
+                    "desc": "Keputusan rilis/tahan"
+                  }
+                ]
+              },
+              "caption": "Urutan ini mencegah memilih metrik dan berhenti sesudah melihat hasil."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: SRM terdeteksi",
+              "intro": "Desain 50/50, tercatat 5.200 kontrol lawan 4.800 perlakuan dari 10.000 pengguna.",
+              "steps": [
+                {
+                  "label": "Harapan",
+                  "body": "Masing-masing 5.000."
+                },
+                {
+                  "label": "Chi-square",
+                  "body": "(200²/5000)×2 = 16 — jauh di atas ambang wajar.",
+                  "code": "chi2 = (200**2/5000)*2  # 16.0"
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "**SRM (sample ratio mismatch)**: selidiki pipa assignment, jangan percaya efeknya."
+                }
+              ],
+              "coba": {
+                "prompt": "Pembagian 5.020 lawan 4.980 dari desain 50/50…",
+                "options": [
+                  "Pasti SRM",
+                  "Wajar dalam variasi acak",
+                  "Bukti efek besar",
+                  "Harus dibuang datanya"
+                ],
+                "answerIndex": 1,
+                "feedback": "Selisih kecil sejalan variasi binomial; SRM dinilai uji chi-square, bukan perasaan."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Fitur lencana menempel pada akun, tapi randomisasi per sesi. Masalah utamanya?",
+              "feedback": "Pengguna yang sama berganti kelompok antar sesi; pengalaman tercampur dan varians salah hitung. Randomisasi per pengguna.",
+              "options": [
+                "Sampel jadi terlalu besar",
+                "Pengguna sama tercampur di dua kelompok",
+                "OEC berubah",
+                "Hashing jadi mustahil"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
               "heading": "OEC: satu metrik keputusan, disepakati di muka",
-              "body": "Sebelum lomba masak dimulai, panitia menetapkan satu penentu juara dan batas garam, supaya pemenang tidak dipilih belakangan hanya karena hidangannya paling ramai dipuji. Sebelum tes berjalan, sepakati **OEC (Overall Evaluation Criterion)**: metrik keputusan tunggal yang mencerminkan nilai jangka panjang bagi pengguna dan bisnis. Memilih metrik sesudah melihat hasil adalah cherry-picking. OEC yang salah arah berbahaya: di Bing, kueri per pengguna pernah naik justru karena hasil pencarian memburuk dan pengguna terpaksa mencari ulang. OEC didampingi ==guardrail metrics== — performa, keluhan, pendapatan — yang tidak boleh memburuk melewati ambang. Kenaikan OEC yang dibayar pelanggaran guardrail bukan kemenangan, melainkan alasan menahan rilis.",
-              "example": "Konversi naik 1,2% dan signifikan, tetapi keluhan pengguna memburuk 8% melewati ambang guardrail: keputusan yang benar adalah menahan dan menyelidiki, bukan merilis."
+              "body": "Seperti lomba masak yang penentu juaranya ditetapkan sebelum mulai, **OEC (Overall Evaluation Criterion)** adalah metrik keputusan tunggal yang mencerminkan nilai jangka panjang. Memilih metrik sesudah melihat hasil adalah cherry-picking. OEC didampingi **guardrail** yang tak boleh memburuk melewati ambang."
             },
             {
-              "heading": "Power, MDE, dan sensitivitas: CUPED",
-              "body": "Mendengar bisikan di pasar butuh banyak pendengar agar yakin, tetapi membandingkan suara orang yang sama sebelum dan sesudah membantu membedakan perubahan kecilnya. Empat besaran saling mengunci: **effect size, ukuran sampel, alpha, dan power**; tiga diketahui, satu terhitung. **MDE** adalah efek terkecil yang dirancang bisa dideteksi — hasil tidak signifikan dengan MDE besar bukan bukti efeknya nol. Karena galat baku menyusut sebanding akar n, sampel empat kali lipat hanya memotong MDE jadi setengah, dan alokasi timpang 90/10 menurunkan power dibanding 50/50. Sensitivitas bisa dinaikkan tanpa pengguna tambahan lewat ==CUPED==: menyesuaikan metrik dengan kovariat pra-eksperimen pengguna yang sama. Korelasi 0,7 menyisakan varians 51%. Kovariat wajib pra-eksperimen; yang pasca-perlakuan menyerap efek nyata.",
-              "example": "Selisih 4 menit dengan simpangan baku 20 menit berarti Cohen d = 0,2, efek kecil yang butuh sampel besar — atau CUPED — agar terdeteksi andal."
+              "type": "contoh",
+              "heading": "Contoh: OEC yang salah arah",
+              "intro": "Di Bing, kueri per pengguna pernah naik justru karena hasil pencarian memburuk.",
+              "steps": [
+                {
+                  "label": "Jebakan",
+                  "body": "Pengguna terpaksa mencari ulang; metrik 'naik' tapi pengalaman turun."
+                },
+                {
+                  "label": "Pelajaran",
+                  "body": "OEC harus kausal terhadap nilai jangka panjang, dijaga guardrail kepuasan/pendapatan."
+                }
+              ],
+              "coba": {
+                "prompt": "Konversi naik signifikan tapi keluhan memburuk melewati guardrail. Keputusan?",
+                "options": [
+                  "Rilis, konversi menang",
+                  "Tahan rilis — guardrail dilanggar",
+                  "Ganti OEC jadi keluhan",
+                  "Perpanjang sampai keluhan turun sendiri"
+                ],
+                "answerIndex": 1,
+                "feedback": "Kenaikan OEC yang dibayar pelanggaran guardrail bukan kemenangan."
+              }
             },
             {
-              "heading": "Diagnosis validitas sebelum percaya hasil",
-              "body": "Timbangan warung yang tiba-tiba menunjukkan untung besar harus dicek dulu, apalagi bila pembeli terbagi tidak rata dan pemilik berhenti menimbang saat angka terlihat bagus. Hasil bagus wajib dicurigai dulu. **Sample ratio mismatch**: rasio kelompok menyimpang dari desain (uji chi-square, alarm pada p di bawah 0,001) menandakan bug assignment, logging hilang, redirect, atau filter bot tak simetris — hasilnya jangan dipakai. **A/A test** memvalidasi platform: kelompok identik seharusnya signifikan sekitar alpha persen. Mengintip nilai p tiap hari lalu berhenti saat signifikan menggelembungkan false positive; solusinya durasi tetap atau ==sequential testing always-valid==. Waspadai juga novelty dan primacy effect, interference yang melanggar SUTVA di produk jejaring dan marketplace — diatasi cluster randomization — serta multiple testing yang dikoreksi Bonferroni atau Benjamini–Hochberg.",
-              "example": "Desain 50/50 untuk 10.000 pengguna tetapi tercatat 5.200 lawan 4.800: chi-square sekitar 16, itu SRM — selidiki pipanya sebelum membahas efek apa pun."
+              "type": "teks",
+              "heading": "Interferensi: perlakuan bocor ke kontrol",
+              "body": "Seperti pupuk yang hanyut ke petak tetangga, **interference** melanggar asumsi unit tak saling memengaruhi (**SUTVA**). Di marketplace, penjual perlakuan merebut pembeli dari penjual kontrol. Obatnya **cluster randomization** per wilayah/kategori, atau desain dua sisi yang sadar interferensi."
             },
             {
-              "heading": "Pendalaman dari video: kebanyakan ide gagal, kepercayaan adalah produknya",
-              "body": "Dari sepuluh resep baru di dapur uji, biasanya hanya satu yang benar-benar enak, jadi catatan dan pengecekan rapi lebih berharga daripada keyakinan juru masaknya. Dua pembicaraan Ron Kohavi menekankan sisi yang jarang dibahas rumus: di Microsoft, Booking, Google, Netflix, sampai Airbnb, hanya sekitar **8–15% eksperimen** yang memperbaiki metrik sasarannya, jadi portofolio tes harus dirancang dengan ekspektasi kegagalan, bukan janji kemenangan. Karena itu platform eksperimen adalah ==jaring pengaman==: pemeriksaan otomatis seperti SRM dan A/A test menjaga agar hasil yang dinyatakan menang benar-benar bisa dipercaya, dan **Twyman's law** mengingatkan bahwa angka yang terlihat luar biasa kemungkinan besar salah. OEC pun dirumuskan sebagai prediktor kausal nilai seumur hidup pengguna, lengkap dengan trade-off eksplisit antara pendapatan dan pengalaman.",
-              "example": "Perubahan dua baris iklan di Bing pernah menaikkan pendapatan sekitar 12% tanpa melanggar guardrail — temuan sebesar itu justru wajib diverifikasi paling ketat sebelum dirayakan."
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'SRM kecil boleh diabaikan asal efeknya signifikan.'",
+              "feedback": "Salah. SRM menandakan assignment/ logging rusak; efek dari eksperimen yang rusak tak bisa dipercaya sebesar apa pun signifikansinya.",
+              "options": [
+                "Benar",
+                "Salah — SRM membatalkan kepercayaan pada hasil",
+                "Benar bila sampel besar",
+                "Salah — SRM hanya soal OEC"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: A/A test sebelum percaya platform",
+              "intro": "Dua kelompok sama-sama kontrol dijalankan seminggu.",
+              "steps": [
+                {
+                  "label": "Harapan",
+                  "body": "Efek ≈ 0 dan nilai p tersebar seragam."
+                },
+                {
+                  "label": "Jika gagal",
+                  "body": "Ada bug assignment/logging; perbaiki platform sebelum A/B sungguhan."
+                }
+              ],
+              "coba": {
+                "prompt": "A/A test menunjukkan 'efek' signifikan berulang. Artinya?",
+                "options": [
+                  "Platform sehat",
+                  "Ada masalah sistematis di assignment/pengukuran",
+                  "Efeknya nyata",
+                  "Sampel terlalu kecil pasti"
+                ],
+                "answerIndex": 1,
+                "feedback": "Tanpa perlakuan, efek signifikan berulang adalah bukti pipa yang rusak."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan persiapan A/B test yang benar.",
+              "feedback": "OEC dan unit ditetapkan sebelum data masuk; SRM dicek sebelum efek dibaca.",
+              "items": [
+                "Tulis hipotesis dan OEC + guardrail",
+                "Tentukan unit randomisasi dan hashing",
+                "Hitung kebutuhan sampel dan durasi",
+                "Jalankan, cek SRM, baru baca efek"
+              ]
             }
           ],
-          "microChecks": [
-            {
-              "afterBlock": 2,
-              "prompt": "Korelasi metrik pra-eksperimen dengan metrik selama eksperimen adalah 0,7. Dengan CUPED, varians yang tersisa kira-kira…",
-              "options": [
-                "30% dari varians semula",
-                "51% dari varians semula",
-                "70% dari varians semula",
-                "93% dari varians semula"
-              ],
-              "answerIndex": 1,
-              "feedback": "Varians sisa = 1 − 0,7² = 0,51. Reduksi varians CUPED sebanding kuadrat korelasi kovariat pra-eksperimen."
-            },
-            {
-              "afterBlock": 3,
-              "prompt": "Analis memeriksa nilai p setiap hari dan menghentikan eksperimen begitu p di bawah 0,05. Masalahnya adalah…",
-              "options": [
-                "Nilai p menjadi terlalu konservatif",
-                "Sampel menjadi terlalu besar untuk dianalisis",
-                "Peluang false positive membengkak jauh di atas 5%",
-                "Efek nyata menjadi tidak mungkin terdeteksi"
-              ],
-              "answerIndex": 2,
-              "feedback": "Peeking dengan aturan berhenti naif menggelembungkan error tipe I; gunakan durasi tetap atau sequential testing always-valid."
-            }
-          ],
+          "microChecks": [],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-001",
+              "ds-eks-002",
+              "ds-eks-003",
+              "ds-eks-004",
+              "ds-eks-005",
+              "ds-eks-011",
+              "ds-eks-022",
+              "ds-eks-023",
+              "ds-eks-024",
+              "ds-eks-025",
+              "ds-eks-028",
+              "ds-eks-029",
+              "ds-eks-033"
+            ]
+          },
           "videoSources": [
             {
               "title": "The ultimate guide to A/B testing | Ronny Kohavi (Airbnb, Microsoft, Amazon)",
@@ -83,106 +217,460 @@
               "durationSec": 2829,
               "concepts": "Bahan wajib A/B test, power dan kebutuhan pengguna, tingkat kegagalan ide 85–92% lintas perusahaan, serta Twyman's law."
             }
+          ]
+        },
+        {
+          "id": "ds-eks-power",
+          "title": "Power, Sample Size & MDE",
+          "goal": "Menghitung berapa pengguna dibutuhkan agar efek yang berarti benar-benar terdeteksi.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Empat besaran yang saling mengunci",
+              "body": "Seperti mendengar bisikan di pasar yang butuh banyak pendengar agar yakin, **power** mengunci empat besaran: ukuran efek, ukuran sampel, signifikansi (α), dan power itu sendiri (1−β). Tetapkan tiga, yang keempat terhitung. **MDE (minimum detectable effect)** adalah efek terkecil yang bisa dideteksi desainmu."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: Cohen d dari selisih menit",
+              "intro": "Selisih rata-rata 4 menit, simpangan baku 20 menit.",
+              "steps": [
+                {
+                  "label": "Effect size",
+                  "body": "d = 4/20 = 0,2 — efek kecil."
+                },
+                {
+                  "label": "Konsekuensi",
+                  "body": "Efek kecil butuh sampel besar, atau reduksi varians seperti CUPED.",
+                  "code": "d = 4/20  # 0.2"
+                }
+              ],
+              "coba": {
+                "prompt": "Selisih 10 menit, simpangan baku 20: d =",
+                "options": [
+                  "0,2",
+                  "0,5",
+                  "2",
+                  "10"
+                ],
+                "answerIndex": 1,
+                "feedback": "10/20 = 0,5, efek sedang."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Geser peluang dasar, lihat sebaran hasil",
+              "visual": {
+                "kind": "slider",
+                "model": "binomial-p",
+                "param": {
+                  "label": "Peluang konversi dasar",
+                  "min": 0.01,
+                  "max": 0.5,
+                  "step": 0.01,
+                  "initial": 0.1
+                },
+                "note": "Konversi dasar kecil = varians relatif besar; efek absolut yang sama lebih sulit dideteksi."
+              },
+              "caption": "Rasakan kenapa metrik langka butuh sampel jauh lebih besar."
+            },
+            {
+              "type": "teks",
+              "heading": "MDE mengecil, sampel meledak kuadratik",
+              "body": "Seperti memperkecil saringan yang menuntut jauh lebih banyak pasir, kebutuhan sampel sebanding **1/MDE²**: MDE separuh berarti sampel empat kali lipat. Karena itu MDE dipilih dari nilai bisnis terkecil yang layak dirilis, bukan sekecil mungkin. Alokasi tak seimbang (90/10) juga mengorbankan power."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: sampel untuk konversi 10% → 11%",
+              "intro": "α=0,05 dua sisi, power 80%, pendekatan normal.",
+              "steps": [
+                {
+                  "label": "Rumus kasar",
+                  "body": "n per kelompok ≈ 2(1,96+0,84)²·p(1−p)/δ²."
+                },
+                {
+                  "label": "Hitung",
+                  "body": "2×7,84×0,09/0,0001 ≈ 14.112 pengguna per kelompok.",
+                  "code": "n = 2*(1.96+0.84)**2*0.09/0.01**2  # 14112"
+                },
+                {
+                  "label": "Baca",
+                  "body": "Efek 1 poin persen pada basis 10% bukan efek kecil bagi sampel."
+                }
+              ],
+              "coba": {
+                "prompt": "MDE diperkecil dari 1 pp menjadi 0,5 pp. Sampel menjadi…",
+                "options": [
+                  "2× lipat",
+                  "4× lipat",
+                  "Tetap",
+                  "Separuh"
+                ],
+                "answerIndex": 1,
+                "feedback": "n ∝ 1/δ², jadi (1/0,5)² = 4 kali lipat."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Eksperimen 3 hari tak signifikan, CI efek −0,2% sampai +1,8%, MDE desain 2%. Kesimpulan jujur?",
+              "feedback": "Belum konklusif: data cocok dengan efek berarti sampai +1,8%. 'Tidak signifikan' bukan 'tidak ada efek'; perpanjang atau terima ketidakpastian.",
+              "options": [
+                "Efek terbukti nol",
+                "Belum konklusif — CI masih memuat efek berarti",
+                "Efek pasti 1,8%",
+                "Power terlalu tinggi"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Rata-rata sampel menenangkan sebaran",
+              "body": "Seperti menimbang sekarung beras lebih stabil daripada sebutir, rata-rata sampel menyebar dengan simpangan baku σ/√n (**standard error**). Menggandakan presisi butuh sampel empat kali lipat. Inilah mesin di balik semua hitungan power: efek harus menonjol di atas derau standard error."
+            },
+            {
+              "type": "visual",
+              "heading": "Geser ukuran sampel, lihat sebaran rata-rata",
+              "visual": {
+                "kind": "slider",
+                "model": "sample-mean",
+                "param": {
+                  "label": "Ukuran sampel n",
+                  "min": 10,
+                  "max": 1000,
+                  "step": 10,
+                  "initial": 100
+                },
+                "note": "n naik 4× → sebaran rata-rata menyempit separuh."
+              },
+              "caption": "Amati penyempitan yang melambat: hasil marjinal sampel menurun."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: durasi dari trafik",
+              "intro": "Butuh 28.224 pengguna total; trafik eligible 4.000/hari.",
+              "steps": [
+                {
+                  "label": "Durasi",
+                  "body": "28.224/4.000 ≈ 7,1 hari → jalankan minimal seminggu penuh (siklus mingguan)."
+                },
+                {
+                  "label": "Jangan",
+                  "body": "Berhenti di hari ke-3 karena 'sudah signifikan' — itu peeking."
+                }
+              ],
+              "coba": {
+                "prompt": "Kenapa durasi dibulatkan ke minggu penuh?",
+                "options": [
+                  "Agar angka cantik",
+                  "Menangkap pola hari kerja vs akhir pekan",
+                  "Power mewajibkan 7 hari",
+                  "SRM hilang setelah seminggu"
+                ],
+                "answerIndex": 1,
+                "feedback": "Perilaku pengguna berirama mingguan; durasi parsial membiaskan estimasi."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Power 80% berarti 80% peluang hipotesis nol benar.'",
+              "feedback": "Salah. Power adalah peluang mendeteksi efek sebesar MDE bila efek itu sungguh ada, bukan peluang H0 benar.",
+              "options": [
+                "Benar",
+                "Salah — power soal deteksi bila efek ada",
+                "Benar bila α=0,05",
+                "Salah — power selalu 95%"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan merancang ukuran sampel.",
+              "feedback": "MDE dari nilai bisnis dulu, baru hitungan sampel dan durasi.",
+              "items": [
+                "Tentukan MDE yang layak dirilis",
+                "Tetapkan α dan power (mis. 0,05 dan 80%)",
+                "Hitung n per kelompok",
+                "Bagi dengan trafik eligible → durasi (minggu penuh)"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eks-power-b1",
+              "topic": "power-definisi",
+              "stem": "Power 80% pada MDE tertentu berarti …",
+              "options": [
+                "Bila efek sebesar MDE sungguh ada, 80% peluang terdeteksi signifikan",
+                "80% pengguna terpengaruh",
+                "Efeknya 80% lebih besar",
+                "α = 20%",
+                "80% peluang H0 benar"
+              ],
+              "key": 0,
+              "explain": "Power = 1−β: peluang menolak H0 saat efek sebesar yang dirancang benar-benar ada.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-power-b2",
+              "topic": "mde-n-hubungan",
+              "stem": "MDE diperkecil menjadi sepertiga. Kebutuhan sampel menjadi kira-kira …",
+              "options": [
+                "6× lipat",
+                "9× lipat",
+                "Tetap",
+                "Sepertiga",
+                "3× lipat"
+              ],
+              "key": 1,
+              "explain": "n sebanding 1/MDE², jadi 3² = 9 kali lipat.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-power-b3",
+              "topic": "standard-error",
+              "stem": "Simpangan baku metrik 20, n=100 per kelompok. Standard error rata-rata satu kelompok adalah …",
+              "options": [
+                "√20",
+                "20",
+                "2",
+                "0,2",
+                "200"
+              ],
+              "key": 2,
+              "explain": "SE = σ/√n = 20/10 = 2.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-power-b4",
+              "topic": "alokasi",
+              "stem": "Alokasi 90/10 dibanding 50/50 pada total sampel sama akan …",
+              "options": [
+                "Menghilangkan SRM",
+                "Menurunkan α",
+                "Menaikkan power",
+                "Menurunkan power karena kelompok kecil mendominasi varians selisih",
+                "Tidak berpengaruh"
+              ],
+              "key": 3,
+              "explain": "Varians selisih didominasi kelompok terkecil; 50/50 memaksimalkan power.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            }
           ],
           "bankRefs": {
             "packId": "ds-eksperimentasi-analitik",
             "qIds": [
-              "ds-eks-001",
-              "ds-eks-002",
-              "ds-eks-003",
-              "ds-eks-004",
-              "ds-eks-005",
               "ds-eks-006",
               "ds-eks-007",
               "ds-eks-008",
               "ds-eks-009",
               "ds-eks-010",
-              "ds-eks-011",
-              "ds-eks-012",
-              "ds-eks-013",
-              "ds-eks-014",
-              "ds-eks-015",
-              "ds-eks-016",
-              "ds-eks-017",
-              "ds-eks-018",
-              "ds-eks-019",
-              "ds-eks-020",
-              "ds-eks-021",
-              "ds-eks-022",
-              "ds-eks-023",
-              "ds-eks-024",
-              "ds-eks-025",
-              "ds-eks-026",
-              "ds-eks-027",
-              "ds-eks-028",
-              "ds-eks-029",
-              "ds-eks-030",
-              "ds-eks-031",
               "ds-eks-032",
-              "ds-eks-033",
-              "ds-eks-034",
               "ds-eks-035",
               "ds-eks-036"
             ]
-          }
-        },
+          },
+          "videoSources": []
+        }
+      ]
+    },
+    {
+      "id": "ds-eks-unit-2",
+      "title": "Metrik Produk",
+      "lessons": [
         {
-          "id": "ds-eks-metrik",
-          "title": "Metrik Produk",
-          "goal": "Membaca metrik produk sebagai alat keputusan: funnel, retensi, ekonomi unit, dan batas antara korelasi atribusi dan bukti kausal.",
+          "id": "ds-eks-metrik-produk",
+          "title": "Metrik Produk: North Star & Guardrail",
+          "goal": "Memilih metrik yang bisa digerakkan dan mencerminkan nilai, bukan angka yang sekadar naik.",
           "blocks": [
             {
-              "heading": "Metrik yang bisa digerakkan, bukan yang sekadar naik",
-              "body": "Menghitung total tamu sejak warung buka selalu naik dan tidak berguna, sedangkan jumlah pelanggan yang kembali minggu ini bisa turun dan memberi tahu pemilik harus berbenah. Bedakan **output metric** — hasil akhir seperti pendapatan atau retensi — dari **input metric** yang bisa digerakkan tim, misalnya aktivasi atau frekuensi pakai. **North Star Metric** dalam praktik adalah satu metrik yang merangkum nilai inti produk; ia konsep praktisi, bukan temuan riset, dan padanan kredibelnya adalah OEC Kohavi. Hindari ==vanity metric== seperti total unduhan sejak peluncuran yang selalu naik dan tak pernah turun: ia tidak bisa membedakan keputusan baik dari buruk. Metrik keputusan harus bisa bergerak dua arah dan terhubung ke tindakan.",
-              "example": "Total unduhan naik terus walau pengguna aktif anjlok; yang layak dipantau adalah pengguna aktif dan retensinya, bukan akumulasi historis."
+              "type": "teks",
+              "heading": "North star: satu bintang penunjuk nilai",
+              "body": "Seperti bintang utara yang menuntun pelaut tanpa menggantikan peta, **north star metric** merangkum nilai inti yang diterima pengguna (mis. malam menginap terpesan, bukan unduhan). Ia harus bisa turun, bisa digerakkan tim, dan berkorelasi dengan keberhasilan jangka panjang. Di bawahnya ada metrik input yang lebih langsung dikendalikan."
             },
             {
-              "heading": "Funnel, kohort, dan retensi",
-              "body": "Seribu orang melihat gerobak, sebagian mampir, lebih sedikit membeli, dan yang masih kembali seminggu kemudian menunjukkan pelanggan setia dari rombongan awal itu. **Funnel** mengukur konversi antar-tahap: 10.000 pengunjung menjadi 2.000 mulai formulir, 500 selesai, 100 membayar — konversi akhir 1%, dan kehilangan absolut terbesar ada di tahap pertama. **Analisis kohort** mengelompokkan pengguna menurut waktu mulai, lalu **retensi** hari ke-7 adalah yang masih aktif dibagi ukuran kohort awal. Kurva retensi sehat meluruh lalu mendatar di atas nol, menandakan inti pengguna yang bertahan. Rasio DAU/MAU mengukur __stickiness__, sedangkan churn adalah pelanggan hilang dibagi pelanggan awal periode.",
-              "example": "Kohort 1.000 pengguna baru dengan 250 aktif di hari ke-7 berarti retensi hari ke-7 sebesar 25% — bandingkan antar-kohort, bukan dengan total pengguna."
+              "type": "visual",
+              "heading": "Metrik contoh: mana yang hidup?",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "pengguna aktif mingguan (ribu)",
+                    "value": 420
+                  },
+                  {
+                    "label": "unduhan total (ribu)",
+                    "value": 980
+                  },
+                  {
+                    "label": "retensi hari-7 (%)",
+                    "value": 25
+                  },
+                  {
+                    "label": "keluhan per 10 rb",
+                    "value": 38
+                  }
+                ]
+              },
+              "caption": "Unduhan total selalu naik (vanity); pengguna aktif dan retensi bisa turun dan memberi tahu harus berbenah."
             },
             {
-              "heading": "Ekonomi unit dan jebakan penyajian angka",
-              "body": "Warung sehat bukan sekadar ramai karena diskon, melainkan biaya menarik pelanggan barunya jauh lebih kecil daripada untung yang ia berikan selama bertahun-tahun. **LTV** adalah nilai pelanggan selama hidupnya: bayar Rp50.000 per bulan, margin kotor 80%, bertahan 20 bulan menghasilkan LTV Rp800.000. **CAC** adalah biaya akuisisi per pelanggan baru; rasio LTV/CAC menilai apakah pertumbuhan sehat. Waspadai trade-off tersembunyi: konversi naik tetapi nilai belanja rata-rata turun bisa membuat pendapatan per pengunjung justru menyusut. Perhatikan juga ==denominator== — klik per sesi bisa naik sementara klik per pengguna turun — dan bedakan perubahan absolut dari relatif: konversi 2,0% ke 2,2% adalah naik 0,2 poin persentase, atau 10% relatif.",
-              "example": "Biaya akuisisi Rp500 juta menghasilkan 5.000 pelanggan: CAC Rp100.000, dan dengan LTV Rp800.000 rasionya 8 banding 1."
+              "type": "contoh",
+              "heading": "Contoh: LTV vs CAC",
+              "intro": "Pelanggan membayar Rp50 ribu/bulan, margin 80%, bertahan rata-rata 12 bulan.",
+              "steps": [
+                {
+                  "label": "LTV",
+                  "body": "50.000 × 0,8 × 12 = Rp480.000."
+                },
+                {
+                  "label": "CAC",
+                  "body": "Biaya akuisisi Rp500 juta menghasilkan 5.000 pelanggan → CAC Rp100.000.",
+                  "code": "ltv = 50000*0.8*12  # 480000\ncac = 500_000_000/5000  # 100000"
+                },
+                {
+                  "label": "Rasio",
+                  "body": "LTV/CAC = 4,8 — sehat di atas patokan umum 3, asal payback-nya masuk akal."
+                }
+              ],
+              "coba": {
+                "prompt": "LTV Rp300 ribu, CAC Rp200 ribu. Rasio dan bacanya?",
+                "options": [
+                  "1,5 — tipis, rawan",
+                  "0,67 — sehat",
+                  "5 — sangat sehat",
+                  "Tak bisa dihitung"
+                ],
+                "answerIndex": 0,
+                "feedback": "300/200 = 1,5; margin tipis untuk biaya lain dan churn tak terduga."
+              }
             },
             {
-              "heading": "Dari atribusi menuju bukti kausal dan jangka panjang",
-              "body": "Pembeli yang datang setelah melihat spanduk belum tentu datang karena spanduk itu, kecuali sebagian kampung sengaja tidak dipasangi spanduk untuk dibandingkan hasilnya. Atribusi **last-click** memberi seluruh kredit ke sentuhan terakhir; itu aturan pembukuan, bukan bukti sebab-akibat. Bukti terkuat bahwa iklan menyebabkan penjualan tambahan adalah eksperimen acak dengan kelompok penahan. Untuk efek jangka panjang yang lambat terlihat, **surrogate index** Netflix memakai perilaku jangka pendek yang terhubung kausal ke hasil akhir, sementara bias lead-day di marketplace menunjukkan hasil awal bisa berlawanan arah dengan hasil akhir. Efek rata-rata nol pun bisa menyembunyikan heterogenitas segmen, dan dashboard yang anjlok semalam tanpa rilis wajib dicek pipanya dulu sebelum disimpulkan perilaku berubah.",
-              "example": "Pengguna baru naik tajam dan pengguna lama turun tajam hingga rata-rata nol: tindak lanjutnya analisis segmen dan keputusan berbeda per segmen, bukan vonis tidak ada efek."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Total unduhan naik terus sementara pengguna aktif anjlok. Metrik mana yang layak jadi north star?",
+              "feedback": "Pengguna aktif (atau nilai yang mereka terima): bisa turun dan mencerminkan nilai nyata. Unduhan total adalah vanity metric.",
+              "options": [
+                "Total unduhan",
+                "Pengguna aktif yang menerima nilai inti",
+                "Jumlah fitur dirilis",
+                "Pengikut media sosial"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Pendalaman dari video: metrik, algoritma, dan siapa boleh memutuskan",
-              "body": "Di dapur besar, siapa pun boleh mengusulkan menu baru asal resep dan cara menilainya jelas, tetapi keputusan tetap menunggu pelanggan mencicipinya cukup lama. Caitlin Smallwood dari Netflix menunjukkan kenapa eksperimen adalah penentu akhir: model rekomendasi bisa menang secara offline, tetapi hanya perbandingan acak yang membuktikan perubahan perilaku benar-benar disebabkan perubahan kita, bukan kejadian luar — dan karena model bisnis Netflix melekat pada retensi bulanan, tesnya berjalan sekitar tiga bulan, bukan hitungan hari. Lukas Vermeer dari Booking.com melengkapi sisi organisasinya: ==demokratisasi eksperimen== berarti infrastruktur terpusat yang sama untuk semua orang justru mendesentralkan keputusan, asalkan hipotesisnya eksplisit — observasi, dugaan mekanisme, dan cara validasinya — bukan sekadar mengganti warna tombol mengejar angka.",
-              "example": "Di Booking, copywriter bisa menguji idenya sendiri sebelum makan siang tanpa izin atasan, karena platform, metrik, dan pagar pengamannya sudah terstandar untuk semua."
+              "type": "teks",
+              "heading": "Guardrail: batas yang tak boleh dibayar",
+              "body": "Seperti pagar pembatas jalan yang tak dinegosiasikan demi kecepatan, **guardrail metrics** — performa, keluhan, pendapatan, kepercayaan — menjaga kemenangan OEC tak dibeli dengan kerusakan lain. Ambangnya ditetapkan sebelum eksperimen. Guardrail dilanggar berarti tahan, sebagus apa pun OEC-nya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: tradeoff pendapatan vs retensi",
+              "intro": "Iklan lebih agresif: pendapatan per pengguna +3%, retensi hari-28 −2%.",
+              "steps": [
+                {
+                  "label": "Jangka pendek",
+                  "body": "Pendapatan naik hari ini."
+                },
+                {
+                  "label": "Jangka panjang",
+                  "body": "Basis pengguna menyusut; LTV total bisa turun."
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "Uji lebih lama / holdout jangka panjang sebelum rilis penuh."
+                }
+              ],
+              "coba": {
+                "prompt": "Surrogate index berguna untuk…",
+                "options": [
+                  "Mengganti eksperimen selamanya",
+                  "Memperkirakan efek jangka panjang dari sinyal jangka pendek yang tervalidasi",
+                  "Menghapus guardrail",
+                  "Menghitung CAC"
+                ],
+                "answerIndex": 1,
+                "feedback": "Surrogate memprediksi hasil jauh dari metrik dekat, dengan asumsi yang harus divalidasi."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Input vs output: gerakkan yang bisa dikendalikan",
+              "body": "Seperti petani yang mengendalikan pupuk dan air, bukan panen secara langsung, tim menggerakkan **input metric** (kualitas pencarian, kecepatan muat) untuk mengangkat **output metric** (retensi, pendapatan). Dashboard yang baik memisahkan keduanya dan memeriksa anomali data sebelum menyalahkan produk."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Metrik yang selalu naik adalah metrik terbaik karena menunjukkan pertumbuhan.'",
+              "feedback": "Salah. Metrik kumulatif selalu naik walau produk memburuk; itu vanity metric yang tak bisa memberi peringatan.",
+              "options": [
+                "Benar",
+                "Salah — itu vanity metric",
+                "Benar untuk startup awal",
+                "Salah — metrik harus selalu turun"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: atribusi bukan bukti kausal",
+              "intro": "Pembeli datang setelah melihat spanduk; last-click memberi spanduk kredit penuh.",
+              "steps": [
+                {
+                  "label": "Masalah",
+                  "body": "Ia mungkin memang akan membeli; atribusi membagi kredit, bukan membuktikan sebab."
+                },
+                {
+                  "label": "Bukti",
+                  "body": "Sebagian wilayah sengaja tak dipasangi spanduk (eksperimen) untuk mengukur kenaikan sungguhan."
+                }
+              ],
+              "coba": {
+                "prompt": "Cara mengukur efek kausal kanal iklan yang paling meyakinkan?",
+                "options": [
+                  "Last-click",
+                  "Geo-experiment / holdout acak",
+                  "Survei pembeli saja",
+                  "Korelasi belanja dan penjualan"
+                ],
+                "answerIndex": 1,
+                "feedback": "Holdout acak memberi pembanding kontrafaktual yang atribusi tak punya."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan menyusun sistem metrik produk.",
+              "feedback": "Nilai inti dulu, lalu input yang menggerakkannya, guardrail menjaganya.",
+              "items": [
+                "Definisikan nilai inti pengguna",
+                "Pilih north star yang bisa turun",
+                "Petakan metrik input penggeraknya",
+                "Tetapkan guardrail dan ambangnya"
+              ]
             }
           ],
-          "microChecks": [
-            {
-              "afterBlock": 1,
-              "prompt": "Funnel: 10.000 pengunjung, 2.000 mulai formulir, 500 menyelesaikan, 100 membayar. Konversi keseluruhan dan tahap kehilangan absolut terbesar adalah…",
-              "options": [
-                "1%, tahap pengunjung ke mulai formulir",
-                "5%, tahap mulai ke selesai formulir",
-                "1%, tahap selesai ke membayar",
-                "20%, tahap pengunjung ke mulai formulir"
-              ],
-              "answerIndex": 0,
-              "feedback": "100 dari 10.000 adalah 1%, dan 8.000 pengguna hilang di tahap pertama — kehilangan absolut terbesar walau persentase tahap lain tampak lebih dramatis."
-            },
-            {
-              "afterBlock": 3,
-              "prompt": "Untuk membuktikan iklan benar-benar menyebabkan penjualan tambahan, bukti terkuat adalah…",
-              "options": [
-                "Model atribusi last-click yang rapi",
-                "Eksperimen acak dengan kelompok penahan (holdout)",
-                "Korelasi belanja iklan dan penjualan mingguan",
-                "Survei pelanggan yang mengaku melihat iklan"
-              ],
-              "answerIndex": 1,
-              "feedback": "Atribusi membagi kredit, bukan membuktikan kausalitas; randomisasi dengan holdout memisahkan efek iklan dari faktor lain."
-            }
-          ],
+          "microChecks": [],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-037",
+              "ds-eks-038",
+              "ds-eks-045",
+              "ds-eks-046",
+              "ds-eks-047",
+              "ds-eks-049",
+              "ds-eks-050",
+              "ds-eks-051",
+              "ds-eks-052",
+              "ds-eks-054",
+              "ds-eks-055",
+              "ds-eks-056",
+              "ds-eks-060"
+            ]
+          },
           "videoSources": [
             {
               "title": "Netflix: A confluence of metrics, algorithms, and experimentation",
@@ -198,36 +686,708 @@
               "durationSec": 1592,
               "concepts": "Demokratisasi eksperimen Booking.com: infrastruktur terpusat, keputusan terdesentralisasi, dan hipotesis eksplisit menggantikan optimasi angka semata."
             }
+          ]
+        },
+        {
+          "id": "ds-eks-funnel-cohort",
+          "title": "Funnel, Cohort & Retensi",
+          "goal": "Membaca di mana pengguna hilang dan apakah rombongan baru bertahan lebih baik dari sebelumnya.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Funnel: di tahap mana orang hilang",
+              "body": "Seperti seribu orang melihat gerobak dan hanya sebagian membeli, **funnel** mengukur konversi antar-tahap berurutan. Drop terbesar — dalam jumlah orang, bukan hanya persen — adalah tuas perbaikan pertama. Penyebut tiap tahap harus jelas: dari tahap sebelumnya atau dari awal."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: hitung funnel pendaftaran",
+              "intro": "10.000 pengunjung → 40% mulai daftar → 25% dari yang mulai selesai.",
+              "steps": [
+                {
+                  "label": "Mulai",
+                  "body": "10.000 × 0,40 = 4.000."
+                },
+                {
+                  "label": "Selesai",
+                  "body": "4.000 × 0,25 = 1.000; konversi keseluruhan 10%.",
+                  "code": "selesai = 10000*0.40*0.25  # 1000"
+                },
+                {
+                  "label": "Drop",
+                  "body": "Hilang terbesar: 6.000 di tahap pertama."
+                }
+              ],
+              "coba": {
+                "prompt": "Tahap A→B 90%, B→C 10% dari 10.000 awal. Yang hilang di B→C?",
+                "options": [
+                  "1.000",
+                  "8.100",
+                  "900",
+                  "100"
+                ],
+                "answerIndex": 1,
+                "feedback": "Yang sampai B = 9.000; hilang 90%-nya = 8.100 orang."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Funnel contoh (pengguna per tahap)",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "melihat halaman",
+                    "value": 10000
+                  },
+                  {
+                    "label": "mulai daftar",
+                    "value": 4000
+                  },
+                  {
+                    "label": "verifikasi email",
+                    "value": 1800
+                  },
+                  {
+                    "label": "transaksi pertama",
+                    "value": 1000
+                  }
+                ],
+                "unit": "pengguna"
+              },
+              "caption": "Drop absolut terbesar di langkah pertama; drop relatif terparah di verifikasi email."
+            },
+            {
+              "type": "teks",
+              "heading": "Cohort: rombongan yang mulai bersama",
+              "body": "Seperti membandingkan rombongan siswa angkatan berbeda, **cohort** mengelompokkan pengguna menurut waktu mulai lalu mengikuti retensinya. Ini memisahkan perbaikan produk sungguhan dari campuran pengguna lama-baru. **Retensi hari ke-7** 25% berarti seperempat kohort masih aktif seminggu kemudian."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: retensi kohort",
+              "intro": "Kohort 1.000 pengguna baru; 250 aktif di hari ke-7, 180 di hari ke-28.",
+              "steps": [
+                {
+                  "label": "Hari-7",
+                  "body": "250/1.000 = 25%."
+                },
+                {
+                  "label": "Hari-28",
+                  "body": "180/1.000 = 18%; kurva melandai — inti pengguna setia terbentuk.",
+                  "code": "ret7 = 250/1000  # 0.25"
+                }
+              ],
+              "coba": {
+                "prompt": "Kohort berikutnya 2.000 pengguna, 600 aktif hari-7. Retensinya…",
+                "options": [
+                  "30% — membaik dari 25%",
+                  "Turun karena penyebut besar",
+                  "Tetap 25%",
+                  "Tak bisa dibandingkan"
+                ],
+                "answerIndex": 0,
+                "feedback": "600/2.000 = 30%, lebih baik walau kohortnya lebih besar."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Retensi keseluruhan naik, tapi retensi tiap kohort datar. Penjelasan yang mungkin?",
+              "feedback": "Campuran bergeser ke kohort lama yang memang lebih setia (efek komposisi/Simpson). Bandingkan antar-kohort seumur.",
+              "options": [
+                "Produk pasti membaik",
+                "Efek komposisi: proporsi pengguna lama yang setia membesar",
+                "Data pasti rusak",
+                "Churn jadi negatif"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Stickiness dan churn: seberapa sering kembali",
+              "body": "Seperti warung langganan yang didatangi hampir tiap hari, **DAU/MAU** mengukur kekentalan kebiasaan: 20% berarti pengguna bulanan aktif rata-rata 6 hari sebulan. **Churn** adalah kebalikannya — yang berhenti dalam periode. Keduanya harus dibaca per kohort/segmen, bukan rata-rata global saja."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: churn bulanan",
+              "intro": "Awal bulan 5.000 pelanggan; 250 berhenti selama bulan itu.",
+              "steps": [
+                {
+                  "label": "Churn",
+                  "body": "250/5.000 = 5% per bulan."
+                },
+                {
+                  "label": "Implikasi",
+                  "body": "Umur pelanggan rata-rata kasar ≈ 1/0,05 = 20 bulan."
+                }
+              ],
+              "coba": {
+                "prompt": "DAU 30 ribu, MAU 100 ribu. Stickiness-nya?",
+                "options": [
+                  "3%",
+                  "30%",
+                  "70%",
+                  "130%"
+                ],
+                "answerIndex": 1,
+                "feedback": "30/100 = 30%, sekitar 9 hari aktif per bulan."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Konversi funnel naik 2% selalu berarti 2 poin persen.'",
+              "feedback": "Salah. Bedakan perubahan relatif dan absolut: 10% → 10,2% adalah naik 2% relatif, hanya 0,2 poin persen.",
+              "options": [
+                "Benar",
+                "Salah — relatif vs poin persen berbeda",
+                "Benar bila penyebut tetap",
+                "Salah — persen tak dipakai di funnel"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan menganalisis funnel yang bocor.",
+              "feedback": "Ukur tiap tahap dengan penyebut jelas, serang drop absolut terbesar, uji perbaikannya.",
+              "items": [
+                "Definisikan tahap dan penyebutnya",
+                "Hitung konversi dan drop absolut tiap tahap",
+                "Segmentasikan drop terbesar",
+                "Uji perbaikan lewat eksperimen"
+              ]
+            }
           ],
+          "microChecks": [],
           "bankRefs": {
             "packId": "ds-eksperimentasi-analitik",
             "qIds": [
-              "ds-eks-037",
-              "ds-eks-038",
+              "ds-eks-031",
               "ds-eks-039",
               "ds-eks-040",
               "ds-eks-041",
               "ds-eks-042",
               "ds-eks-043",
               "ds-eks-044",
-              "ds-eks-045",
-              "ds-eks-046",
-              "ds-eks-047",
               "ds-eks-048",
-              "ds-eks-049",
-              "ds-eks-050",
-              "ds-eks-051",
-              "ds-eks-052",
               "ds-eks-053",
-              "ds-eks-054",
-              "ds-eks-055",
-              "ds-eks-056",
               "ds-eks-057",
               "ds-eks-058",
-              "ds-eks-059",
-              "ds-eks-060"
+              "ds-eks-059"
             ]
-          }
+          },
+          "videoSources": []
+        }
+      ]
+    },
+    {
+      "id": "ds-eks-unit-3",
+      "title": "Lanjutan & Jebakan",
+      "lessons": [
+        {
+          "id": "ds-eks-cuped",
+          "title": "CUPED: Reduksi Varians",
+          "goal": "Memakai perilaku sebelum eksperimen untuk mendengar efek kecil tanpa menambah pengguna.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Bandingkan orang yang sama, sebelum dan sesudah",
+              "body": "Seperti membandingkan suara orang yang sama sebelum dan sesudah, **CUPED** memakai kovariat pra-eksperimen yang berkorelasi dengan metrik hasil untuk membuang varians yang sudah bisa dijelaskan. Metrik disesuaikan: Y − θ(X − E[X]). Rata-rata tak berubah, sebaran menyempit, power naik tanpa pengguna tambahan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: korelasi 0,7 menghemat apa",
+              "intro": "Korelasi metrik pra-eksperimen dengan metrik selama eksperimen ρ=0,7.",
+              "steps": [
+                {
+                  "label": "Varians sisa",
+                  "body": "1 − ρ² = 1 − 0,49 = 0,51."
+                },
+                {
+                  "label": "Artinya",
+                  "body": "Varians tinggal 51%; kebutuhan sampel kira-kira separuh.",
+                  "code": "sisa = 1 - 0.7**2  # 0.51"
+                }
+              ],
+              "coba": {
+                "prompt": "ρ = 0,8, varians tersisa…",
+                "options": [
+                  "20%",
+                  "36%",
+                  "64%",
+                  "80%"
+                ],
+                "answerIndex": 1,
+                "feedback": "1 − 0,64 = 0,36."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Varians sebelum vs sesudah CUPED (ρ=0,7)",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "sebelum CUPED",
+                    "value": 100
+                  },
+                  {
+                    "label": "sesudah CUPED",
+                    "value": 51
+                  }
+                ],
+                "unit": "% varians semula"
+              },
+              "caption": "Reduksi sebanding ρ²; kovariat lemah memberi penghematan kecil."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kovariat CUPED diambil dari perilaku selama eksperimen yang ikut berubah karena perlakuan. Masalahnya?",
+              "feedback": "Kovariat terpengaruh treatment membiaskan estimasi efek. Kovariat wajib pra-eksperimen, tak tersentuh perlakuan.",
+              "options": [
+                "Power jadi terlalu besar",
+                "Bias: kovariat ikut menelan efek perlakuan",
+                "SRM muncul",
+                "θ jadi nol"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Memilih kovariat yang sah dan kuat",
+              "body": "Seperti memilih foto 'sebelum' yang diambil sebelum perawatan dimulai, kovariat CUPED harus **pra-eksperimen** dan berkorelasi tinggi: metrik yang sama pada periode sebelumnya biasanya terkuat. Pengguna baru tanpa riwayat diberi nilai rata-rata (θ tak menggeser mereka). θ diestimasi dari data gabungan kedua kelompok."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: θ dan penyesuaian satu pengguna",
+              "intro": "θ=0,6; pengguna ini X pra = 10, rata-rata X = 6, hasil Y = 12.",
+              "steps": [
+                {
+                  "label": "Sesuaikan",
+                  "body": "Y' = 12 − 0,6×(10−6) = 12 − 2,4 = 9,6."
+                },
+                {
+                  "label": "Baca",
+                  "body": "Sebagian 'kehebatan' pengguna ini sudah terjelaskan riwayatnya; sisanya sinyal yang lebih bersih.",
+                  "code": "y_adj = 12 - 0.6*(10-6)  # 9.6"
+                }
+              ],
+              "coba": {
+                "prompt": "Pengguna dengan X tepat rata-rata: penyesuaiannya…",
+                "options": [
+                  "Maksimum",
+                  "Nol — Y' = Y",
+                  "Negatif selalu",
+                  "Tak terdefinisi"
+                ],
+                "answerIndex": 1,
+                "feedback": "X − E[X] = 0, jadi tak ada koreksi."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'CUPED mengubah rata-rata efek yang diestimasi agar lebih besar.'",
+              "feedback": "Salah. CUPED tak mengubah ekspektasi estimasi; ia menyempitkan varians sehingga CI lebih sempit dan power naik.",
+              "options": [
+                "Benar",
+                "Salah — rata-rata tetap, varians menyempit",
+                "Benar bila ρ tinggi",
+                "Salah — CUPED hanya untuk SRM"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Kapan CUPED tak menolong banyak",
+              "body": "Seperti foto sebelum yang buram tak membantu menilai perubahan, CUPED lemah bila **korelasi pra–selama** rendah: metrik langka, pengguna kebanyakan baru, atau perilaku berubah cepat. Alternatifnya stratifikasi, triggered analysis yang benar, atau sampel lebih besar. Tetap laporkan hasil tanpa CUPED sebagai cek kewarasan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: rencanakan penghematan",
+              "intro": "Kebutuhan sampel tanpa CUPED 20.000; ρ historis 0,6.",
+              "steps": [
+                {
+                  "label": "Faktor",
+                  "body": "1 − 0,36 = 0,64."
+                },
+                {
+                  "label": "Sampel baru",
+                  "body": "≈ 12.800 pengguna untuk power yang sama."
+                }
+              ],
+              "coba": {
+                "prompt": "ρ historis ternyata 0,2. Penghematan sampel kira-kira…",
+                "options": [
+                  "4%",
+                  "20%",
+                  "40%",
+                  "64%"
+                ],
+                "answerIndex": 0,
+                "feedback": "ρ² = 0,04, hanya 4% varians terbuang."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan menerapkan CUPED yang sah.",
+              "feedback": "Kovariat pra-eksperimen, θ dari data gabungan, analisis pada metrik tersesuaikan.",
+              "items": [
+                "Pilih kovariat pra-eksperimen berkorelasi tinggi",
+                "Estimasi θ dari kedua kelompok gabungan",
+                "Hitung metrik tersesuaikan Y − θ(X − E[X])",
+                "Uji selisih rata-rata metrik tersesuaikan"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eks-cuped-b1",
+              "topic": "cuped-reduksi-varians-hitung",
+              "stem": "Korelasi kovariat pra-eksperimen dengan hasil ρ=0,6. Varians tersisa setelah CUPED kira-kira …",
+              "options": [
+                "36%",
+                "60%",
+                "16%",
+                "40%",
+                "64%"
+              ],
+              "key": 4,
+              "explain": "1 − 0,6² = 0,64, jadi 64% varians semula.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b2",
+              "topic": "cuped-kovariat",
+              "stem": "Syarat utama kovariat CUPED adalah …",
+              "options": [
+                "Pra-eksperimen dan tidak terpengaruh perlakuan",
+                "Berkategori biner",
+                "Sama untuk semua pengguna",
+                "Berkorelasi nol dengan hasil",
+                "Diukur selama eksperimen"
+              ],
+              "key": 0,
+              "explain": "Kovariat yang tersentuh treatment membiaskan efek; ia harus mendahului randomisasi.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b3",
+              "topic": "cuped-theta",
+              "stem": "θ pada CUPED diestimasi dari …",
+              "options": [
+                "Kelompok perlakuan saja",
+                "Kedua kelompok gabungan (kovarians X,Y dibagi varians X)",
+                "Kelompok kontrol saja selalu",
+                "Nilai p",
+                "Ukuran sampel"
+              ],
+              "key": 1,
+              "explain": "θ = Cov(X,Y)/Var(X) pada data gabungan; X pra-eksperimen sehingga aman.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b4",
+              "topic": "cuped-power",
+              "stem": "Manfaat utama CUPED adalah …",
+              "options": [
+                "OEC tak diperlukan",
+                "Efek terlihat lebih besar",
+                "Power naik / sampel hemat pada α yang sama",
+                "SRM hilang",
+                "Peeking jadi aman"
+              ],
+              "key": 2,
+              "explain": "Varians menyempit tanpa mengubah ekspektasi efek.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b5",
+              "topic": "cuped-pengguna-baru",
+              "stem": "Pengguna baru tanpa riwayat pra-eksperimen dalam CUPED biasanya …",
+              "options": [
+                "Masuk kelompok kontrol",
+                "Membatalkan eksperimen",
+                "Dibuang dari analisis",
+                "Diberi X = rata-rata sehingga tak terkoreksi",
+                "Diberi X = nilai maksimum"
+              ],
+              "key": 3,
+              "explain": "Imputasi rata-rata membuat koreksinya nol; mereka tetap menyumbang data.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b6",
+              "topic": "cuped-lemah",
+              "stem": "CUPED memberi penghematan kecil bila …",
+              "options": [
+                "Sampel besar",
+                "α = 0,05",
+                "Metriknya kontinu",
+                "Ada guardrail",
+                "Korelasi pra–selama rendah"
+              ],
+              "key": 4,
+              "explain": "Reduksi sebanding ρ²; ρ kecil berarti hampir tak ada varians terbuang.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b7",
+              "topic": "cuped-bias",
+              "stem": "Memakai kovariat yang dipengaruhi perlakuan dalam CUPED akan …",
+              "options": [
+                "Membiaskan estimasi efek, bisa menelan sebagian efek sungguhan",
+                "Menghilangkan varians seluruhnya",
+                "Menjadikan SRM nol",
+                "Tidak berpengaruh apa pun",
+                "Menaikkan power secara sah"
+              ],
+              "key": 0,
+              "explain": "Menyesuaikan variabel pasca-perlakuan mengendalikan sebagian jalur efek itu sendiri.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b8",
+              "topic": "cuped-hitung",
+              "stem": "θ=0,5, X=8, rata-rata X=4, Y=10. Metrik tersesuaikan Y' adalah …",
+              "options": [
+                "12",
+                "8",
+                "10",
+                "6",
+                "14"
+              ],
+              "key": 1,
+              "explain": "Y' = 10 − 0,5×(8−4) = 8.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            },
+            {
+              "id": "ds-eks-cuped-b9",
+              "topic": "cuped-vs-sampel",
+              "stem": "ρ=0,7 memberi varians sisa 51%. Untuk power sama, sampel yang dibutuhkan kira-kira …",
+              "options": [
+                "Turun 7%",
+                "Tetap",
+                "Separuh dari semula",
+                "Seperempat",
+                "Dua kali lipat"
+              ],
+              "key": 2,
+              "explain": "Kebutuhan sampel sebanding varians, jadi ≈51% dari semula.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-014",
+              "ds-eks-015",
+              "ds-eks-016"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-eks-pitfalls",
+          "title": "Jebakan Eksperimen: Peeking, Multiple Testing & Novelty",
+          "goal": "Kenali cara hasil eksperimen menipu: berhenti saat bagus, menguji segalanya, dan efek sesaat.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Peeking: berhenti saat angka terlihat bagus",
+              "body": "Seperti timbangan warung yang berhenti ditimbang saat untung terlihat besar, memeriksa nilai p tiap hari dan berhenti begitu p<0,05 (**peeking**) menggelembungkan false positive jauh di atas 5%. Obatnya durasi tetap yang direncanakan, atau **sequential testing** always-valid yang memang dirancang untuk dilihat berkali-kali."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: peluang false positive membengkak",
+              "intro": "Menguji 20 metrik tak berkorelasi pada α=0,05 padahal semua efek nol.",
+              "steps": [
+                {
+                  "label": "Peluang minimal satu 'signifikan'",
+                  "body": "1 − 0,95²⁰ ≈ 64%."
+                },
+                {
+                  "label": "Baca",
+                  "body": "Mayoritas 'temuan' semacam itu palsu.",
+                  "code": "p = 1 - 0.95**20  # 0.642"
+                }
+              ],
+              "coba": {
+                "prompt": "Menguji 1 metrik yang direncanakan di muka pada α=0,05: false positive…",
+                "options": [
+                  "64%",
+                  "5%",
+                  "50%",
+                  "0%"
+                ],
+                "answerIndex": 1,
+                "feedback": "Satu uji terencana menjaga α pada 5%."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Berhenti lebih awal karena sudah signifikan menghemat waktu tanpa biaya statistik.'",
+              "feedback": "Salah. Aturan berhenti naif menaikkan error tipe I; penghematan itu dibayar temuan palsu.",
+              "options": [
+                "Benar",
+                "Salah — false positive membengkak",
+                "Benar bila efeknya besar",
+                "Salah — hanya soal SRM"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Multiple comparison: banyak uji, banyak jebakan",
+              "body": "Seperti memancing di dua puluh kolam dan membanggakan satu tangkapan, menguji banyak metrik/segmen tanpa koreksi memanen kebetulan. **Bonferroni** membagi α dengan jumlah uji (konservatif); **FDR Benjamini–Hochberg** mengendalikan proporsi temuan palsu di antara yang dinyatakan signifikan. Metrik utama tetap satu OEC."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: Bonferroni untuk 20 uji",
+              "intro": "α keluarga 0,05, 20 metrik diuji.",
+              "steps": [
+                {
+                  "label": "Ambang per uji",
+                  "body": "0,05/20 = 0,0025."
+                },
+                {
+                  "label": "Baca",
+                  "body": "p=0,01 yang 'signifikan' biasa tak lagi lolos.",
+                  "code": "alpha_bonf = 0.05/20  # 0.0025"
+                }
+              ],
+              "coba": {
+                "prompt": "FDR lebih longgar dari Bonferroni karena…",
+                "options": [
+                  "Mengabaikan semua uji",
+                  "Mengendalikan proporsi palsu di antara temuan, bukan peluang satu pun palsu",
+                  "Memakai α=0,5",
+                  "Hanya untuk satu metrik"
+                ],
+                "answerIndex": 1,
+                "feedback": "FDR menoleransi sebagian kecil temuan palsu demi power lebih besar."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Tiga jebakan, tiga obat",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Jebakan",
+                  "points": [
+                    "Peeking: berhenti saat p<0,05",
+                    "Multiple testing: panen kebetulan",
+                    "Novelty: efek sesaat karena baru"
+                  ]
+                },
+                "right": {
+                  "title": "Obat",
+                  "points": [
+                    "Durasi tetap / sequential always-valid",
+                    "OEC tunggal + koreksi Bonferroni/FDR",
+                    "Jalankan cukup lama, cek tren efek harian"
+                  ]
+                }
+              },
+              "caption": "Ketiganya membuat hasil terlihat lebih baik daripada kenyataan jangka panjang."
+            },
+            {
+              "type": "teks",
+              "heading": "Novelty & primacy: efek yang berubah seiring waktu",
+              "body": "Seperti menu baru yang ramai karena penasaran lalu sepi lagi, **novelty effect** menggelembungkan efek awal; **primacy effect** sebaliknya, pengguna lama terganggu perubahan lalu beradaptasi. Jalankan eksperimen cukup lama dan periksa tren efek per hari/kohort sebelum memutuskan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: baca tren efek",
+              "intro": "Efek minggu-1 +4%, minggu-2 +1,5%, minggu-3 +0,3% dan stabil.",
+              "steps": [
+                {
+                  "label": "Pola",
+                  "body": "Meluruh menuju nol: novelty, bukan perbaikan permanen."
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "Jangan rilis atas dasar minggu pertama; nilai efek stabilnya."
+                }
+              ],
+              "coba": {
+                "prompt": "Efek awal negatif lalu membaik dan stabil positif. Itu pola…",
+                "options": [
+                  "Novelty",
+                  "Primacy / adaptasi pengguna",
+                  "SRM",
+                  "Peeking"
+                ],
+                "answerIndex": 1,
+                "feedback": "Pengguna terganggu perubahan lalu belajar; efek stabilnya yang dinilai."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Hasil eksperimen 'terlalu bagus': efek +12% padahal perubahan dua baris teks. Sikap pertama menurut Twyman's law?",
+              "feedback": "Curigai dulu: angka yang mengejutkan biasanya salah — cek SRM, logging, dan segmentasi sebelum merayakan.",
+              "options": [
+                "Langsung rilis ke semua",
+                "Curigai dan audit validitasnya dulu",
+                "Naikkan α agar makin signifikan",
+                "Sembunyikan dari tim"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan audit hasil eksperimen yang mencurigakan.",
+              "feedback": "Validitas assignment dan data dicek sebelum efek ditafsirkan.",
+              "items": [
+                "Cek SRM dan konsistensi assignment",
+                "Periksa logging dan definisi metrik",
+                "Lihat tren efek harian (novelty/primacy)",
+                "Baru tafsirkan efek dan CI-nya"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-eks-pit-b1",
+              "topic": "multiple-testing-hitung",
+              "stem": "20 uji independen pada α=0,05, semua efek sebenarnya nol. Peluang minimal satu hasil 'signifikan' kira-kira …",
+              "options": [
+                "1%",
+                "5%",
+                "20%",
+                "64%",
+                "95%"
+              ],
+              "key": 3,
+              "explain": "1 − 0,95²⁰ ≈ 0,64.",
+              "source": "Kohavi, Tang & Xu (2020), Trustworthy Online Controlled Experiments"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-012",
+              "ds-eks-013",
+              "ds-eks-017",
+              "ds-eks-018",
+              "ds-eks-019",
+              "ds-eks-020",
+              "ds-eks-021",
+              "ds-eks-026",
+              "ds-eks-027",
+              "ds-eks-030",
+              "ds-eks-034"
+            ]
+          },
+          "videoSources": []
         }
       ]
     }

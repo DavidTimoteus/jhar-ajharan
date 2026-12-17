@@ -5,83 +5,205 @@
   "desc": "Kenapa Spark lahir dari kelemahan MapReduce, cara RDD dan DataFrame memproses data raksasa, fondasi cloud yang aman dan hemat, serta SQL untuk menggabung dan meranking data.",
   "icon": "☁️",
   "color": "#2d7ff9",
-  "version": 1,
+  "version": 2,
   "units": [
     {
-      "id": "ds-big-data-unit-1",
-      "title": "Big Data, Spark & Cloud",
+      "id": "ds-big-data-unit-spark",
+      "title": "Spark & Hadoop",
       "lessons": [
         {
-          "id": "ds-bd-spark",
-          "title": "Apache Spark & Fondasi Big Data",
-          "goal": "Menjelaskan kenapa Spark lahir, cara RDD dan DataFrame bekerja, biaya shuffle, serta ekosistem streaming dan lakehouse di sekitarnya.",
+          "id": "ds-bd-spark-dasar",
+          "title": "Spark Dasar: RDD, Lazy, Lineage",
+          "goal": "Menjelaskan kenapa Spark lahir, beda transformasi dan action, serta cara lineage memulihkan partisi yang hilang.",
           "blocks": [
             {
-              "heading": "Kenapa Spark lahir: kelemahan MapReduce",
-              "body": "Memasak rendang lima puluh putaran tetapi tiap putaran harus menyimpan panci ke gudang jauh lalu mengambilnya lagi, padahal bisa tetap di dapur. MapReduce memecah kerja menjadi map, shuffle-sort, lalu reduce, dan sistem menangani kegagalan serta penjadwalan. Kelemahannya muncul pada algoritma **iteratif** seperti k-means dan PageRank: hasil antara tiap putaran harus ditulis ke HDFS beserta replikasinya lalu dibaca lagi. HDFS sendiri memecah file menjadi blok besar yang direplikasi ke banyak DataNode, dengan NameNode menyimpan metadata, dan task dijadwalkan dekat data karena ==memindahkan komputasi lebih murah daripada memindahkan data==. YARN memisahkan manajemen sumber daya dari model pemrograman, dan Hive memberi SQL di atas file lake.",
-              "example": "K-means 50 putaran di MapReduce berarti 50 kali tulis-baca disk; di Spark dataset di-cache di memori dan dipakai ulang."
+              "type": "teks",
+              "heading": "Kenapa Spark lahir",
+              "body": "Memasak rendang lima puluh putaran tetapi tiap putaran harus menyimpan panci ke gudang jauh lalu mengambilnya lagi, padahal bisa tetap di dapur. Itulah kelemahan **MapReduce**: hasil antara tiap iterasi ditulis ke disk terdistribusi lalu dibaca lagi. **Apache Spark** menyimpan data antara di **memori** cluster (tumpah ke disk bila RAM kurang), sehingga algoritma iteratif seperti k-means dan gradient descent jauh lebih cepat."
             },
             {
-              "heading": "RDD, lineage, dan lazy evaluation",
-              "body": "Resep arisan dicatat urutannya, masakan baru benar-benar dimasak saat tamu memesan, dan porsi yang tumpah bisa dibuat ulang mengikuti catatan resep itu. **RDD** adalah koleksi terpartisi yang immutable dan pulih bukan lewat replikasi, melainkan **lineage**: silsilah transformasinya dicatat sehingga partisi yang hilang dihitung ulang. Transformasi seperti map dan filter bersifat ==lazy==, hanya membangun rencana; action seperti count dan collect yang memicu eksekusi. Partisi adalah satuan paralelisme sekaligus pemulihan. Biaya termahal adalah **shuffle**, pemindahan data antar node: reduceByKey menggabungkan dulu di sisi map sehingga jauh lebih hemat daripada groupByKey. Cache, broadcast variable untuk tabel lookup kecil, dan accumulator untuk penghitung melengkapi perangkatnya, dengan driver mengoordinasikan executor di node pekerja.",
-              "example": "Menulis sepuluh transformasi belum menjalankan apa pun; Spark baru bekerja saat action dipanggil, dan bisa mengoptimasi seluruh rencana."
+              "type": "contoh",
+              "heading": "Contoh: word count dengan RDD",
+              "steps": [
+                {
+                  "label": "Buat RDD dari teks",
+                  "body": "**parallelize** memecah list jadi partisi-partisi di banyak node. Belum ada komputasi berat yang jalan.",
+                  "code": "rdd = spark.sparkContext.parallelize([\"kucing makan ikan\", \"kucing tidur\"])"
+                },
+                {
+                  "label": "Transformasi: pecah dan pasangkan",
+                  "body": "**flatMap** memecah kalimat jadi kata, **map** memberi nilai 1 per kata. Keduanya **lazy**: baru dicatat sebagai rencana.",
+                  "code": "pasangan = rdd.flatMap(lambda s: s.split()).map(lambda w: (w, 1))"
+                },
+                {
+                  "label": "Action: picu eksekusi",
+                  "body": "**reduceByKey** menggabungkan nilai berkunci sama (sebagian di sisi map, hemat jaringan), lalu **collect** adalah **action** yang benar-benar menjalankan rencana.",
+                  "code": "hasil = pasangan.reduceByKey(lambda a, b: a + b).collect()\n# hasil: [(\"kucing\", 2), (\"makan\", 1), (\"ikan\", 1), (\"tidur\", 1)]"
+                }
+              ]
             },
             {
-              "heading": "DataFrame, Catalyst, dan format file",
-              "body": "Buku kas warung yang kolomnya rapi membuatmu hanya membuka kolom utang saat menagih, tanpa membaca seluruh catatan belanja, stok, dan gaji karyawan. DataFrame adalah tabel terdistribusi berskema, dan karena Spark tahu strukturnya, **Catalyst optimizer** bisa mendorong filter ke bawah dan memilih strategi join: broadcast hash join untuk tabel kecil, sort-merge untuk yang besar. Format ==Parquet== yang kolomner dan terkompresi menjadi standar data lake karena query hanya membaca kolom yang dibutuhkan; ORC mirip untuk ekosistem Hive, Avro unggul untuk skema yang berevolusi dan streaming baris. Di atasnya, format tabel lakehouse seperti Delta dan Iceberg menambah transaksi ACID, partisi pruning memangkas scan, dan skew ditangani dengan salting serta adaptive query execution.",
-              "example": "Query yang hanya butuh dua kolom dari tabel seratus kolom membaca sebagian kecil file Parquet, bukan semuanya."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kode berikut dijalankan di PySpark. Kapan cluster benar-benar bekerja?",
+              "feedback": "filter dan map adalah transformasi lazy; hanya action seperti count/collect yang memicu eksekusi.",
+              "code": "rdd = spark.sparkContext.parallelize([1, 2, 3, 4])\ngenap = rdd.filter(lambda x: x % 2 == 0)\nkuadrat = genap.map(lambda x: x * x)\nprint(kuadrat.count())",
+              "options": [
+                "Saat baris filter dieksekusi",
+                "Saat baris map dieksekusi",
+                "Saat count() dipanggil",
+                "Tidak pernah, karena RDD immutable"
+              ],
+              "answerIndex": 2
             },
             {
-              "heading": "Streaming, ML, dan orkestrasi",
-              "body": "Antrean loket yang terus datang ditangani sambil jalan, dengan batas tunggu bagi penumpang terlambat, bukan menunggu semua penumpang hari itu terkumpul dulu. Spark Streaming lama memotong stream menjadi micro-batch; **Structured Streaming** memperlakukannya sebagai tabel yang terus bertambah, dengan watermark untuk menoleransi data terlambat. Kafka menyalurkan event lewat partisi dan offset, dan pola CDC menangkap perubahan database sebagai stream. **MLlib** menyediakan algoritma terdistribusi yang diuntungkan cache iteratif. Di sekelilingnya, Airflow mengorkestrasi pipeline sebagai DAG terjadwal, dan NoSQL dokumen seperti MongoDB melayani data bersarang yang skemanya lentur. Semua ini satu pola pikir: ==dataflow deklaratif di atas cluster==, bukan message-passing manual.",
-              "example": "Watermark lima menit berarti event yang terlambat lebih dari itu dianggap lewat dan tidak lagi mengubah hasil agregasi jendela."
+              "type": "visual",
+              "heading": "Alur eksekusi Spark",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Driver",
+                    "desc": "menyusun rencana (DAG)"
+                  },
+                  {
+                    "label": "Transformasi lazy",
+                    "desc": "map/filter dicatat, belum jalan"
+                  },
+                  {
+                    "label": "Action",
+                    "desc": "count/collect memicu job"
+                  },
+                  {
+                    "label": "Executor",
+                    "desc": "menjalankan task per partisi"
+                  },
+                  {
+                    "label": "Hasil",
+                    "desc": "dikembalikan atau disimpan"
+                  }
+                ]
+              },
+              "caption": "Rencana dibangun dulu, eksekusi hanya saat action — Spark bisa mengoptimasi seluruh graf sebelum jalan."
             },
             {
-              "heading": "Pendalaman dari video",
-              "body": "Mandor membagi tugas ke tukang di banyak lokasi, sementara gudang bersama yang rapi dan terkunci baik membuat semua tim memakai bahan yang sama. Penjelasan visual Data with Baraa membagi Spark menjadi otak dan otot: driver berpikir dan menjadwalkan, executor di mesin pekerja yang mengangkat beban, cluster manager yang mengalokasikan sumber daya. Video Databricks melengkapinya dari sisi arsitektur data: warehouse kaku dan lake yang berantakan sama-sama gagal, sehingga ==lakehouse== menggabungkan penyimpanan terbuka murah dengan transaksi, penegakan skema, dan tata kelola. Pelajaran gabungannya, Spark adalah mesin eksekusinya, tetapi nilai bisnisnya muncul saat mesin itu duduk di atas format tabel yang bisa dipercaya.",
-              "example": "Satu salinan data di lakehouse melayani BI, SQL, dan ML sekaligus, menggantikan salinan terpisah di warehouse dan lake."
+              "type": "teks",
+              "heading": "RDD, lineage, dan cache",
+              "body": "Resep arisan dicatat urutannya, masakan baru dimasak saat tamu memesan, dan porsi yang tumpah dibuat ulang mengikuti catatan itu. **RDD** adalah koleksi terpartisi yang **immutable**; ketahanannya bukan dari replikasi, melainkan **lineage** — silsilah transformasi untuk menghitung ulang partisi yang hilang. **Partisi** adalah satuan paralelisme sekaligus pemulihan. Dataset yang dipakai berulang layak di-**cache/persist**, tetapi cache berlebihan mengusir data lain dari memori."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: cache yang masuk akal",
+              "steps": [
+                {
+                  "label": "Saring sekali, pakai berkali-kali",
+                  "body": "Hasil pembersihan dipakai tiga analisis. Tanpa cache, penyaringan diulang tiap action.",
+                  "code": "bersih = transaksi.filter(lambda t: t[\"nilai\"] > 0).cache()"
+                },
+                {
+                  "label": "Tiga action, satu hitung awal",
+                  "body": "Action pertama mengisi cache; berikutnya membaca dari memori.",
+                  "code": "total = bersih.map(lambda t: t[\"nilai\"]).sum()\njumlah = bersih.count()"
+                }
+              ],
+              "coba": {
+                "prompt": "Dataset 2 TB dipakai sekali saja untuk satu agregasi. Cache perlu?",
+                "options": [
+                  "Wajib, selalu lebih cepat",
+                  "Tidak perlu — cache hanya untung bila dipakai ulang",
+                  "Perlu agar lineage terbentuk",
+                  "Perlu agar action bisa jalan"
+                ],
+                "answerIndex": 1,
+                "feedback": "Cache membayar biaya simpan di memori; sekali pakai tidak ada pengulangan yang dihemat."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: partisi RDD yang hilang dipulihkan dari salinan replikanya di node lain.",
+              "feedback": "Salah. RDD pulih dengan menghitung ulang dari lineage transformasinya, bukan dari replika data antara.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan tahap job Spark dari awal sampai akhir.",
+              "feedback": "Transformasi dicatat dulu (lazy), action memicu job, executor menjalankan task per partisi, hasil dikembalikan.",
+              "items": [
+                "Driver mencatat transformasi sebagai rencana",
+                "Action dipanggil",
+                "Job dipecah menjadi task per partisi",
+                "Executor menjalankan task",
+                "Hasil dikumpulkan atau disimpan"
+              ]
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "bank": [
             {
-              "afterBlock": 1,
-              "prompt": "Satu partisi RDD hilang karena node mati. Bagaimana Spark memulihkannya?",
+              "id": "ds-bd-baru-001",
+              "topic": "spark-lazy-action",
+              "stem": "Analis menulis df.filter(...).select(...) lalu berhenti tanpa error dan tanpa hasil. Penjelasan paling tepat adalah …",
               "options": [
-                "Membaca replikanya dari NameNode",
-                "Menghitung ulang dari lineage transformasinya",
-                "Meminta pengguna menjalankan ulang job",
-                "Mengambil dari cache driver"
+                "Transformasi bersifat lazy; belum ada action yang memicu eksekusi",
+                "DataFrame harus di-collect dulu sebelum filter",
+                "Spark menunggu jadwal malam untuk semua query",
+                "Filter hanya jalan di mode streaming",
+                "Query gagal diam-diam karena filter kosong"
               ],
-              "answerIndex": 1,
-              "feedback": "Resiliensi RDD berasal dari silsilah transformasi, bukan replikasi data antara."
+              "key": 0,
+              "explain": "Di Spark, transformasi hanya membangun rencana. Eksekusi dimulai saat action seperti count, collect, atau write dipanggil.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
             },
             {
-              "afterBlock": 2,
-              "prompt": "Kenapa reduceByKey biasanya lebih hemat jaringan daripada groupByKey?",
+              "id": "ds-bd-baru-002",
+              "topic": "spark-lineage-pemulihan",
+              "stem": "Satu executor mati di tengah job dan partisinya hilang. Mekanisme pemulihan Spark yang benar adalah …",
               "options": [
-                "Karena tidak memakai partisi",
-                "Karena menggabungkan nilai dulu di sisi map sebelum shuffle",
-                "Karena hasilnya selalu lebih kecil",
-                "Karena berjalan di driver"
+                "Mengulang seluruh job dari awal untuk semua partisi",
+                "Menghitung ulang partisi itu dari lineage transformasinya",
+                "Meminta pengguna mengirim ulang data sumber",
+                "Mengambil salinan dari cache driver",
+                "Membaca replika partisi dari NameNode"
               ],
-              "answerIndex": 1,
-              "feedback": "Penggabungan lokal mengurangi data yang menyeberang jaringan saat shuffle."
-            }
-          ],
-          "videoSources": [
-            {
-              "title": "What is Spark? (Visual Explanation)",
-              "channel": "Data with Baraa",
-              "url": "https://www.youtube.com/watch?v=nKRwjXRs4mY",
-              "durationSec": 718,
-              "concepts": "Arsitektur driver, executor, cluster manager, dan ekosistem Spark secara visual."
+              "key": 1,
+              "explain": "Lineage mencatat silsilah transformasi, sehingga hanya partisi yang hilang yang dihitung ulang.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
             },
             {
-              "title": "Intro to Data Lakehouse",
-              "channel": "Databricks",
-              "url": "https://www.youtube.com/watch?v=myLiFw9AUKY",
-              "durationSec": 345,
-              "concepts": "Evolusi warehouse ke data lake ke lakehouse dengan transaksi ACID dan format terbuka."
+              "id": "ds-bd-baru-003",
+              "topic": "spark-cache-kapan",
+              "stem": "Kapan cache/persist pada dataset Spark paling menguntungkan?",
+              "options": [
+                "Saat tidak ada action yang akan dipanggil",
+                "Saat dataset berupa file teks mentah",
+                "Saat dataset dipakai ulang berkali-kali dalam sesi yang sama",
+                "Saat dataset hanya dibaca sekali",
+                "Saat dataset lebih besar dari total memori cluster"
+              ],
+              "key": 2,
+              "explain": "Cache menghemat hitung ulang. Sekali pakai tidak memberi penghematan dan hanya memenuhi memori.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-004",
+              "topic": "spark-driver-executor",
+              "stem": "Dalam arsitektur Spark, peran driver yang benar adalah …",
+              "options": [
+                "Hanya menampilkan antarmuka web Spark UI",
+                "Mengompresi file Parquet di object storage",
+                "Menyimpan semua blok data secara permanen",
+                "Menjalankan program pengguna, menyusun rencana, dan menjadwalkan task ke executor",
+                "Menggantikan cluster manager sepenuhnya"
+              ],
+              "key": 3,
+              "explain": "Driver menjalankan kode pengguna dan mengoordinasikan job; executor di node pekerja menjalankan task dan menyimpan partisi cache.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
             }
           ],
           "bankRefs": {
@@ -90,103 +212,670 @@
               "ds-bgd-001",
               "ds-bgd-002",
               "ds-bgd-003",
+              "ds-bgd-006",
+              "ds-bgd-008",
+              "ds-bgd-017",
+              "ds-bgd-018",
+              "ds-bgd-041",
+              "ds-bgd-042"
+            ]
+          },
+          "videoSources": [
+            {
+              "title": "What is Spark? (Visual Explanation)",
+              "channel": "Data with Baraa",
+              "url": "https://www.youtube.com/watch?v=nKRwjXRs4mY",
+              "durationSec": 718,
+              "concepts": "Arsitektur driver, executor, cluster manager, dan ekosistem Spark secara visual."
+            }
+          ]
+        },
+        {
+          "id": "ds-bd-spark-dataframe",
+          "title": "DataFrame, Catalyst & Shuffle",
+          "goal": "Memilih DataFrame di atas RDD untuk data terstruktur dan menekan biaya shuffle dengan strategi join dan agregasi yang tepat.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Kenapa DataFrame menang",
+              "body": "Buku kas warung yang kolomnya rapi membuatmu hanya membuka kolom utang saat menagih. **DataFrame** adalah tabel terdistribusi berskema: karena Spark tahu nama dan tipe kolomnya, **Catalyst optimizer** bisa menyusun ulang rencana — mendorong filter ke bawah, memangkas kolom, memilih strategi join. **RDD** tidak memberi tahu struktur itu, jadi Spark tidak bisa mengoptimasi; RDD kini jalan terakhir untuk data tak terstruktur atau kontrol per elemen yang aneh."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: agregasi DataFrame",
+              "steps": [
+                {
+                  "label": "Baca dan saring",
+                  "body": "Filter didorong sedekat mungkin ke sumber oleh Catalyst.",
+                  "code": "df = spark.read.parquet(\"transaksi/\")\nvalid = df.filter(df.nilai > 0)"
+                },
+                {
+                  "label": "Kelompokkan per provinsi",
+                  "body": "**groupBy** memicu **shuffle**: baris berkunci sama harus berkumpul di node yang sama.",
+                  "code": "per_prov = valid.groupBy(\"provinsi\").sum(\"nilai\")"
+                },
+                {
+                  "label": "Lihat rencananya",
+                  "body": "**explain** menunjukkan rencana fisik: ada Exchange (shuffle) atau tidak.",
+                  "code": "per_prov.explain()"
+                }
+              ],
+              "intro": "Perhatikan di langkah mana data menyeberang jaringan — di situlah biayanya."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Operasi mana yang paling mungkin memicu shuffle besar?",
+              "feedback": "groupBy mengharuskan baris berkunci sama berkumpul; filter dan select bekerja per baris tanpa memindahkan data antar node.",
+              "options": [
+                "df.filter(df.nilai > 0)",
+                "df.select(\"provinsi\", \"nilai\")",
+                "df.groupBy(\"provinsi\").sum(\"nilai\")",
+                "df.withColumn(\"pajak\", df.nilai * 0.11)"
+              ],
+              "answerIndex": 2
+            },
+            {
+              "type": "visual",
+              "heading": "RDD vs DataFrame",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "RDD",
+                  "points": [
+                    "Elemen bebas, tanpa skema",
+                    "Spark tak tahu struktur data",
+                    "Optimasi terbatas",
+                    "Kontrol per elemen penuh"
+                  ]
+                },
+                "right": {
+                  "title": "DataFrame",
+                  "points": [
+                    "Tabel berskema bernama kolom",
+                    "Catalyst mengoptimasi rencana",
+                    "Pilihan join otomatis",
+                    "API deklaratif mirip SQL"
+                  ]
+                }
+              },
+              "caption": "Untuk data terstruktur, DataFrame hampir selalu pilihan pertama di Spark modern."
+            },
+            {
+              "type": "teks",
+              "heading": "Shuffle: biaya termahal",
+              "body": "Memindahkan seluruh isi gudang antar cabang itu mahal, jadi daftar harga kecil saja yang difotokopi ke semua cabang. **Shuffle** adalah pemindahan data antar node lewat jaringan untuk mengelompokkan kunci yang sama — biaya termahal di Spark. Dua penawarnya: gabungkan dulu di sisi map (**reduceByKey** mengalahkan **groupByKey**), dan **broadcast join** untuk tabel kecil agar tabel besar tidak ikut berpindah. **AQE** (Adaptive Query Execution, default sejak Spark 3.2) menyesuaikan partisi shuffle saat runtime."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: broadcast join",
+              "steps": [
+                {
+                  "label": "Tabel kecil disebar",
+                  "body": "Tabel referensi wilayah hanya 2 MB; kirim salinannya ke tiap executor.",
+                  "code": "from pyspark.sql.functions import broadcast\nhasil = transaksi.join(broadcast(wilayah), on=\"kode_wilayah\")"
+                },
+                {
+                  "label": "Tabel besar tetap di tempat",
+                  "body": "Transaksi 500 GB tidak di-shuffle; tiap executor mencocokkan lokal.",
+                  "code": "hasil.write.parquet(\"hasil/\")"
+                }
+              ],
+              "coba": {
+                "prompt": "Dua tabel sama-sama 300 GB akan di-join per pelanggan. Broadcast cocok?",
+                "options": [
+                  "Ya, selalu tercepat",
+                  "Tidak — broadcast hanya untuk tabel kecil; yang besar akan membebani memori tiap executor",
+                  "Ya, asal memakai RDD",
+                  "Tidak, join tabel besar dilarang di Spark"
+                ],
+                "answerIndex": 1,
+                "feedback": "Broadcast menyalin tabel ke semua executor; tabel ratusan GB tidak muat dan justru memperlambat. Spark akan memakai shuffled/sort-merge join."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: untuk total per pelanggan, ____ lebih hemat jaringan daripada groupByKey karena menggabungkan dulu di sisi map.",
+              "feedback": "reduceByKey menggabungkan nilai berkunci sama secara lokal sebelum menyeberang jaringan.",
+              "options": [
+                "collect",
+                "reduceByKey",
+                "cache",
+                "flatMap"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: skew — satu kunci jauh lebih besar dari kunci lain — bisa membuat satu task shuffle berjalan sangat lama sementara task lain selesai.",
+              "feedback": "Benar. Partisi berisi kunci raksasa menjadi straggler; penawarnya antara lain salting dan AQE skew join.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 0
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-bd-baru-005",
+              "topic": "dataframe-catalyst",
+              "stem": "Alasan utama DataFrame biasanya lebih cepat dari RDD untuk data tabel adalah …",
+              "options": [
+                "RDD tidak bisa berjalan di cluster",
+                "DataFrame tidak pernah melakukan shuffle",
+                "DataFrame memakai bahasa Scala, RDD memakai Python",
+                "DataFrame selalu disimpan di disk lokal",
+                "Catalyst optimizer memahami skema sehingga bisa menyusun ulang rencana query"
+              ],
+              "key": 4,
+              "explain": "Skema yang diketahui memungkinkan optimasi seperti predicate pushdown, column pruning, dan pemilihan strategi join.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-006",
+              "topic": "shuffle-biaya",
+              "stem": "Shuffle di Spark mahal terutama karena …",
+              "options": [
+                "Baris dipindahkan antar node lewat jaringan dan ditulis ke disk antara",
+                "Driver harus membaca semua baris",
+                "Skema harus ditebak ulang",
+                "Executor berhenti selama shuffle",
+                "Data harus dienkripsi ulang tiap tahap"
+              ],
+              "key": 0,
+              "explain": "Shuffle memindahkan data antar node untuk mengelompokkan kunci yang sama; jaringan dan disk antara adalah biayanya.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-007",
+              "topic": "broadcast-join",
+              "stem": "Tabel referensi 2 MB di-join ke transaksi 500 GB. Strategi paling hemat adalah …",
+              "options": [
+                "Shuffle kedua tabel per kunci",
+                "Broadcast tabel kecil ke tiap executor agar tabel besar tidak berpindah",
+                "Collect transaksi ke driver lalu join lokal",
+                "Ubah transaksi menjadi RDD teks",
+                "Partisi ulang transaksi menjadi satu partisi"
+              ],
+              "key": 1,
+              "explain": "Broadcast hash join menyalin tabel kecil ke semua executor; tabel besar tetap di tempat.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-008",
+              "topic": "reducebykey-vs-groupbykey",
+              "stem": "Untuk total nilai per pelanggan, reduceByKey lebih hemat jaringan daripada groupByKey karena …",
+              "options": [
+                "groupByKey mengurutkan seluruh data di driver",
+                "reduceByKey tidak memakai kunci",
+                "Nilai berkunci sama digabungkan dulu di sisi map sebelum dikirim",
+                "groupByKey selalu menulis ke HDFS",
+                "reduceByKey berjalan hanya di driver"
+              ],
+              "key": 2,
+              "explain": "Penggabungan lokal mengurangi volume yang menyeberang jaringan saat shuffle.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-009",
+              "topic": "aqe-spark",
+              "stem": "Adaptive Query Execution (AQE) di Spark berfungsi untuk …",
+              "options": [
+                "Mengenkripsi data antar executor",
+                "Menggantikan kebutuhan partisi",
+                "Mengubah bahasa query menjadi Python",
+                "Menyesuaikan rencana saat runtime, misalnya menggabungkan partisi shuffle kecil dan menangani skew join",
+                "Menjadwalkan job di luar jam kerja"
+              ],
+              "key": 3,
+              "explain": "AQE memakai statistik runtime untuk memperbaiki rencana, dan menjadi default sejak Spark 3.2.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-010",
+              "topic": "skew-salting",
+              "stem": "Satu pelanggan menyumbang 40 persen baris sehingga satu task join sangat lambat. Teknik yang relevan adalah …",
+              "options": [
+                "Menghapus pelanggan tersebut dari data",
+                "Mengubah join menjadi cross join",
+                "Menurunkan jumlah executor",
+                "Memakai collect agar join di driver",
+                "Menambah kolom acak pada kunci (salting) agar beban kunci raksasa tersebar"
+              ],
+              "key": 4,
+              "explain": "Salting memecah kunci panas menjadi beberapa sub-kunci sehingga pekerjaannya tersebar ke banyak task.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-011",
+              "topic": "explain-plan",
+              "stem": "Di output explain() Spark, operator Exchange menandakan …",
+              "options": [
+                "Shuffle: data dipartisi ulang dan dipindahkan antar node",
+                "Enkripsi data saat transit",
+                "Penulisan hasil akhir ke disk",
+                "Cache yang berhasil dipakai",
+                "Pertukaran skema antar tabel"
+              ],
+              "key": 0,
+              "explain": "Exchange adalah operator shuffle dalam rencana fisik Spark SQL.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-big-data-spark-cloud",
+            "qIds": [
               "ds-bgd-004",
               "ds-bgd-005",
-              "ds-bgd-006",
               "ds-bgd-007",
-              "ds-bgd-008",
               "ds-bgd-009",
-              "ds-bgd-010",
+              "ds-bgd-045"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-bd-hadoop",
+          "title": "Hadoop: HDFS, YARN, Hive — Konteks Historis",
+          "goal": "Memahami fondasi HDFS/YARN/Hive dan jujur membedakan konsep yang awet dari teknologi era lama yang sudah ditinggalkan.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Peta jujurnya dulu",
+              "body": "Gudang raksasa zaman dulu dibangun karena belum ada gudang sewa modern. **Hadoop** adalah fondasi era big data awal: **HDFS** menyimpan file besar, **MapReduce** memprosesnya, **YARN** mengelola sumber daya cluster, **Hive** memberi SQL di atasnya. Konsepnya — blok besar, replikasi, lokalitas data, SQL di atas data lake — masih hidup. Implementasinya banyak yang fosil: menulis MapReduce mentah, **Pig** (sudah ditinggalkan Apache), dan distribusi vendor era itu bukan pegangan praktik 2026."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: hitung ruang HDFS",
+              "steps": [
+                {
+                  "label": "Pecah jadi blok",
+                  "body": "File 1.024 MB dengan blok 128 MB menjadi 8 blok.",
+                  "code": "blok = 1024 // 128  # 8 blok"
+                },
+                {
+                  "label": "Kalikan replikasi",
+                  "body": "Faktor replikasi 3 berarti tiap blok disimpan di tiga DataNode.",
+                  "code": "total_mb = blok * 128 * 3  # 3072 MB"
+                },
+                {
+                  "label": "Baca artinya",
+                  "body": "Ruang fisik tiga kali ukuran logis; itu harga toleransi kegagalan dan lokalitas.",
+                  "code": "print(total_mb)  # 3072"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "File 512 MB, blok 128 MB, replikasi 3. Total ruang fisik di HDFS?",
+              "feedback": "4 blok × 128 MB × 3 replika = 1.536 MB.",
+              "options": [
+                "512 MB",
+                "1.024 MB",
+                "1.536 MB",
+                "2.048 MB"
+              ],
+              "answerIndex": 2
+            },
+            {
+              "type": "visual",
+              "heading": "Alur MapReduce klasik",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Input split",
+                    "desc": "file dipecah per blok"
+                  },
+                  {
+                    "label": "Map",
+                    "desc": "proses lokal, keluarkan kunci-nilai"
+                  },
+                  {
+                    "label": "Shuffle & sort",
+                    "desc": "kunci sama dikumpulkan"
+                  },
+                  {
+                    "label": "Reduce",
+                    "desc": "agregasi per kunci"
+                  },
+                  {
+                    "label": "Output HDFS",
+                    "desc": "hasil antara selalu ke disk"
+                  }
+                ]
+              },
+              "caption": "Kaku dan materialisasi ke disk antar tahap — inilah yang diperbaiki Spark."
+            },
+            {
+              "type": "teks",
+              "heading": "HDFS dan YARN",
+              "body": "Perpustakaan dengan banyak salinan buku di rak berbeda: satu rak roboh, buku tetap bisa dibaca, dan pembaca diarahkan ke rak terdekat. **NameNode** menyimpan metadata peta file ke blok dan lokasinya; **DataNode** menyimpan bloknya. Replikasi memberi toleransi kegagalan sekaligus **lokalitas data**: task dijadwalkan dekat bloknya karena memindahkan komputasi lebih murah daripada memindahkan data. **YARN** memisahkan manajemen sumber daya dari model pemrograman, sehingga Spark dan mesin lain bisa berbagi cluster yang sama."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: HiveQL di atas file",
+              "steps": [
+                {
+                  "label": "Daftarkan tabel di metastore",
+                  "body": "Hive menyimpan skema dan lokasi file; datanya tetap file di HDFS/object storage.",
+                  "code": "CREATE EXTERNAL TABLE transaksi (provinsi STRING, nilai BIGINT)\nSTORED AS PARQUET LOCATION 's3://data-lake/transaksi/';"
+                },
+                {
+                  "label": "Query SQL biasa",
+                  "body": "Analis menulis SQL; mesin menerjemahkannya jadi job terdistribusi.",
+                  "code": "SELECT provinsi, SUM(nilai) AS total\nFROM transaksi GROUP BY provinsi;"
+                }
+              ],
+              "coba": {
+                "prompt": "Warisan Hive yang paling awet sampai sekarang adalah …",
+                "options": [
+                  "Bahasa Pig Latin",
+                  "Metastore/katalog dan pola SQL di atas data lake",
+                  "JobTracker MapReduce",
+                  "Antarmuka web NameNode"
+                ],
+                "answerIndex": 1,
+                "feedback": "Hive metastore bertahan sebagai katalog; pola SQL-di-atas-file diteruskan Spark SQL, Trino, dan BigQuery."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: untuk proyek baru 2026, menulis job MapReduce mentah dan Pig Latin adalah pilihan arus utama.",
+              "feedback": "Salah. Keduanya fosil; arus utama adalah Spark/SQL di atas object storage dan format tabel terbuka. Konsep Hadoop tetap layak dipahami sebagai fondasi.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan fase word count MapReduce.",
+              "feedback": "Map mengeluarkan pasangan kata-1, shuffle mengumpulkan kata yang sama, reduce menjumlahkan.",
+              "items": [
+                "Map membaca split dan mengeluarkan (kata, 1)",
+                "Shuffle mengelompokkan nilai berkunci sama",
+                "Reduce menjumlahkan per kata",
+                "Hasil ditulis ke HDFS"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-bd-baru-012",
+              "topic": "hdfs-namenode",
+              "stem": "Tugas NameNode dalam HDFS adalah …",
+              "options": [
+                "Menyimpan isi semua blok data",
+                "Menyimpan metadata: peta file ke blok dan lokasi bloknya",
+                "Menjalankan task MapReduce",
+                "Mengompresi file yang masuk",
+                "Mengatur izin pengguna aplikasi"
+              ],
+              "key": 1,
+              "explain": "NameNode memegang metadata namespace HDFS; isi blok disimpan DataNode.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-013",
+              "topic": "hdfs-replikasi",
+              "stem": "File 256 MB disimpan dengan blok 128 MB dan replikasi 2. Total ruang fisiknya …",
+              "options": [
+                "256 MB",
+                "384 MB",
+                "512 MB",
+                "768 MB",
+                "1.024 MB"
+              ],
+              "key": 2,
+              "explain": "2 blok × 128 MB × 2 replika = 512 MB.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-014",
+              "topic": "lokalitas-data",
+              "stem": "Penjadwal berusaha menjalankan task di node yang menyimpan blok datanya karena …",
+              "options": [
+                "Blok hanya bisa dibaca sekali",
+                "NameNode ikut menjalankan task",
+                "Node itu selalu paling cepat CPU-nya",
+                "Memindahkan komputasi lebih murah daripada memindahkan data besar lewat jaringan",
+                "Aturan HDFS melarang task di node lain"
+              ],
+              "key": 3,
+              "explain": "Prinsip lokalitas data: kirim kode ke data, bukan data ke kode.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-015",
+              "topic": "yarn-peran",
+              "stem": "Perubahan besar yang dibawa YARN adalah …",
+              "options": [
+                "Membuat MapReduce berjalan di memori",
+                "Mengganti SQL dengan Pig Latin",
+                "Menghilangkan replikasi blok",
+                "Menghapus kebutuhan HDFS",
+                "Memisahkan manajemen sumber daya cluster dari model pemrograman sehingga banyak mesin bisa berbagi cluster"
+              ],
+              "key": 4,
+              "explain": "YARN menjadikan Hadoop platform bersama, bukan hanya mesin MapReduce.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-016",
+              "topic": "pig-fosil",
+              "stem": "Pernyataan paling jujur tentang Apache Pig di 2026 adalah …",
+              "options": [
+                "Pig sudah ditinggalkan Apache; konsep aliran datanya diteruskan API DataFrame/SQL modern",
+                "Pig wajib untuk memakai Spark",
+                "Pig menggantikan Hive metastore",
+                "Pig hanya berjalan di cloud",
+                "Pig adalah standar baru data lake"
+              ],
+              "key": 0,
+              "explain": "Pig Latin adalah fosil; pola deklaratifnya hidup di DataFrame dan SQL.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-017",
+              "topic": "hive-metastore",
+              "stem": "Bagian Hive yang masih banyak dipakai sebagai katalog tabel adalah …",
+              "options": [
+                "JobTracker",
+                "Hive metastore",
+                "Pig compiler",
+                "NameNode web UI",
+                "MapReduce shuffle"
+              ],
+              "key": 1,
+              "explain": "Metastore menyimpan skema, tabel, dan partisi untuk mesin query di atas data lake.",
+              "source": "Dokumentasi resmi Apache Hadoop (hadoop.apache.org/docs)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-big-data-spark-cloud",
+            "qIds": [
               "ds-bgd-011",
               "ds-bgd-012",
               "ds-bgd-013",
               "ds-bgd-014",
               "ds-bgd-015",
-              "ds-bgd-016",
-              "ds-bgd-017",
-              "ds-bgd-018",
-              "ds-bgd-041",
-              "ds-bgd-042",
-              "ds-bgd-043",
-              "ds-bgd-044",
-              "ds-bgd-045",
-              "ds-bgd-046",
-              "ds-bgd-047",
-              "ds-bgd-048"
+              "ds-bgd-016"
             ]
-          }
-        },
+          },
+          "videoSources": []
+        }
+      ]
+    },
+    {
+      "id": "ds-big-data-unit-cloud",
+      "title": "Cloud & Lakehouse",
+      "lessons": [
         {
           "id": "ds-bd-cloud",
-          "title": "Cloud: Layanan, Keamanan, dan Biaya",
-          "goal": "Membedakan model layanan cloud, menerapkan shared responsibility dan IAM least-privilege, serta merancang sistem elastis yang biayanya terkendali.",
+          "title": "Cloud: Compute, Storage & Biaya",
+          "goal": "Membedakan model layanan dan storage cloud, menerapkan shared responsibility dan IAM least-privilege, serta merancang sistem elastis yang biayanya terkendali.",
           "blocks": [
             {
-              "heading": "Model layanan dan tanggung jawab bersama",
-              "body": "Menyewa ruko kosong, dapur bersama siap pakai, atau warung yang sudah jadi itu beda urusanmu; keamanan barang dagangan tetap tanggung jawab penyewa. Cloud menyewakan komputasi orang lain: **IaaS** memberi mesin virtual mentah, PaaS memberi platform untuk menjalankan aplikasi, SaaS memberi aplikasi jadi. Semakin ke SaaS, semakin sedikit yang kamu kelola. Prinsip **shared responsibility** membagi keamanan: penyedia mengamankan infrastruktur fisik dan hypervisor, pelanggan mengamankan data, konfigurasi, dan aksesnya. Wilayah dibagi menjadi region dan availability zone; menyebar beban lintas AZ membuat kegagalan satu fasilitas tidak mematikan layanan. ==Desain untuk kegagalan== adalah asumsi dasarnya, bukan tambahan.",
-              "example": "Bucket storage yang terbuka ke publik adalah kesalahan konfigurasi pelanggan, bukan kegagalan penyedia, dalam model tanggung jawab bersama."
+              "type": "teks",
+              "heading": "Menyewa, bukan membeli gedung",
+              "body": "Menyewa ruko kosong, dapur bersama siap pakai, atau warung yang sudah jadi itu beda urusanmu; keamanan barang dagangan tetap tanggung jawab penyewa. Itulah **IaaS, PaaS, SaaS** dan **shared responsibility**: penyedia mengamankan infrastruktur, pelanggan bertanggung jawab atas data, konfigurasi, dan izin aksesnya. Konsep ini sama di **GCP** maupun **AWS**; yang beda nama layanannya. Fondasi yang awet: region/zone, identitas, elastisitas, dan bayar sesuai pakai."
             },
             {
-              "heading": "Identitas: IAM, service account, dan jaringan privat",
-              "body": "Kunci gudang hanya diberikan ke pegawai yang memang perlu masuk ruangan tertentu, sementara brankas disimpan di ruang dalam yang tidak menghadap jalan raya. **IAM least-privilege** memberi izin seminimal yang dibutuhkan tugasnya, bukan akses admin untuk semua. Service account adalah identitas untuk aplikasi dan pipeline, bukan manusia, sehingga kredensialnya bisa dibatasi dan dirotasi. VPC dengan subnet privat menyembunyikan database dari internet, hanya lapisan aplikasi yang menghadap keluar. Enkripsi at-rest dan in-transit dikelola lewat KMS, yang memisahkan kunci dari data terenkripsi. Kombinasinya menjawab tiga pertanyaan: ==siapa boleh apa, dari mana, dan apakah datanya terbaca pihak lain==.",
-              "example": "Pipeline ETL cukup diberi izin membaca satu bucket dan menulis satu tabel; bukan izin menghapus seluruh project."
+              "type": "contoh",
+              "heading": "Contoh: pisahkan compute dari storage",
+              "steps": [
+                {
+                  "label": "Data di object storage",
+                  "body": "Arsip transaksi tinggal di bucket (GCS/S3), tahan lama dan murah, diakses lewat API.",
+                  "code": "# gs://data-lake/transaksi/  atau  s3://data-lake/transaksi/"
+                },
+                {
+                  "label": "Compute dinyalakan saat perlu",
+                  "body": "Cluster Spark sesaat membaca bucket, memproses, lalu dimatikan. Tidak ada server menganggur semalaman.",
+                  "code": "spark-submit --master yarn etl_harian.py"
+                },
+                {
+                  "label": "Hasil kembali ke bucket",
+                  "body": "Compute hilang, data tetap. Skala keduanya diatur terpisah.",
+                  "code": "# hasil: gs://data-lake/hasil/tanggal=2026-12-17/"
+                }
+              ]
             },
             {
-              "heading": "Storage dan layanan data terkelola",
-              "body": "Gudang sewa menyimpan kardus utuh, rak dapur menyimpan alat siap pakai, dan dapur masak bisa dimatikan malam hari tanpa membuang bahan di gudang. Object storage menyimpan file utuh dengan kunci, cocok untuk data lake dan arsip; block storage berperilaku seperti disk untuk mesin virtual dan database. **BigQuery** adalah warehouse terkelola yang memisahkan penyimpanan dari komputasi, sehingga query skala petabyte dibayar per data yang diproses. Pub/Sub menyalurkan event secara asinkron antara produsen dan konsumen. Pola besarnya ==compute dan storage terpisah==: keduanya diskalakan sendiri-sendiri, dan data tetap di object storage murah sementara cluster komputasi dinyalakan hanya saat dibutuhkan.",
-              "example": "Cluster Spark bisa dimatikan malam hari tanpa kehilangan data, karena datanya tinggal di object storage, bukan di disk cluster."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Pipeline hanya jalan 1 jam sehari, tetapi datanya 10 TB harus selalu tersedia. Pola paling hemat?",
+              "feedback": "Storage objek selalu ada dan murah; compute elastis dinyalakan hanya saat pipeline jalan.",
+              "options": [
+                "Server besar menyala 24 jam menyimpan data lokal",
+                "Object storage untuk data + compute sesaat yang dimatikan sesudah job",
+                "Database transaksional untuk semua file mentah",
+                "Unduh data tiap hari ke laptop analis"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Elastisitas, harga, dan pemulihan",
-              "body": "Warung musiman menambah meja dan pelayan saat liburan ramai lalu menguranginya saat sepi, sambil menyiapkan rencana berapa lama boleh tutup bila kebanjiran. Autoscaling menambah instance saat beban naik dan menguranginya saat turun, load balancer membagi trafik ke instance sehat. Container dan Kubernetes mengemas aplikasi secara portabel, serverless function menjalankan kode per event tanpa mengelola server. Model harga mencampur bayar-sesuai-pakai, diskon komitmen, dan kapasitas spot murah yang bisa dicabut. Tagging sumber daya membuat biaya bisa ditelusuri per tim. Untuk bencana, **RPO** adalah berapa banyak data boleh hilang dan ==RTO== berapa lama layanan boleh mati; backup diuji pemulihannya, bukan sekadar dibuat.",
-              "example": "Situs kampanye yang melonjak seminggu lalu sepi: autoscaling membayar puncak hanya saat puncak itu terjadi."
+              "type": "visual",
+              "heading": "IaaS vs PaaS/SaaS",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "IaaS (sewa ruko kosong)",
+                  "points": [
+                    "Kamu urus OS, patch, runtime",
+                    "Kontrol paling besar",
+                    "Beban operasi paling besar"
+                  ]
+                },
+                "right": {
+                  "title": "PaaS/SaaS (warung jadi)",
+                  "points": [
+                    "Penyedia urus platform/aplikasi",
+                    "Kamu fokus data dan konfigurasi",
+                    "Kontrol lebih sempit"
+                  ]
+                }
+              },
+              "caption": "Makin terkelola layanannya, makin sedikit yang kamu operasikan — tanggung jawab atas data dan akses tetap padamu."
             },
             {
-              "heading": "Pendalaman dari video",
-              "body": "Pedagang tak perlu membeli gedung besar hanya untuk Lebaran seminggu; ia menyewa tempat tambahan saat ramai dan membayar sesuai yang benar-benar dipakai. Video Google Cloud Tech membingkai cloud sebagai ==skala tanpa membeli perangkat keras untuk hari tersibuk==: peritel tidak perlu membangun database untuk lonjakan musim liburan yang menganggur sebelas bulan. Layanan terkelola memindahkan beban sharding, backup, dan penskalaan ke penyedia, sementara tim fokus pada aplikasi dan analisis. BigQuery memperlihatkan ujung datanya: ingest batch atau streaming, query SQL, bahkan melatih model ML di tempat data berada, dengan biaya terpisah untuk penyimpanan dan query. Kuncinya tetap sama, pahami apa yang dikelola penyedia dan apa yang tetap tanggung jawabmu.",
-              "example": "Query BigQuery yang memindai seluruh tabel membayar seluruh tabel; partisi dan pemilihan kolom adalah penghematan langsung."
+              "type": "teks",
+              "heading": "Identitas dan elastisitas",
+              "body": "Kunci gudang hanya diberikan ke pegawai yang memang perlu masuk ruangan tertentu. **IAM least-privilege** memberi izin seminimal kebutuhan; aplikasi memakai **service account**, bukan akun manusia. **Region** berisi beberapa **zone/AZ** agar kegagalan satu gedung tidak mematikan layanan. **Autoscaling** menambah kapasitas saat ramai dan menguranginya saat sepi; **load balancer** membagi trafik. Biaya dikendalikan dengan tagging per proyek, mematikan sumber daya menganggur, dan memilih model harga sesuai pola beban."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: beban musiman",
+              "steps": [
+                {
+                  "label": "Kenali polanya",
+                  "body": "Pendaftaran melonjak dua minggu, lalu sepi. Kapasitas tetap sebesar puncak berarti membayar kekosongan sebelas bulan.",
+                  "code": "# beban puncak 10x beban biasa, hanya 14 hari/tahun"
+                },
+                {
+                  "label": "Elastis + terkelola",
+                  "body": "Autoscaling mengikuti trafik; database terkelola mengurangi operasi manual.",
+                  "code": "# min instance 2, max 40, target CPU 60%"
+                }
+              ],
+              "coba": {
+                "prompt": "Tagihan cloud membengkak dan pimpinan bertanya proyek mana yang boros. Langkah pertama yang benar?",
+                "options": [
+                  "Matikan semua layanan",
+                  "Pasang tagging/label biaya per proyek dan baca laporan biayanya",
+                  "Pindah penyedia cloud",
+                  "Tambah server agar lebih cepat"
+                ],
+                "answerIndex": 1,
+                "feedback": "Tanpa atribusi biaya per proyek, penghematan hanya tebakan. Tagging membuat borosnya terlihat."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: di cloud, penyedia bertanggung jawab penuh atas izin akses data pelanggan.",
+              "feedback": "Salah. Penyedia mengamankan infrastruktur; konfigurasi IAM dan data adalah tanggung jawab pelanggan (shared responsibility).",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: aplikasi pipeline yang membaca bucket otomatis sebaiknya memakai ____, bukan akun pribadi pegawai.",
+              "feedback": "Service account adalah identitas mesin dengan izin terbatas dan bisa diaudit.",
+              "options": [
+                "service account",
+                "kata sandi bersama tim",
+                "akun root",
+                "token yang ditempel di kode"
+              ],
+              "answerIndex": 0
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "bank": [
             {
-              "afterBlock": 0,
-              "prompt": "Dalam shared responsibility, siapa yang bertanggung jawab atas izin akses data pelanggan?",
+              "id": "ds-bd-baru-018",
+              "topic": "shared-responsibility",
+              "stem": "Dalam shared responsibility, tanggung jawab pelanggan yang benar adalah …",
               "options": [
-                "Penyedia cloud sepenuhnya",
-                "Pelanggan",
-                "Tidak ada, otomatis aman",
-                "Regulator"
+                "Listrik dan pendingin ruangan server",
+                "Keamanan fisik gedung pusat data",
+                "Konfigurasi IAM, data, dan izin akses aplikasinya",
+                "Jaringan tulang punggung penyedia",
+                "Patch hypervisor"
               ],
-              "answerIndex": 1,
-              "feedback": "Penyedia mengamankan infrastruktur; konfigurasi akses dan data adalah tanggung jawab pelanggan."
+              "key": 2,
+              "explain": "Penyedia mengamankan infrastruktur; pelanggan mengamankan data dan konfigurasinya.",
+              "source": "Dokumentasi resmi Google Cloud (cloud.google.com/docs)"
             },
             {
-              "afterBlock": 3,
-              "prompt": "RPO 1 jam dan RTO 4 jam artinya?",
+              "id": "ds-bd-baru-019",
+              "topic": "compute-storage-terpisah",
+              "stem": "Keuntungan utama memisahkan compute elastis dari object storage adalah …",
               "options": [
-                "Data hilang maksimal 1 jam, layanan pulih dalam 4 jam",
-                "Backup tiap 4 jam, pulih 1 jam",
-                "Server mati 1 jam tiap 4 jam",
-                "Biaya naik 1 persen tiap 4 jam"
+                "Tidak perlu IAM lagi",
+                "Format file menjadi tidak penting",
+                "Data tidak perlu dicadangkan",
+                "Compute bisa dimatikan saat tidak dipakai sementara data tetap tersimpan murah",
+                "Query selalu tanpa biaya"
               ],
-              "answerIndex": 0,
-              "feedback": "RPO mengukur toleransi kehilangan data, RTO mengukur toleransi waktu pemulihan."
-            }
-          ],
-          "videoSources": [
-            {
-              "title": "What is Google Cloud?",
-              "channel": "Google Cloud Tech",
-              "url": "https://www.youtube.com/watch?v=kzKFuHk8ovk",
-              "durationSec": 330,
-              "concepts": "Konsep cloud, skala elastis, dan peta layanan compute, storage, dan data terkelola."
-            },
-            {
-              "title": "What is BigQuery?",
-              "channel": "Google Cloud Tech",
-              "url": "https://www.youtube.com/watch?v=m8WqxLd1jSc",
-              "durationSec": 147,
-              "concepts": "Warehouse terkelola: ingest, query SQL skala besar, dan model biaya storage versus query."
+              "key": 3,
+              "explain": "Pola modern: storage selalu ada, compute menyala hanya saat memproses.",
+              "source": "Dokumentasi resmi AWS (docs.aws.amazon.com)"
             }
           ],
           "bankRefs": {
@@ -197,12 +886,9 @@
               "ds-bgd-021",
               "ds-bgd-022",
               "ds-bgd-023",
-              "ds-bgd-024",
-              "ds-bgd-025",
               "ds-bgd-026",
               "ds-bgd-027",
               "ds-bgd-028",
-              "ds-bgd-029",
               "ds-bgd-030",
               "ds-bgd-049",
               "ds-bgd-050",
@@ -211,79 +897,433 @@
               "ds-bgd-053",
               "ds-bgd-054"
             ]
-          }
-        },
-        {
-          "id": "ds-bd-sql",
-          "title": "SQL: Menggabung, Mengagregasi, Meranking",
-          "goal": "Memakai join, agregasi, CTE, dan window function dengan benar, serta membaca query plan dan level isolasi transaksi.",
-          "blocks": [
-            {
-              "heading": "Join: mencocokkan baris antar tabel",
-              "body": "Mencocokkan daftar tamu undangan dengan daftar hadir: ada yang hanya tampil bila cocok, ada pula yang tetap dicatat walau pasangannya tidak datang. **INNER JOIN** hanya menyimpan baris yang punya pasangan di kedua tabel berdasarkan kondisi ON. **LEFT JOIN** menyimpan semua baris tabel kiri, mengisi NULL untuk kolom kanan yang tak berpasangan, dan **FULL JOIN** menyimpan keduanya. Pertanyaan penentunya selalu: ==baris tanpa pasangan ikut atau dibuang==. Self-join menggabungkan tabel dengan dirinya, misalnya karyawan ke atasannya. Anti-join dengan NOT EXISTS mencari baris yang tidak punya pasangan, pola klasik untuk pelanggan yang belum pernah bertransaksi.",
-              "example": "Daftar semua pelanggan beserta pesanannya, termasuk yang belum pernah pesan: itu LEFT JOIN dari pelanggan ke pesanan."
-            },
-            {
-              "heading": "Agregasi, NULL, dan urutan eksekusi",
-              "body": "Menghitung belanja per RT dilakukan sesudah menyaring bon yang relevan, lalu kelompok yang totalnya kecil dibuang; bon kosong bukan berarti nol rupiah. GROUP BY meruntuhkan baris menjadi satu per kelompok, fungsi agregat seperti COUNT dan SUM menghitung isinya, dan **HAVING** menyaring kelompok setelah agregasi, berbeda dari WHERE yang menyaring baris sebelum pengelompokan. COUNT DISTINCT menghitung nilai unik, dan NULL berarti tidak diketahui: perbandingan dengan NULL menghasilkan tidak diketahui, jadi pakai IS NULL, dan agregat mengabaikannya. Urutan eksekusi logisnya ==FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY==, yang menjelaskan kenapa alias SELECT belum bisa dipakai di WHERE.",
-              "example": "Mencari kota dengan lebih dari seratus pelanggan memakai HAVING COUNT(*) > 100, bukan WHERE, karena syaratnya tentang kelompok."
-            },
-            {
-              "heading": "CTE, subquery, dan window function",
-              "body": "Memberi peringkat siswa di tiap kelas tanpa menghapus nama dan nilai aslinya, sambil menamai langkah hitungan antara agar mudah diikuti guru lain. Subquery menjawab pertanyaan bersarang, misalnya produk di atas rata-rata harga. **CTE** dengan WITH memberi nama pada langkah antara sehingga query panjang terbaca bertahap. **Window function** menghitung lintas baris terkait tanpa meruntuhkannya: ROW_NUMBER memberi nomor unik, RANK memberi peringkat dengan lompatan saat seri, DENSE_RANK tanpa lompatan, dan LAG/LEAD mengambil nilai baris sebelumnya atau berikutnya dalam partisi. Pivot dengan CASE WHEN mengubah kategori baris menjadi kolom laporan. Bedanya dengan GROUP BY: ==baris detail tetap utuh== di samping hasil window-nya.",
-              "example": "Peringkat penjualan tiap cabang di dalam wilayahnya: RANK() OVER (PARTITION BY wilayah ORDER BY penjualan DESC)."
-            },
-            {
-              "heading": "Indeks, query plan, dan transaksi",
-              "body": "Daftar isi buku telepon mempercepat mencari satu nama tanpa membaca semua halaman, tetapi memperbarui daftar itu tiap ada nomor baru tetap butuh waktu. Indeks adalah struktur pencarian, biasanya B-tree, yang menukar ruang dan biaya tulis dengan pembacaan jauh lebih cepat. **Query plan** menunjukkan apakah database memakai indeks atau memindai seluruh tabel, dan di mana join serta sort menghabiskan biaya. Transaksi menjaga konsistensi lewat ACID; level isolasi mengatur fenomena yang boleh terlihat antar transaksi bersamaan, dari read committed yang mencegah dirty read sampai serializable yang paling ketat tetapi paling lambat. Pilihannya adalah ==timbangan kebenaran melawan konkurensi==, bukan selalu yang terketat.",
-              "example": "Query lambat yang memindai sejuta baris untuk mencari satu email biasanya sembuh dengan indeks pada kolom email."
-            },
-            {
-              "heading": "Pendalaman dari video",
-              "body": "Sebelum mencocokkan dua daftar arisan, tentukan nasib nama yang tak berpasangan, lalu putuskan di kelompok mana peringkat atau hitungannya akan dilakukan. Socratica memvisualkan join sebagai pencocokan baris demi baris lewat kunci bersama, lalu menunjukkan bahwa empat jenis join lahir dari dua keputusan sederhana: baris kiri tanpa pasangan ikut atau tidak, baris kanan tanpa pasangan ikut atau tidak. Maven Analytics membedah window function menjadi dua bagian: fungsi yang diterapkan dan ==jendela baris yang dilihatnya== lewat OVER, PARTITION BY, dan ORDER BY. Gabungan keduanya memberi cara membaca query apa pun: tentukan dulu baris apa yang bertahan, lalu dalam kelompok apa perhitungan dilakukan.",
-              "example": "Sebelum menulis join, sebutkan dengan lantang nasib baris tanpa pasangan di kedua sisi; jenis join-nya mengikuti jawaban itu."
-            }
-          ],
-          "microChecks": [
-            {
-              "afterBlock": 0,
-              "prompt": "Semua produk harus tampil walau belum pernah terjual, beserta total penjualannya. Join yang tepat?",
-              "options": [
-                "INNER JOIN produk ke penjualan",
-                "LEFT JOIN produk ke penjualan",
-                "FULL JOIN tanpa kondisi",
-                "CROSS JOIN"
-              ],
-              "answerIndex": 1,
-              "feedback": "LEFT JOIN mempertahankan semua produk; yang belum terjual mendapat NULL di kolom penjualan."
-            },
-            {
-              "afterBlock": 2,
-              "prompt": "Perbedaan utama window function dibanding GROUP BY adalah?",
-              "options": [
-                "Window lebih lambat selalu",
-                "Baris detail tetap utuh di samping hasil perhitungan",
-                "Window tidak bisa memakai ORDER BY",
-                "GROUP BY tidak bisa agregasi"
-              ],
-              "answerIndex": 1,
-              "feedback": "Window menghitung lintas baris terkait tanpa meruntuhkan baris menjadi satu per kelompok."
-            }
-          ],
+          },
           "videoSources": [
             {
-              "title": "SQL Joins Explained  |¦| Joins in SQL |¦| SQL Tutorial",
-              "channel": "Socratica",
-              "url": "https://www.youtube.com/watch?v=9yeOJ0ZMUYw",
-              "durationSec": 626,
-              "concepts": "Empat jenis join sebagai keputusan atas baris tanpa pasangan di tiap tabel."
+              "title": "What is Google Cloud?",
+              "channel": "Google Cloud Tech",
+              "url": "https://www.youtube.com/watch?v=kzKFuHk8ovk",
+              "durationSec": 330,
+              "concepts": "Konsep cloud, skala elastis, dan peta layanan compute, storage, dan data terkelola."
+            }
+          ]
+        },
+        {
+          "id": "ds-bd-warehouse-lakehouse",
+          "title": "Warehouse, Lakehouse & Parquet",
+          "goal": "Memilih format dan partisi yang membuat query analitik murah: Parquet kolomner, partisi pruning, dan transaksi ACID format tabel terbuka.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Gudang rapi vs danau file",
+              "body": "Gudang sewa menyimpan kardus utuh, rak dapur menyimpan alat siap pakai, dan dapur bisa dimatikan malam hari tanpa membuang bahan. **Data warehouse** (mis. BigQuery) menyimpan data terstruktur siap query SQL skala besar. **Data lake** menyimpan file mentah murah di object storage. **Lakehouse** menggabungkan keduanya: file terbuka seperti **Parquet** di object storage, ditambah lapisan format tabel (**Delta/Iceberg/Hudi**) yang memberi transaksi **ACID**, versioning, dan skema yang ditegakkan."
             },
             {
-              "title": "SQL Window Functions | Clearly Explained | PARTITION BY, ORDER BY, ROW_NUMBER, RANK, DENSE_RANK",
-              "channel": "Maven Analytics",
-              "url": "https://www.youtube.com/watch?v=rIcB4zMYMas",
-              "durationSec": 472,
-              "concepts": "Window function sebagai fungsi plus jendela OVER dengan partisi dan urutan."
+              "type": "contoh",
+              "heading": "Contoh: tulis Parquet terpartisi",
+              "steps": [
+                {
+                  "label": "Partisi menurut tanggal",
+                  "body": "Query harian hanya membuka folder tanggal yang diminta — **partition pruning**.",
+                  "code": "df.write.partitionBy(\"tanggal\").parquet(\"lake/transaksi/\")"
+                },
+                {
+                  "label": "Baca hanya kolom perlu",
+                  "body": "Parquet **kolomner**: query dua kolom tidak membaca kolom lain.",
+                  "code": "spark.read.parquet(\"lake/transaksi/\").select(\"provinsi\", \"nilai\")"
+                },
+                {
+                  "label": "Saring partisi lebih dulu",
+                  "body": "Filter tanggal memangkas file sebelum dibaca.",
+                  "code": "spark.read.parquet(\"lake/transaksi/\").filter(\"tanggal = '2026-12-17'\")"
+                }
+              ]
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Query hanya butuh kolom nilai dari tabel 50 kolom. Kenapa Parquet jauh lebih hemat dibaca daripada CSV?",
+              "feedback": "Parquet menyimpan per kolom dan terkompresi; kolom lain tidak ikut dibaca. CSV baris-per-baris memaksa membaca semuanya.",
+              "options": [
+                "Parquet selalu lebih kecil untuk semua data",
+                "Parquet kolomner: hanya kolom yang diminta yang dibaca",
+                "CSV tidak bisa dikompresi sama sekali",
+                "Parquet menyimpan data di memori driver"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Ukuran relatif format file (ilustrasi)",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "CSV",
+                    "value": 100
+                  },
+                  {
+                    "label": "JSON",
+                    "value": 120
+                  },
+                  {
+                    "label": "Parquet",
+                    "value": 25
+                  },
+                  {
+                    "label": "ORC",
+                    "value": 24
+                  }
+                ],
+                "unit": "relatif"
+              },
+              "caption": "Ilustrasi relatif untuk data tabel yang sama, bukan benchmark: format kolomner terkompresi biasanya jauh lebih kecil dan hanya membaca kolom yang diminta."
+            },
+            {
+              "type": "teks",
+              "heading": "Partisi: jangan berlebihan",
+              "body": "Membagi arsip per bulan memudahkan pencarian; membaginya per menit membuat ribuan map kecil yang melelahkan. **Partisi** yang baik mengikuti pola filter query (sering tanggal) dengan kardinalitas wajar. Terlalu banyak partisi kecil menciptakan masalah **small files**: overhead membuka file mengalahkan manfaat pruning. **Bucketing** mengelompokkan menurut kunci join/agregasi. Format tabel terbuka menambahkan log transaksi di atas file, sehingga penulisan bersamaan dan time travel aman dilakukan."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: pilih partisi",
+              "steps": [
+                {
+                  "label": "Lihat pola query",
+                  "body": "Hampir semua query menyaring tanggal dan provinsi; tanggal berkardinalitas sedang, provinsi kecil.",
+                  "code": "# filter tersering: tanggal = ?  (kadang provinsi = ?)"
+                },
+                {
+                  "label": "Partisi tanggal saja",
+                  "body": "Provinsi cukup jadi kolom biasa; partisi ganda menghasilkan terlalu banyak folder kecil.",
+                  "code": "df.write.partitionBy(\"tanggal\").parquet(\"lake/transaksi/\")"
+                }
+              ],
+              "coba": {
+                "prompt": "Partisi menurut user_id dengan 5 juta pengguna untuk query laporan harian. Akibatnya?",
+                "options": [
+                  "Query makin cepat tanpa batas",
+                  "Jutaan partisi/file kecil: overhead metadata dan buka file membengkak",
+                  "Parquet menolak kardinalitas tinggi",
+                  "Tidak berpengaruh apa-apa"
+                ],
+                "answerIndex": 1,
+                "feedback": "Kardinalitas partisi harus wajar; file kecil yang terlalu banyak adalah anti-pola klasik data lake."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: lakehouse memberi transaksi ACID di atas file di object storage lewat format tabel terbuka seperti Iceberg/Delta.",
+              "feedback": "Benar. Lapisan format tabel mencatat log transaksi sehingga tulis-baca bersamaan konsisten, tanpa mengunci data ke format proprietari.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan evolusi arsitektur data analitik.",
+              "feedback": "Warehouse terstruktur, lalu lake file mentah murah, lalu lakehouse yang menggabungkan keterbukaan lake dengan jaminan warehouse.",
+              "items": [
+                "Data warehouse terstruktur",
+                "Data lake file mentah di object storage",
+                "Lakehouse: format tabel terbuka + ACID"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-bd-baru-020",
+              "topic": "parquet-kolomner",
+              "stem": "Keunggulan Parquet untuk query analitik yang hanya membaca sedikit kolom adalah …",
+              "options": [
+                "Selalu terenkripsi otomatis",
+                "Tidak membutuhkan skema",
+                "Berjalan tanpa mesin query",
+                "Menyimpan data baris per baris seperti CSV",
+                "Format kolomner terkompresi: hanya kolom yang diminta yang dibaca"
+              ],
+              "key": 4,
+              "explain": "Penyimpanan kolomner plus kompresi dan statistik per kolom membuat scan analitik murah.",
+              "source": "Dokumentasi resmi Apache Parquet (parquet.apache.org)"
+            },
+            {
+              "id": "ds-bd-baru-021",
+              "topic": "partition-pruning",
+              "stem": "Partition pruning bekerja ketika …",
+              "options": [
+                "Query menyaring kolom partisi sehingga file partisi lain tidak dibuka",
+                "Semua partisi digabung menjadi satu file",
+                "Driver membaca seluruh metadata tabel",
+                "Kolom diurutkan alfabetis",
+                "Data ditulis ulang tiap query"
+              ],
+              "key": 0,
+              "explain": "Filter pada kolom partisi memangkas daftar file sebelum pembacaan.",
+              "source": "Dokumentasi resmi Apache Spark (spark.apache.org/docs/latest)"
+            },
+            {
+              "id": "ds-bd-baru-022",
+              "topic": "small-files",
+              "stem": "Masalah small files di data lake terutama menyebabkan …",
+              "options": [
+                "Data menjadi terenkripsi",
+                "Overhead membuka dan mengelola sangat banyak file kecil mengalahkan manfaat pruning",
+                "Query SQL tidak bisa memakai GROUP BY",
+                "Object storage menolak file kecil",
+                "Skema berubah sendiri"
+              ],
+              "key": 1,
+              "explain": "Terlalu banyak file kecil membebani metadata dan perencanaan query.",
+              "source": "Dokumentasi resmi Apache Iceberg (iceberg.apache.org)"
+            },
+            {
+              "id": "ds-bd-baru-023",
+              "topic": "lakehouse-acid",
+              "stem": "Yang ditambahkan format tabel terbuka (Iceberg/Delta) di atas file Parquet adalah …",
+              "options": [
+                "Antarmuka spreadsheet",
+                "Bahasa pemrograman baru",
+                "Log transaksi yang memberi ACID, versioning, dan penegakan skema",
+                "Kompresi gambar",
+                "Pengganti object storage"
+              ],
+              "key": 2,
+              "explain": "Lapisan tabel mencatat snapshot dan transaksi di atas file terbuka.",
+              "source": "Dokumentasi resmi Apache Iceberg (iceberg.apache.org)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-big-data-spark-cloud",
+            "qIds": [
+              "ds-bgd-010",
+              "ds-bgd-024",
+              "ds-bgd-025",
+              "ds-bgd-029",
+              "ds-bgd-043",
+              "ds-bgd-044",
+              "ds-bgd-046",
+              "ds-bgd-047",
+              "ds-bgd-048"
+            ]
+          },
+          "videoSources": [
+            {
+              "title": "Intro to Data Lakehouse",
+              "channel": "Databricks",
+              "url": "https://www.youtube.com/watch?v=myLiFw9AUKY",
+              "durationSec": 345,
+              "concepts": "Evolusi warehouse ke data lake ke lakehouse dengan transaksi ACID dan format terbuka."
+            },
+            {
+              "title": "What is BigQuery?",
+              "channel": "Google Cloud Tech",
+              "url": "https://www.youtube.com/watch?v=m8WqxLd1jSc",
+              "durationSec": 147,
+              "concepts": "Warehouse terkelola: ingest, query SQL skala besar, dan model biaya storage versus query."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-big-data-unit-sql",
+      "title": "SQL Analitik",
+      "lessons": [
+        {
+          "id": "ds-bd-sql-dasar",
+          "title": "SQL Dasar: Join & Agregasi",
+          "goal": "Memakai INNER/LEFT/FULL join dengan sadar nasib baris tanpa pasangan, dan agregasi GROUP BY/HAVING yang benar soal NULL.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Mencocokkan dua daftar",
+              "body": "Mencocokkan daftar tamu undangan dengan daftar hadir: ada yang hanya tampil bila cocok, ada pula yang tetap dicatat walau pasangannya tidak datang. **INNER JOIN** hanya mempertahankan baris yang cocok di kedua tabel. **LEFT JOIN** mempertahankan semua baris tabel kiri; yang tak berpasangan mendapat **NULL** di kolom kanan. **FULL JOIN** mempertahankan keduanya. Pertanyaan pertama sebelum menulis join selalu: baris tanpa pasangan harus tampil atau tidak?"
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: produk yang belum pernah terjual",
+              "steps": [
+                {
+                  "label": "Siapkan dua tabel",
+                  "body": "produk di kiri, penjualan di kanan.",
+                  "code": "-- produk(id, nama)  penjualan(id, produk_id, nilai)"
+                },
+                {
+                  "label": "LEFT JOIN mempertahankan produk",
+                  "body": "Produk tanpa penjualan tetap tampil, nilai NULL.",
+                  "code": "SELECT p.nama, s.nilai\nFROM produk p\nLEFT JOIN penjualan s ON s.produk_id = p.id;"
+                },
+                {
+                  "label": "Agregasi dengan COALESCE",
+                  "body": "NULL diubah 0 agar total produk belum terjual terbaca 0, bukan kosong.",
+                  "code": "SELECT p.nama, COALESCE(SUM(s.nilai), 0) AS total\nFROM produk p\nLEFT JOIN penjualan s ON s.produk_id = p.id\nGROUP BY p.nama;"
+                }
+              ],
+              "intro": "Tabel contoh: produk Kopi, Teh, Gula; penjualan hanya Kopi 100 dan Kopi 50. Hasil total: Kopi 150, Teh 0, Gula 0."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Semua pelanggan harus tampil walau belum pernah bertransaksi, beserta total transaksinya. Join yang tepat?",
+              "feedback": "LEFT JOIN dari pelanggan mempertahankan semua pelanggan; yang belum bertransaksi mendapat NULL lalu COALESCE menjadi 0.",
+              "options": [
+                "INNER JOIN pelanggan ke transaksi",
+                "LEFT JOIN pelanggan ke transaksi",
+                "CROSS JOIN",
+                "FULL JOIN tanpa kondisi"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "visual",
+              "heading": "Nasib baris tanpa pasangan",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "INNER JOIN",
+                  "points": [
+                    "Hanya baris yang cocok",
+                    "Baris yatim hilang",
+                    "Cocok: analisis transaksi yang benar-benar terjadi"
+                  ]
+                },
+                "right": {
+                  "title": "LEFT JOIN",
+                  "points": [
+                    "Semua baris kiri tampil",
+                    "Yang yatim berisi NULL",
+                    "Cocok: daftar lengkap + nilai bila ada"
+                  ]
+                }
+              },
+              "caption": "Pilih join dari nasib baris tanpa pasangan, bukan dari kebiasaan."
+            },
+            {
+              "type": "teks",
+              "heading": "Agregasi, NULL, urutan eksekusi",
+              "body": "Menghitung belanja per RT dilakukan sesudah menyaring bon relevan, lalu kelompok kecil dibuang; bon kosong bukan nol rupiah. Urutan logis SQL: **FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT**. **WHERE** menyaring baris sebelum pengelompokan, **HAVING** menyaring kelompok sesudah agregasi. **NULL** berarti tidak diketahui: COUNT(kolom) melewatinya, COUNT(*) menghitung baris, dan perbandingan dengan NULL memakai IS NULL, bukan = NULL."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: WHERE vs HAVING",
+              "steps": [
+                {
+                  "label": "Saring baris dulu",
+                  "body": "Hanya transaksi positif yang masuk hitungan.",
+                  "code": "SELECT provinsi, SUM(nilai) AS total\nFROM transaksi\nWHERE nilai > 0"
+                },
+                {
+                  "label": "Saring kelompok kemudian",
+                  "body": "Provinsi bertotal kecil dibuang sesudah dijumlah.",
+                  "code": "GROUP BY provinsi\nHAVING SUM(nilai) > 1000000\nORDER BY total DESC;"
+                }
+              ],
+              "coba": {
+                "prompt": "Ingin provinsi dengan total di atas 1 juta. Kondisi total ditaruh di …",
+                "options": [
+                  "WHERE SUM(nilai) > 1000000",
+                  "HAVING SUM(nilai) > 1000000",
+                  "ORDER BY SUM(nilai) > 1000000",
+                  "ON SUM(nilai) > 1000000"
+                ],
+                "answerIndex": 1,
+                "feedback": "Agregat belum ada saat WHERE berjalan; saringan kelompok memakai HAVING."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: baris yang kolomnya NULL dicari dengan WHERE kolom ____ NULL.",
+              "feedback": "Perbandingan = NULL tidak pernah benar; gunakan IS NULL / IS NOT NULL.",
+              "options": [
+                "=",
+                "IS",
+                "LIKE",
+                "IN"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan urutan logis eksekusi query SQL.",
+              "feedback": "FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT — bukan urutan penulisannya.",
+              "items": [
+                "FROM dan JOIN",
+                "WHERE",
+                "GROUP BY",
+                "HAVING",
+                "SELECT",
+                "ORDER BY dan LIMIT"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-bd-baru-024",
+              "topic": "left-join-null",
+              "stem": "Produk belum pernah terjual tampil dengan total NULL sesudah LEFT JOIN dan SUM. Perbaikan tampilannya adalah …",
+              "options": [
+                "Hapus GROUP BY",
+                "Urutkan menurun",
+                "Ganti menjadi INNER JOIN",
+                "Bungkus SUM dengan COALESCE(..., 0)",
+                "Tambah CROSS JOIN"
+              ],
+              "key": 3,
+              "explain": "LEFT JOIN menghasilkan NULL untuk yang tak berpasangan; COALESCE mengubahnya menjadi 0 untuk laporan.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-025",
+              "topic": "where-vs-having",
+              "stem": "Perbedaan WHERE dan HAVING yang benar adalah …",
+              "options": [
+                "Keduanya identik",
+                "HAVING hanya untuk ORDER BY",
+                "WHERE hanya untuk join",
+                "WHERE menyaring kelompok, HAVING menyaring baris",
+                "WHERE menyaring baris sebelum GROUP BY, HAVING menyaring kelompok sesudah agregasi"
+              ],
+              "key": 4,
+              "explain": "Urutan logis: WHERE sebelum pengelompokan, HAVING sesudahnya.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-026",
+              "topic": "count-null",
+              "stem": "Kolom nilai berisi beberapa NULL. Pernyataan yang benar adalah …",
+              "options": [
+                "COUNT(*) menghitung semua baris, COUNT(nilai) melewati NULL",
+                "SUM(nilai) gagal bila ada NULL",
+                "AVG(nilai) menganggap NULL sebagai 0",
+                "NULL sama dengan 0",
+                "COUNT(nilai) menghitung juga baris NULL"
+              ],
+              "key": 0,
+              "explain": "Fungsi agregat umumnya melewati NULL; COUNT(*) adalah pengecualian yang menghitung baris.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-027",
+              "topic": "anti-join",
+              "stem": "Pelanggan yang belum pernah bertransaksi dicari paling tepat dengan …",
+              "options": [
+                "INNER JOIN lalu saring nilai besar",
+                "LEFT JOIN lalu saring kunci kanan IS NULL, atau NOT EXISTS",
+                "CROSS JOIN lalu GROUP BY",
+                "FULL JOIN tanpa kondisi",
+                "UNION kedua tabel"
+              ],
+              "key": 1,
+              "explain": "Anti-join mempertahankan baris kiri tanpa pasangan di kanan.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
             }
           ],
           "bankRefs": {
@@ -292,21 +1332,229 @@
               "ds-bgd-031",
               "ds-bgd-032",
               "ds-bgd-033",
-              "ds-bgd-034",
-              "ds-bgd-035",
-              "ds-bgd-036",
               "ds-bgd-037",
               "ds-bgd-038",
               "ds-bgd-039",
               "ds-bgd-040",
+              "ds-bgd-058"
+            ]
+          },
+          "videoSources": [
+            {
+              "title": "SQL Joins Explained  |¦| Joins in SQL |¦| SQL Tutorial",
+              "channel": "Socratica",
+              "url": "https://www.youtube.com/watch?v=9yeOJ0ZMUYw",
+              "durationSec": 626,
+              "concepts": "Empat jenis join sebagai keputusan atas baris tanpa pasangan di tiap tabel."
+            }
+          ]
+        },
+        {
+          "id": "ds-bd-sql-lanjutan",
+          "title": "SQL Lanjutan: CTE & Window Function",
+          "goal": "Menulis query bertahap yang terbaca dengan CTE dan memberi peringkat/perbandingan antarbaris dengan window function tanpa menghapus baris asli.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Peringkat tanpa menghapus nama",
+              "body": "Memberi peringkat siswa di tiap kelas tanpa menghapus nama dan nilai aslinya, sambil menamai langkah hitungan antara agar mudah diikuti guru lain. **Window function** menghitung di atas jendela baris terkait — **PARTITION BY** membagi kelompok, **ORDER BY** mengurutkan di dalamnya — tetapi tiap baris tetap tampil, beda dengan GROUP BY yang melebur baris. **CTE** (WITH ...) menamai subquery agar query bertahap terbaca seperti cerita."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: peringkat penjualan per provinsi",
+              "steps": [
+                {
+                  "label": "CTE: total per toko dulu",
+                  "body": "Langkah antara diberi nama, bukan ditumpuk jadi subquery bersarang.",
+                  "code": "WITH total_toko AS (\n  SELECT provinsi, toko, SUM(nilai) AS total\n  FROM penjualan GROUP BY provinsi, toko\n)"
+                },
+                {
+                  "label": "Window: peringkat di tiap provinsi",
+                  "body": "ROW_NUMBER memberi nomor unik; RANK memberi nomor sama untuk nilai seri lalu melompat.",
+                  "code": "SELECT provinsi, toko, total,\n  RANK() OVER (PARTITION BY provinsi ORDER BY total DESC) AS peringkat\nFROM total_toko;"
+                }
+              ],
+              "intro": "Data contoh: Jawa-Kopi 150, Jawa-Teh 150, Jawa-Gula 80. RANK menghasilkan 1, 1, 3."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Nilai total 150, 150, 80 diberi RANK() menurun. Hasilnya?",
+              "feedback": "Nilai seri berbagi peringkat 1, peringkat berikutnya melompat ke 3. DENSE_RANK akan memberi 1, 1, 2.",
+              "options": [
+                "1, 2, 3",
+                "1, 1, 2",
+                "1, 1, 3",
+                "0, 0, 1"
+              ],
+              "answerIndex": 2
+            },
+            {
+              "type": "visual",
+              "heading": "GROUP BY vs window function",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "GROUP BY",
+                  "points": [
+                    "Baris melebur per kelompok",
+                    "Satu baris per kelompok",
+                    "Cocok: total per provinsi"
+                  ]
+                },
+                "right": {
+                  "title": "Window function",
+                  "points": [
+                    "Baris asli tetap tampil",
+                    "Hitungan melihat jendela baris",
+                    "Cocok: peringkat + detail baris"
+                  ]
+                }
+              },
+              "caption": "Butuh detail baris sekaligus hitungan kelompok? Window function."
+            },
+            {
+              "type": "teks",
+              "heading": "LAG, self-join, dan rencana query",
+              "body": "Membandingkan gaji karyawan dengan atasannya berarti mencocokkan tabel dengan dirinya sendiri. **LAG/LEAD** mengambil nilai baris sebelum/sesudahnya dalam jendela — dasar hitung pertumbuhan bulan-ke-bulan. **Self-join** memasangkan baris sebabel, misalnya karyawan ke atasan. Saat query lambat, baca **query plan** (EXPLAIN): pemindaian penuh tabel besar untuk mencari sedikit baris menandakan **indeks** yang hilang, tetapi indeks memperlambat penulisan dan memakan ruang."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh terpandu: pertumbuhan bulanan",
+              "steps": [
+                {
+                  "label": "Total per bulan",
+                  "body": "Agregasi dulu jadi deret bulanan.",
+                  "code": "WITH bulanan AS (\n  SELECT bulan, SUM(nilai) AS total FROM penjualan GROUP BY bulan\n)"
+                },
+                {
+                  "label": "LAG mengambil bulan lalu",
+                  "body": "Selisih terhadap baris sebelumnya dalam urutan bulan.",
+                  "code": "SELECT bulan, total,\n  total - LAG(total) OVER (ORDER BY bulan) AS selisih\nFROM bulanan;"
+                }
+              ],
+              "coba": {
+                "prompt": "Baris bulan pertama pada query LAG di atas menghasilkan selisih …",
+                "options": [
+                  "0",
+                  "NULL, karena tidak ada bulan sebelumnya",
+                  "Total bulan pertama",
+                  "Error"
+                ],
+                "answerIndex": 1,
+                "feedback": "LAG tanpa baris sebelumnya menghasilkan NULL; bungkus COALESCE bila laporan butuh 0."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: peringkat terpisah di tiap provinsi memakai RANK() OVER (____ provinsi ORDER BY total DESC).",
+              "feedback": "PARTITION BY membagi jendela per provinsi; tanpa itu peringkat dihitung global.",
+              "options": [
+                "GROUP BY",
+                "PARTITION BY",
+                "ORDER BY",
+                "HAVING"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: menambah indeks selalu mempercepat semua operasi pada tabel.",
+              "feedback": "Salah. Indeks mempercepat pencarian tertentu tetapi memperlambat insert/update dan memakan ruang; buat berdasarkan pola query nyata.",
+              "options": [
+                "Benar",
+                "Salah"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-bd-baru-028",
+              "topic": "window-vs-groupby",
+              "stem": "Kebutuhan: tiap toko tampil beserta peringkatnya di provinsi. Alat yang tepat adalah …",
+              "options": [
+                "LIMIT 1 per provinsi",
+                "GROUP BY provinsi saja",
+                "Window function RANK() OVER (PARTITION BY provinsi ...)",
+                "DISTINCT provinsi",
+                "UNION ALL per provinsi"
+              ],
+              "key": 2,
+              "explain": "Window function mempertahankan baris detail sambil menghitung peringkat per kelompok.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-029",
+              "topic": "cte-keterbacaan",
+              "stem": "Manfaat utama CTE (WITH ...) dalam query analitik bertahap adalah …",
+              "options": [
+                "Mengubah SQL menjadi Python",
+                "Menjamin hasil terurut",
+                "Selalu mempercepat eksekusi",
+                "Menamai langkah antara sehingga query terbaca dan mudah dirawat",
+                "Menghapus kebutuhan indeks"
+              ],
+              "key": 3,
+              "explain": "CTE adalah alat keterbacaan dan struktur; performa bergantung rencana eksekusi mesinnya.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-030",
+              "topic": "lag-pertumbuhan",
+              "stem": "Pertumbuhan penjualan bulan ini terhadap bulan lalu paling langsung dihitung dengan …",
+              "options": [
+                "COUNT DISTINCT bulan",
+                "FULL JOIN ke tabel kosong",
+                "HAVING total > bulan lalu",
+                "Self-join tanpa kondisi",
+                "LAG(total) OVER (ORDER BY bulan) lalu selisihnya"
+              ],
+              "key": 4,
+              "explain": "LAG mengambil nilai baris sebelumnya dalam jendela terurut.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            },
+            {
+              "id": "ds-bd-baru-031",
+              "topic": "indeks-tradeoff",
+              "stem": "Trade-off menambah indeks pada tabel yang sering ditulis adalah …",
+              "options": [
+                "Pencarian tertentu lebih cepat, tetapi penulisan lebih lambat dan ruang bertambah",
+                "Semua operasi selalu lebih cepat",
+                "Tabel tidak bisa di-join lagi",
+                "NULL hilang dari tabel",
+                "Transaksi tidak diperlukan"
+              ],
+              "key": 0,
+              "explain": "Indeks adalah struktur tambahan yang harus dipelihara setiap penulisan.",
+              "source": "Dokumentasi resmi PostgreSQL (postgresql.org/docs)"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-big-data-spark-cloud",
+            "qIds": [
+              "ds-bgd-034",
+              "ds-bgd-035",
+              "ds-bgd-036",
               "ds-bgd-055",
               "ds-bgd-056",
               "ds-bgd-057",
-              "ds-bgd-058",
               "ds-bgd-059",
               "ds-bgd-060"
             ]
-          }
+          },
+          "videoSources": [
+            {
+              "title": "SQL Window Functions | Clearly Explained | PARTITION BY, ORDER BY, ROW_NUMBER, RANK, DENSE_RANK",
+              "channel": "Maven Analytics",
+              "url": "https://www.youtube.com/watch?v=rIcB4zMYMas",
+              "durationSec": 472,
+              "concepts": "Window function sebagai fungsi plus jendela OVER dengan partisi dan urutan."
+            }
+          ]
         }
       ]
     }

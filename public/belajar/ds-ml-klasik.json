@@ -2,72 +2,455 @@
   "id": "ds-ml-klasik",
   "title": "ML Klasik & Strategi",
   "subtitle": "Model tabular klasik dan cara memutuskan langkah berikutnya",
-  "desc": "Keluarga model machine learning klasik — pohon, ensemble, model linear, SVM, clustering — beserta strategi proyeknya: dev set, metrik tunggal, error analysis, dan evaluasi jujur sampai deployment.",
+  "desc": "Keluarga model machine learning klasik — regresi, pohon dan ensemble, kNN/SVM/Naive Bayes, clustering dan PCA — beserta evaluasi jujur, validasi anti-bocor, dan strategi proyek: metrik tunggal, error analysis, dan diagnosis sebelum obat.",
   "icon": "🌲",
   "color": "#1f9d63",
-  "version": 1,
+  "version": 2,
   "units": [
     {
       "id": "ds-ml-klasik-unit-1",
-      "title": "ML Klasik dan Strateginya",
+      "title": "Model Klasik",
       "lessons": [
         {
-          "id": "ds-ml-klasik-ml",
-          "title": "Machine Learning Klasik",
-          "goal": "Memahami keluarga model klasik — tetangga, pohon dan ensemble, model linear, SVM, clustering, dan reduksi dimensi — beserta preprocessing dan kebocoran yang menentukan hasilnya.",
+          "id": "ds-ml-regresi",
+          "title": "Regresi Linear, Logistik & Regularisasi",
+          "goal": "Memasang model linear untuk angka dan probabilitas, lalu menahan koefisien agar tidak menghafal noise.",
           "blocks": [
             {
-              "heading": "Jarak dan pohon: dua cara membagi ruang",
-              "body": "Menebak selera pelanggan dari tetangga meja terdekat atau lewat pertanyaan berurutan sama-sama membagi pilihan, asal ukuran dompet yang besar tidak menenggelamkan ciri kecil lainnya. **k-NN** memprediksi dari k tetangga terdekat menurut jarak, sehingga ==skala fitur menentukan segalanya==: fitur bernilai jutaan menenggelamkan fitur satuan kecuali distandardisasi dulu. Jarak Euclidean adalah akar jumlah kuadrat selisih tiap sumbu. **Decision tree** membelah data secara rekursif memilih split yang paling mengurangi impurity seperti Gini, rakus dan interpretabel tetapi mudah overfit bila dibiarkan dalam. **Bagging** melatih banyak model pada sampel bootstrap lalu memvoting untuk menurunkan varians, dan **random forest** menambahkan subset fitur acak di tiap split agar pohon-pohonnya tidak berkorelasi. Boosting berjalan sebaliknya secara berurutan: AdaBoost menaikkan bobot contoh yang salah, gradient boosting dan XGBoost memasang pohon kecil pada residual, dan histogram boosting mempercepatnya dengan membinning fitur.",
-              "example": "Penghasilan jutaan dan tanggungan 0–8 harus distandardisasi sebelum k-NN, kalau tidak tetangga dipilih praktis hanya dari penghasilan."
+              "type": "teks",
+              "heading": "Garis lurus untuk menebak angka",
+              "body": "Seperti menarik garis tren harga cabai dari minggu ke minggu, **regresi linear** menebak angka dari kombinasi berbobot fitur. Koefisien adalah kemiringan: naik 1 satuan fitur mengubah prediksi sebesar koefisiennya, fitur lain tetap. Garis dipilih meminimalkan **least squares**, jumlah kuadrat selisih prediksi dan kenyataan, sehingga kesalahan besar dihukum jauh lebih berat."
             },
             {
-              "heading": "Model linear, margin, dan Bayes naif",
-              "body": "Garis batas lapak di pasar sebaiknya memberi ruang lega di kedua sisi, sambil membuang barang yang tak perlu dan menyusutkan tumpukan yang berlebihan. Regresi linear memasang garis least squares; regresi logistik melewatkan kombinasi linear melalui sigmoid menjadi probabilitas. **Ridge** menghukum kuadrat koefisien sehingga menyusutkan semuanya tanpa menolkan, **lasso** menghukum nilai mutlak sehingga menolkan sebagian dan menyeleksi fitur — keduanya menuntut fitur berskala sebanding. **SVM** mencari batas dengan margin terlebar, menghukum pelanggaran lewat slack dan parameter C, dan **kernel trick** mengganti dot product dengan fungsi kernel agar batas melengkung tercapai tanpa memetakan data ke dimensi tinggi secara eksplisit. **Naive Bayes** membalik peluang kelas diberikan fitur dengan asumsi fitur independen bersyarat kelas; penyebutnya sama untuk semua kelas sehingga cukup membandingkan pembilangnya.",
-              "example": "Lasso dengan alpha besar menyisakan sedikit fitur nonzero, sedangkan ridge mempertahankan semua fitur dengan koefisien lebih kecil."
+              "type": "contoh",
+              "heading": "Contoh: harga rumah dari luas",
+              "intro": "Model sederhana: harga (juta Rp) = 50 + 2 × luas (m²).",
+              "steps": [
+                {
+                  "label": "Baca koefisien",
+                  "body": "Intersep 50 = harga dasar; koefisien 2 = tiap tambahan 1 m² menaikkan prediksi Rp2 juta."
+                },
+                {
+                  "label": "Prediksi",
+                  "body": "Rumah 80 m²: 50 + 2×80 = 210, jadi prediksi Rp210 juta.",
+                  "code": "harga = 50 + 2*80  # 210 (juta Rp)"
+                },
+                {
+                  "label": "Cek residual",
+                  "body": "Harga asli 230 → **residual** = 230 − 210 = +20. Pola residual yang melengkung menandakan hubungan tak linear."
+                }
+              ],
+              "coba": {
+                "prompt": "Rumah 100 m² diprediksi berapa?",
+                "options": [
+                  "Rp150 juta",
+                  "Rp200 juta",
+                  "Rp250 juta",
+                  "Rp300 juta"
+                ],
+                "answerIndex": 2,
+                "feedback": "50 + 2×100 = 250 juta."
+              }
             },
             {
-              "heading": "Tanpa label: cluster, komponen, dan anomali",
-              "body": "Tanpa daftar nama, pedagang pasar tetap bisa dikelompokkan menurut kemiripan dagangannya, diringkas cirinya yang paling menonjol, dan yang menyendiri mudah terlihat mencurigakan. K-means menugaskan titik ke centroid terdekat lalu menggeser centroid ke rata-rata anggotanya sampai stabil; ia mengasumsikan cluster bulat sebanding dan sensitif skala serta inisialisasi. **Gaussian mixture** melunakkannya menjadi probabilitas keanggotaan, dilatih dengan EM yang bergantian menebak keanggotaan dan memperbarui parameter. **PCA** memproyeksikan data ke arah varians terbesar untuk mereduksi dimensi sambil mempertahankan informasi sebanyak mungkin, sedangkan t-SNE menjaga ketetanggaan lokal untuk visualisasi dan tidak layak ditafsirkan jarak globalnya. Isolation forest mengisolasi anomali dengan belahan acak: titik menyendiri terpisah dalam sedikit langkah, sehingga jalur pendek berarti mencurigakan. Semua metode ini menuntut penskalaan yang dipikirkan, bukan asal jalan.",
-              "example": "PCA cocok memadatkan fitur berkorelasi sebelum model; t-SNE cocok melihat gerombolan, bukan mengukur jarak antar gerombolan."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Koefisien fitur 'jumlah kamar' = −30 pada model harga rumah, padahal kamar lebih banyak biasanya lebih mahal. Penjelasan paling masuk akal?",
+              "feedback": "Koefisien dibaca 'fitur lain tetap'. Luas tetap + kamar bertambah = kamar makin sempit, jadi tanda negatif bisa masuk akal; kolinearitas luas–kamar juga membuatnya tak stabil.",
+              "options": [
+                "Model pasti salah hitung",
+                "Dengan luas tetap, kamar lebih banyak berarti kamar lebih sempit; kolinearitas juga bisa membalik tanda",
+                "Kamar memang selalu menurunkan harga",
+                "Intersep harus dihapus"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Preprocessing, kebocoran, dan optimasi",
-              "body": "Latihan soal bocoran membuat nilai ulangan terlihat hebat, tetapi tidak membuktikan siap menghadapi ujian asli; persiapan harus memakai bahan latihan saja, bukan kunci jawabannya. Sebagian besar kegagalan ML klasik adalah ==kebocoran==: scaler, imputasi, encoding, atau seleksi fitur yang dipasang pada seluruh data sebelum split membuat skor validasi terlalu optimistis. Aturan emasnya, pasang transformer hanya pada data latih di dalam **pipeline**, lalu terapkan ke validasi dan test; hal yang sama berlaku untuk data time series yang harus dibagi menurut waktu, bukan acak. Encoding kategorikal, imputasi nilai hilang, dan penanganan kelas imbalanced dipilih sesuai model dan metriknya. Gradient descent menuruni gradien loss dengan langkah learning rate: terlalu kecil merayap, terlalu besar melompat dan divergen. Permutation importance dan SHAP menjelaskan kontribusi fitur, kalibrasi menyelaraskan probabilitas dengan frekuensi nyata, dan early stopping menghentikan pelatihan saat validasi memburuk.",
-              "example": "Memasang StandardScaler pada semua data sebelum cross-validation membocorkan rata-rata test ke pelatihan dan menggelembungkan skor."
+              "type": "teks",
+              "heading": "Sigmoid: dari skor menjadi peluang",
+              "body": "Seperti mengubah nilai ujian menjadi peluang lulus, **regresi logistik** melewatkan skor linear z melalui **sigmoid** 1/(1+e^−z) menjadi probabilitas 0–1. z=0 berarti peluang 0,5; z positif besar mendekati 1. Model dilatih memaksimalkan **log-likelihood**, bukan akurasi, sehingga probabilitasnya bisa dikalibrasi dan ambang keputusan dipilih belakangan."
             },
             {
-              "heading": "Pendalaman dari video: hutan yang menilai dirinya",
-              "body": "Seratus ibu arisan yang masing-masing hanya mendengar sebagian cerita lalu memilih bersama biasanya lebih stabil, dan cerita yang tak didengar tiap ibu menjadi bahan uji jujurnya. Video StatQuest memperlihatkan random forest sebagai jawaban atas pohon tunggal yang akurat di data latih tetapi kaku pada sampel baru. Tiap pohon dilatih pada dataset bootstrap — sampel dengan pengembalian — sehingga sekitar sepertiga data asli tidak terpakai di pohon itu. Data ==out-of-bag== tersebut menjadi ujian jujur gratis: proporsi yang salah diklasifikasi adalah estimasi error tanpa set validasi terpisah. Keacakan kedua, subset variabel di tiap langkah, membuat pohon-pohon berbeda pendapat sehingga voting-nya stabil. Estimasi out-of-bag lalu dipakai menala jumlah variabel per split, mulai dari akar jumlah variabel dan mencoba nilai di sekitarnya. Pelajarannya melampaui hutan: rancang prosedur yang menyisihkan bukti jujur untuk menilai dirinya sendiri.",
-              "example": "Dari 300 baris, tiap pohon melewatkan kira-kira 100 baris; baris-baris itulah yang menilai pohon tersebut secara out-of-bag."
+              "type": "contoh",
+              "heading": "Contoh: peluang pelanggan membeli",
+              "intro": "Skor z = −1 + 0,5×kunjungan. Pelanggan berkunjung 6 kali.",
+              "steps": [
+                {
+                  "label": "Hitung skor",
+                  "body": "z = −1 + 0,5×6 = 2."
+                },
+                {
+                  "label": "Sigmoid",
+                  "body": "p = 1/(1+e^−2) ≈ 0,88. Peluang membeli sekitar 88%.",
+                  "code": "import math\np = 1/(1+math.exp(-2))  # 0.881"
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "Ambang 0,5 → diprediksi membeli. Ambang adalah pilihan bisnis, bukan bagian model."
+                }
+              ],
+              "coba": {
+                "prompt": "Jika z = 0, probabilitasnya?",
+                "options": [
+                  "0",
+                  "0,5",
+                  "1",
+                  "Tidak terdefinisi"
+                ],
+                "answerIndex": 1,
+                "feedback": "Sigmoid(0)=1/(1+1)=0,5."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Geser kekuatan regularisasi",
+              "visual": {
+                "kind": "slider",
+                "model": "regularisasi",
+                "param": {
+                  "label": "Lambda (kekuatan hukuman)",
+                  "min": 0,
+                  "max": 10,
+                  "step": 0.5,
+                  "initial": 1
+                },
+                "note": "Lambda besar menyusutkan koefisien ke nol: bias naik, varians turun."
+              },
+              "caption": "Amati koefisien menyusut saat lambda membesar; titik terbaik dicari di data validasi."
+            },
+            {
+              "type": "teks",
+              "heading": "Ridge menyusutkan, lasso menyeleksi",
+              "body": "Seperti mengikat tumpukan barang agar tak roboh, **regularisasi** menambah hukuman pada besar koefisien. **Ridge** (L2) menyusutkan semua koefisien tanpa menolkan; **lasso** (L1) menolkan sebagian sehingga menyeleksi fitur. Keduanya menuntut fitur berskala sebanding — standardisasi dulu — dan lambda dipilih lewat cross-validation."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Lasso dengan lambda sangat besar menyisakan semua fitur dengan koefisien kecil.'",
+              "feedback": "Salah. Itu perilaku ridge. Lasso menolkan koefisien satu per satu; lambda ekstrem menolkan semuanya hingga tersisa intersep.",
+              "options": [
+                "Benar",
+                "Salah — itu ridge; lasso menolkan fitur",
+                "Benar bila data distandardisasi",
+                "Salah — lambda tak berpengaruh"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: pilih hukuman yang tepat",
+              "intro": "200 fitur, 150 baris, banyak fitur sampah. Langkah terakhir giliranmu.",
+              "steps": [
+                {
+                  "label": "Diagnosis",
+                  "body": "Fitur > baris: model tanpa hukuman menghafal noise (varians tinggi)."
+                },
+                {
+                  "label": "Pilih",
+                  "body": "Lasso membantu membuang fitur sampah sekaligus menahan koefisien."
+                }
+              ],
+              "coba": {
+                "prompt": "Lambda dipilih berdasarkan apa?",
+                "options": [
+                  "Skor data latih tertinggi",
+                  "Skor cross-validation terbaik",
+                  "Lambda terbesar yang tersedia",
+                  "Jumlah fitur"
+                ],
+                "answerIndex": 1,
+                "feedback": "Lambda adalah hyperparameter: dipilih di validasi/CV, bukan data latih."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan pipeline regresi yang benar dari awal sampai akhir.",
+              "feedback": "Standardisasi dan pemilihan lambda harus di dalam CV agar tak bocor; test disentuh sekali di akhir.",
+              "items": [
+                "Bagi data: latih / validasi / test",
+                "Standardisasi fitur dari statistik data latih",
+                "Pilih lambda lewat cross-validation",
+                "Latih model final, nilai sekali di test"
+              ]
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "bank": [
             {
-              "afterBlock": 0,
-              "prompt": "Mengapa fitur harus distandardisasi sebelum k-NN?",
+              "id": "ds-ml-regresi-b1",
+              "topic": "regresi-linear",
+              "stem": "Model harga = 100 + 3×luas (juta Rp, m²). Prediksi rumah 60 m² adalah …",
               "options": [
-                "Agar data menjadi kategorikal",
-                "Karena jarak didominasi fitur berskala besar",
-                "Agar k menjadi ganjil",
-                "Karena k-NN tidak menerima angka"
+                "Rp280 juta",
+                "Rp300 juta",
+                "Rp163 juta",
+                "Rp103 juta",
+                "Rp180 juta"
               ],
-              "answerIndex": 1,
-              "feedback": "Jarak menjumlahkan kuadrat selisih, jadi fitur bernilai jutaan menenggelamkan fitur berskala satuan tanpa standardisasi."
+              "key": 0,
+              "explain": "100 + 3×60 = 280 juta. Intersep ditambah koefisien kali luas.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
             },
             {
-              "afterBlock": 3,
-              "prompt": "Di mana scaler boleh dipasang agar tidak bocor?",
+              "id": "ds-ml-regresi-b2",
+              "topic": "regresi-logistik",
+              "stem": "Skor logistik z = −2. Probabilitas kelas positif kira-kira …",
               "options": [
-                "Pada seluruh data sebelum split",
-                "Hanya pada data latih, di dalam pipeline",
-                "Pada data test saja",
-                "Pada data validasi saja"
+                "0,50",
+                "0,12",
+                "−2",
+                "0,02",
+                "0,88"
               ],
-              "answerIndex": 1,
-              "feedback": "Parameter preprocessing harus dihitung dari data latih saja lalu diterapkan ke validasi dan test, idealnya lewat pipeline."
+              "key": 1,
+              "explain": "Sigmoid(−2)=1/(1+e²)≈0,12. Skor negatif besar berarti peluang kecil.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
             }
           ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-008",
+              "ds-mlk-009",
+              "ds-mlk-010",
+              "ds-mlk-011",
+              "ds-mlk-017",
+              "ds-mlk-018",
+              "ds-mlk-019",
+              "ds-mlk-022",
+              "ds-mlk-023",
+              "ds-mlk-046"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-ml-pohon-ensemble",
+          "title": "Decision Tree, Random Forest & Boosting",
+          "goal": "Memahami pohon keputusan dan dua cara menggabungkannya: voting paralel (bagging/forest) vs koreksi berurutan (boosting).",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Pohon: pertanyaan berurutan yang membelah data",
+              "body": "Seperti permainan tebak hewan dengan pertanyaan ya/tidak, **decision tree** membelah data rekursif memilih split yang paling mengurangi **impurity** (mis. Gini). Pohon dalam menghafal data latih: bias rendah, varians tinggi. **Pruning** atau batas kedalaman menahannya, dan pohon tunggal mudah dibaca manusia."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: hitung Gini satu simpul",
+              "intro": "Simpul berisi 8 positif, 2 negatif.",
+              "steps": [
+                {
+                  "label": "Proporsi",
+                  "body": "p₁=0,8 dan p₂=0,2."
+                },
+                {
+                  "label": "Gini",
+                  "body": "1 − (0,8² + 0,2²) = 1 − 0,68 = 0,32. Simpul murni Gini-nya 0.",
+                  "code": "gini = 1 - (0.8**2 + 0.2**2)  # 0.32"
+                },
+                {
+                  "label": "Split terbaik",
+                  "body": "Split dipilih yang penurunan Gini tertimbangnya paling besar."
+                }
+              ],
+              "coba": {
+                "prompt": "Simpul 5 positif 5 negatif, Gini-nya?",
+                "options": [
+                  "0",
+                  "0,25",
+                  "0,5",
+                  "1"
+                ],
+                "answerIndex": 2,
+                "feedback": "1−(0,25+0,25)=0,5, paling campur untuk dua kelas."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Pohon dilatih tanpa batas kedalaman sampai tiap daun murni. Skor latih 100%, skor validasi jauh lebih rendah. Diagnosisnya?",
+              "feedback": "Overfitting: pohon menghafal noise. Batasi kedalaman/min sampel daun, pruning, atau pakai ensemble.",
+              "options": [
+                "Underfitting",
+                "Overfitting — varians tinggi",
+                "Data validasi salah label semua",
+                "Gini harus diganti entropi"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Bagging & random forest: voting banyak pohon",
+              "body": "Seperti seratus ibu arisan yang masing-masing hanya mendengar sebagian cerita lalu memilih bersama, **bagging** melatih pohon pada sampel **bootstrap** lalu memvoting untuk menurunkan varians. **Random forest** menambah subset fitur acak di tiap split agar pohon tak berkorelasi. Baris yang tak terambil (**out-of-bag**, ±37%) menjadi validasi jujur gratis."
+            },
+            {
+              "type": "visual",
+              "heading": "Feature importance contoh (random forest)",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "riwayat bayar",
+                    "value": 0.42
+                  },
+                  {
+                    "label": "penghasilan",
+                    "value": 0.27
+                  },
+                  {
+                    "label": "usia akun",
+                    "value": 0.15
+                  },
+                  {
+                    "label": "jumlah tanggungan",
+                    "value": 0.1
+                  },
+                  {
+                    "label": "kode pos",
+                    "value": 0.06
+                  }
+                ],
+                "unit": "porsi penurunan impurity"
+              },
+              "caption": "Penting ≠ sebab-akibat; fitur berkorelasi membagi kreditnya. Cek dengan permutation importance di data validasi."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: seberapa banyak data yang dilewatkan bootstrap?",
+              "intro": "300 baris, tiap pohon mengambil 300 sampel dengan pengembalian.",
+              "steps": [
+                {
+                  "label": "Peluang terlewat",
+                  "body": "Satu baris tak terambil: (1−1/300)³⁰⁰ ≈ 0,37."
+                },
+                {
+                  "label": "Out-of-bag",
+                  "body": "±37% baris (≈110) menilai pohon itu tanpa pernah dilatih di atasnya.",
+                  "code": "oob = (1-1/300)**300  # 0.368"
+                },
+                {
+                  "label": "Manfaat",
+                  "body": "Error OOB mengestimasi error generalisasi tanpa set validasi terpisah."
+                }
+              ],
+              "coba": {
+                "prompt": "Menambah pohon forest dari 500 ke 2000 biasanya…",
+                "options": [
+                  "Overfit makin parah",
+                  "Error stabil/membaik tipis, biaya komputasi naik",
+                  "Bias jadi nol",
+                  "Pohon jadi identik"
+                ],
+                "answerIndex": 1,
+                "feedback": "Lebih banyak pohon tak membuat forest overfit; ia konvergen, hanya lebih lambat."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Boosting: pohon kecil yang mengoreksi pendahulunya",
+              "body": "Seperti tim estafet yang tiap pelarinya memperbaiki kekurangan sebelumnya, **boosting** berjalan berurutan: **AdaBoost** menaikkan bobot contoh yang salah, **gradient boosting/XGBoost** memasang pohon kecil pada residual. Learning rate kecil + banyak pohon biasanya menang, tapi boosting sensitif noise dan butuh early stopping."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Random forest dan gradient boosting sama-sama melatih pohon secara paralel dan independen.'",
+              "feedback": "Salah. Forest paralel-independen; boosting berurutan, tiap pohon bergantung pada kesalahan pohon sebelumnya.",
+              "options": [
+                "Benar",
+                "Salah — boosting berurutan dan saling bergantung",
+                "Benar bila learning rate kecil",
+                "Salah — forest yang berurutan"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: pilih ensemble",
+              "intro": "Data tabular 50 ribu baris, label agak noisy, tenggat ketat.",
+              "steps": [
+                {
+                  "label": "Kandidat aman",
+                  "body": "Random forest: nyaris tanpa tuning, tahan noise."
+                },
+                {
+                  "label": "Kandidat akurat",
+                  "body": "Histogram gradient boosting sering lebih akurat, perlu tuning learning rate & early stopping."
+                }
+              ],
+              "coba": {
+                "prompt": "Langkah pertama yang paling masuk akal?",
+                "options": [
+                  "Tuning XGBoost seminggu",
+                  "Baseline forest dulu, lalu coba boosting dengan validasi",
+                  "Pohon tunggal terdalam",
+                  "Hapus label noisy manual"
+                ],
+                "answerIndex": 1,
+                "feedback": "Baseline kuat-cepat dulu; boosting diuji melawan baseline di validasi yang sama."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan cara kerja random forest.",
+              "feedback": "Bootstrap → pohon dengan subset fitur → voting; OOB menilai di sela-selanya.",
+              "items": [
+                "Ambil sampel bootstrap dari data latih",
+                "Latih pohon, tiap split hanya subset fitur acak",
+                "Ulangi untuk ratusan pohon",
+                "Prediksi = voting mayoritas / rata-rata pohon"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-ml-pohon-b1",
+              "topic": "random-forest",
+              "stem": "Mengapa random forest mengambil subset fitur acak di tiap split?",
+              "options": [
+                "Agar Gini selalu nol",
+                "Agar pelatihan lebih lambat",
+                "Agar pohon-pohon tidak berkorelasi sehingga voting menurunkan varians",
+                "Agar fitur penting selalu terpilih",
+                "Agar tidak perlu data latih"
+              ],
+              "key": 2,
+              "explain": "Dekorelasi antarpohon membuat rata-rata/voting jauh lebih stabil daripada pohon tunggal.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-pohon-b2",
+              "topic": "gradient-boosting-xgboost",
+              "stem": "Pada gradient boosting, pohon baru dilatih untuk memprediksi …",
+              "options": [
+                "Rata-rata semua label",
+                "Bobot AdaBoost",
+                "Label asli dari awal",
+                "Residual / gradien negatif loss pohon sebelumnya",
+                "Fitur yang hilang"
+              ],
+              "key": 3,
+              "explain": "Tiap pohon kecil mengoreksi kesalahan gabungan sebelumnya, diskalakan learning rate.",
+              "source": "scikit-learn documentation"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-003",
+              "ds-mlk-004",
+              "ds-mlk-005",
+              "ds-mlk-006",
+              "ds-mlk-007",
+              "ds-mlk-025",
+              "ds-mlk-041",
+              "ds-mlk-042",
+              "ds-mlk-045",
+              "ds-mlk-047"
+            ]
+          },
           "videoSources": [
             {
               "title": "StatQuest: Random Forests Part 1 - Building, Using and Evaluating",
@@ -76,107 +459,1283 @@
               "durationSec": 594,
               "concepts": "Bootstrap, subset fitur per split, voting, dan error out-of-bag sebagai estimasi jujur sekaligus alat menala jumlah variabel per split."
             }
+          ]
+        },
+        {
+          "id": "ds-ml-klasifikasi-klasik",
+          "title": "kNN, SVM & Naive Bayes",
+          "goal": "Tiga cara klasik menggambar batas kelas: tetangga terdekat, margin terlebar, dan peluang bersyarat.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "kNN: nilai dari tetangga terdekat",
+              "body": "Seperti menebak selera pelanggan dari tetangga meja terdekat, **k-NN** memprediksi dari k tetangga terdekat menurut jarak. Karena jarak menjumlahkan kuadrat selisih, **skala fitur menentukan segalanya**: fitur jutaan menenggelamkan fitur satuan kecuali distandardisasi. k kecil = varians tinggi, k besar = bias naik; k dipilih lewat validasi."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: jarak Euclidean dua pelanggan",
+              "intro": "Selisih dua fitur terstandardisasi: 3 dan 4.",
+              "steps": [
+                {
+                  "label": "Kuadratkan",
+                  "body": "3² + 4² = 9 + 16 = 25."
+                },
+                {
+                  "label": "Akar",
+                  "body": "√25 = 5. Itulah jarak Euclidean kedua titik.",
+                  "code": "import math\njarak = math.hypot(3, 4)  # 5.0"
+                },
+                {
+                  "label": "Voting",
+                  "body": "Kelas mayoritas k tetangga terdekat jadi prediksi."
+                }
+              ],
+              "coba": {
+                "prompt": "Selisih fitur (0, 2): jaraknya?",
+                "options": [
+                  "0",
+                  "2",
+                  "4",
+                  "√2"
+                ],
+                "answerIndex": 1,
+                "feedback": "√(0²+2²)=2."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "kNN dengan fitur penghasilan (jutaan) dan tanggungan (0–8) tanpa standardisasi. Tetangga dipilih praktis hanya berdasarkan…",
+              "feedback": "Penghasilan: selisih jutaan dikuadratkan menenggelamkan selisih tanggungan. Standardisasi dulu.",
+              "options": [
+                "Tanggungan",
+                "Penghasilan",
+                "Keduanya seimbang",
+                "Label kelas"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "SVM: batas dengan margin terlebar",
+              "body": "Seperti garis batas lapak pasar yang memberi ruang lega di kedua sisi, **SVM** mencari batas dengan **margin** terlebar, menghukum pelanggaran lewat parameter **C**: C besar memaksa hampir semua titik benar (varians naik), C kecil membiarkan pelanggaran demi margin lebar. **Kernel trick** mengganti dot product agar batas melengkung tercapai tanpa menghitung fitur raksasa."
+            },
+            {
+              "type": "visual",
+              "heading": "kNN vs SVM: dua watak batas",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "kNN",
+                  "points": [
+                    "Tanpa pelatihan; simpan semua data",
+                    "Prediksi lambat saat data besar",
+                    "Wajib standardisasi; sensitif fitur sampah"
+                  ]
+                },
+                "right": {
+                  "title": "SVM",
+                  "points": [
+                    "Batas ditentukan support vector saja",
+                    "Prediksi cepat; margin terlebar",
+                    "C & kernel perlu dituning; wajib scaling"
+                  ]
+                }
+              },
+              "caption": "Keduanya butuh skala sebanding; bedanya di kapan kerja dilakukan dan seberapa lentur batasnya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: membaca C pada SVM",
+              "intro": "Dua kelas tumpang tindih karena noise label.",
+              "steps": [
+                {
+                  "label": "C sangat besar",
+                  "body": "Batas meliuk mengejar tiap titik noise → overfit."
+                },
+                {
+                  "label": "C moderat",
+                  "body": "Sebagian titik dibiarkan melanggar, margin lebar, generalisasi lebih baik."
+                },
+                {
+                  "label": "Pilih C",
+                  "body": "Lewat cross-validation, bersama pilihan kernel (linear/RBF)."
+                }
+              ],
+              "coba": {
+                "prompt": "Kernel RBF terutama berguna saat…",
+                "options": [
+                  "Data sudah terpisah linear sempurna",
+                  "Batas kelas melengkung di ruang fitur asli",
+                  "Fitur kategorikal semua",
+                  "Data sangat sedikit"
+                ],
+                "answerIndex": 1,
+                "feedback": "RBF memetakan ke ruang berdimensi tinggi secara implisit sehingga batas melengkung jadi linear di sana."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Naive Bayes: peluang dengan asumsi naif",
+              "body": "Seperti menebak pengirim surat dari kata-katanya seolah tiap kata berdiri sendiri, **Naive Bayes** memakai teorema Bayes dengan asumsi fitur saling bebas bersyarat pada kelas. Asumsinya naif, tapi cepat, kuat di teks dan data kecil, dan jadi baseline yang sulit dikalahkan sebelum model rumit dicoba."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: spam atau bukan",
+              "intro": "P(spam)=0,3. Kata 'gratis' muncul di 90% spam dan 20% bukan spam.",
+              "steps": [
+                {
+                  "label": "Pembilang",
+                  "body": "0,3 × 0,9 = 0,27."
+                },
+                {
+                  "label": "Penyebut",
+                  "body": "0,27 + 0,7×0,2 = 0,27 + 0,14 = 0,41."
+                },
+                {
+                  "label": "Posterior",
+                  "body": "P(spam|'gratis') = 0,27/0,41 ≈ 0,66.",
+                  "code": "p = 0.27/0.41  # 0.659"
+                }
+              ],
+              "coba": {
+                "prompt": "Prior spam naik jadi 0,5, posteriornya…",
+                "options": [
+                  "Turun",
+                  "Naik",
+                  "Tetap 0,66",
+                  "Jadi 1"
+                ],
+                "answerIndex": 1,
+                "feedback": "Prior lebih besar mengangkat posterior untuk bukti yang sama."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Probabilitas Naive Bayes selalu terkalibrasi baik karena berasal dari teorema Bayes.'",
+              "feedback": "Salah. Asumsi independensi yang dilanggar membuat probabilitasnya ekstrem (mendekati 0/1); rankingnya bagus, kalibrasinya sering buruk.",
+              "options": [
+                "Benar",
+                "Salah — asumsi naif membuat probabilitas ekstrem",
+                "Benar untuk teks saja",
+                "Salah — Bayes tak menghasilkan probabilitas"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan langkah kNN yang benar untuk data baru.",
+              "feedback": "Scaler dipasang di data latih saja, lalu jarak dihitung di ruang terstandardisasi.",
+              "items": [
+                "Pasang scaler pada data latih",
+                "Standardisasi data latih dan data baru",
+                "Hitung jarak ke semua titik latih",
+                "Ambil k terdekat, voting kelas"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-ml-klas-b1",
+              "topic": "knn-jarak",
+              "stem": "Dua titik berselisih 6 dan 8 pada dua fitur terstandardisasi. Jarak Euclideannya …",
+              "options": [
+                "48",
+                "√14",
+                "7",
+                "14",
+                "10"
+              ],
+              "key": 4,
+              "explain": "√(6²+8²)=√100=10.",
+              "source": "Chris Albon, Machine Learning with Python Cookbook"
+            },
+            {
+              "id": "ds-ml-klas-b2",
+              "topic": "knn-k",
+              "stem": "k pada kNN yang terlalu kecil (mis. k=1) cenderung …",
+              "options": [
+                "Menghafal noise: varians tinggi",
+                "Selalu paling akurat",
+                "Membuat jarak tak terdefinisi",
+                "Menghapus kebutuhan scaling",
+                "Bias tinggi, varians rendah"
+              ],
+              "key": 0,
+              "explain": "k=1 mengikuti satu tetangga termasuk outlier; k dipilih lewat validasi.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-klas-b3",
+              "topic": "svm-margin",
+              "stem": "Support vector adalah …",
+              "options": [
+                "Semua titik data latih",
+                "Titik-titik terdekat batas yang menentukan margin",
+                "Fitur dengan koefisien terbesar",
+                "Titik yang salah klasifikasi saja",
+                "Vektor rata-rata kelas"
+              ],
+              "key": 1,
+              "explain": "Hanya titik di tepi margin yang menentukan batas SVM; titik lain bisa dibuang tanpa mengubah model.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-klas-b4",
+              "topic": "svm-c",
+              "stem": "Menaikkan C pada SVM umumnya …",
+              "options": [
+                "Menurunkan kebutuhan scaling",
+                "Memperlebar margin dan menambah pelanggaran",
+                "Menghukum pelanggaran lebih berat, margin menyempit",
+                "Menghapus kernel",
+                "Membuat model jadi kNN"
+              ],
+              "key": 2,
+              "explain": "C besar memaksa titik latih benar, berisiko overfit pada noise.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-klas-b5",
+              "topic": "naive-bayes",
+              "stem": "Asumsi 'naif' pada Naive Bayes adalah …",
+              "options": [
+                "Tidak ada prior",
+                "Fitur tidak berkorelasi sama sekali",
+                "Semua kelas sama sering",
+                "Fitur saling bebas bersyarat pada kelas",
+                "Data berdistribusi normal"
+              ],
+              "key": 3,
+              "explain": "Independensi bersyarat pada kelas menyederhanakan likelihood jadi perkalian per fitur.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-klas-b6",
+              "topic": "naive-bayes-teks",
+              "stem": "Naive Bayes sering jadi baseline kuat untuk klasifikasi teks karena …",
+              "options": [
+                "Tidak butuh label",
+                "Selalu terkalibrasi sempurna",
+                "Mengabaikan kata langka otomatis",
+                "Memahami tata bahasa",
+                "Cepat, bekerja baik dengan banyak fitur kata dan data terbatas"
+              ],
+              "key": 4,
+              "explain": "Multinomial NB cepat dan tangguh di ruang kata berdimensi tinggi.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-klas-b7",
+              "topic": "kernel-trick",
+              "stem": "Kernel trick memungkinkan SVM …",
+              "options": [
+                "Batas melengkung tanpa menghitung pemetaan fitur berdimensi tinggi secara eksplisit",
+                "Mengabaikan scaling",
+                "Memilih k otomatis",
+                "Menghitung jarak tetangga",
+                "Melatih tanpa data"
+              ],
+              "key": 0,
+              "explain": "Kernel menghitung dot product di ruang fitur implisit.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            }
           ],
           "bankRefs": {
             "packId": "ds-ml-klasik-strategi",
             "qIds": [
               "ds-mlk-001",
               "ds-mlk-002",
-              "ds-mlk-003",
-              "ds-mlk-004",
-              "ds-mlk-005",
-              "ds-mlk-006",
-              "ds-mlk-007",
-              "ds-mlk-008",
-              "ds-mlk-009",
-              "ds-mlk-010",
-              "ds-mlk-011",
               "ds-mlk-012",
               "ds-mlk-013",
-              "ds-mlk-014",
-              "ds-mlk-015",
-              "ds-mlk-016",
-              "ds-mlk-017",
-              "ds-mlk-018",
-              "ds-mlk-019",
-              "ds-mlk-020",
-              "ds-mlk-021",
-              "ds-mlk-022",
-              "ds-mlk-023",
-              "ds-mlk-024",
-              "ds-mlk-025",
-              "ds-mlk-041",
-              "ds-mlk-042",
-              "ds-mlk-043",
-              "ds-mlk-044",
-              "ds-mlk-045",
-              "ds-mlk-046",
-              "ds-mlk-047",
-              "ds-mlk-048",
-              "ds-mlk-049",
-              "ds-mlk-050",
-              "ds-mlk-051",
-              "ds-mlk-052"
+              "ds-mlk-014"
             ]
-          }
+          },
+          "videoSources": []
         },
         {
-          "id": "ds-ml-klasik-strategi",
-          "title": "Strategi ML",
-          "goal": "Memutuskan apa yang dikerjakan berikutnya dalam proyek ML: dev set dan metrik yang benar, error analysis, diagnosis bias–variance, dan evaluasi yang jujur sampai deployment.",
+          "id": "ds-ml-clustering-pca",
+          "title": "Clustering & PCA",
+          "goal": "Menemukan kelompok tanpa label dan memadatkan fitur tanpa membuang pola utamanya.",
           "blocks": [
             {
-              "heading": "Dev set dan satu metrik angka",
-              "body": "Sebelum lomba masak, tentukan satu penentu kemenangan dan syarat minimum lainnya, lalu latihannya memakai bahan serta juri yang mirip hari perlombaan sebenarnya. Strategi dimulai sebelum model: dev dan test set harus mencerminkan ==distribusi masa depan yang ingin dimenangkan==, dan keduanya berasal dari distribusi yang sama agar diagnosis tidak ambigu. Tetapkan **satu metrik angka tunggal** untuk dioptimasi — precision dan recall digabung menjadi F1, akurasi banyak pasar dirata-rata — karena tim yang mengejar dua angka akan berdebat, bukan beriterasi. Kriteria lain seperti latency atau ukuran model menjadi **satisficing metric**: cukup memenuhi ambang, bukan dimaksimalkan. Ukuran dev harus cukup besar untuk mendeteksi selisih yang berarti, dan bila metrik atau dev set terbukti menyesatkan — distribusi berubah, overfit ke dev, atau tidak mengukur yang penting bagi produk — ganti dengan cepat, bukan dipertahankan demi konsistensi.",
-              "example": "Optimasi F1 dengan syarat latency di bawah 100 milidetik: satu angka dikejar, satu ambang dijaga."
+              "type": "teks",
+              "heading": "K-means: kelompok dari titik terdekat ke pusat",
+              "body": "Seperti mengelompokkan pedagang pasar menurut kemiripan dagangannya tanpa daftar nama, **k-means** menugaskan titik ke **centroid** terdekat lalu menggeser centroid ke rata-rata anggotanya, berulang sampai stabil. Ia mengasumsikan kelompok bulat dan seukuran, sensitif skala dan inisialisasi, dan k harus dipilih (elbow/silhouette)."
             },
             {
-              "heading": "Error analysis dan diagnosis bias–variance",
-              "body": "Warung yang sepi jangan langsung ganti menu semuanya; catat dulu seratus pembeli yang batal dan alasan terbanyaknya, supaya perbaikan menyasar penyebab terbesar. Bangun sistem pertama dengan cepat, lalu periksa manual sekitar seratus contoh dev yang salah dan kategorikan penyebabnya; persentase tiap kategori adalah ==batas atas keuntungan== memperbaikinya, dasar prioritas yang jujur. Diagnosis praktisnya: bias kira-kira error training, varians kira-kira selisih error dev dan training, keduanya dibandingkan dengan error optimal atau performa manusia terbaik yang bisa dicapai. Bias yang bisa dihindari tinggi diobati model lebih besar, fitur lebih baik, regularisasi lebih kecil — menambah data tidak menolong. Varians tinggi diobati data lebih banyak, regularisasi, early stopping, seleksi fitur. Data dari distribusi lain boleh untuk training asal dev dan test tetap distribusi target, dan ketidakcocokan distribusi didiagnosis dengan training-dev set.",
-              "example": "Bila hanya 5% error dev berupa anjing yang dikira kucing, proyek anti-anjing sempurna pun hanya memotong 5% error."
+              "type": "contoh",
+              "heading": "Contoh: satu putaran k-means",
+              "intro": "Titik x=2 dan x=4 satu kelompok; centroid awal x=0.",
+              "steps": [
+                {
+                  "label": "Tugaskan",
+                  "body": "Keduanya terdekat ke centroid kelompok ini."
+                },
+                {
+                  "label": "Geser",
+                  "body": "Centroid baru = rata-rata (2+4)/2 = 3.",
+                  "code": "centroid = (2+4)/2  # 3"
+                },
+                {
+                  "label": "Ulangi",
+                  "body": "Tugaskan ulang ke centroid terdekat sampai tak ada yang berpindah."
+                }
+              ],
+              "coba": {
+                "prompt": "Kelompok berisi 10, 20, 30: centroid barunya?",
+                "options": [
+                  "15",
+                  "20",
+                  "25",
+                  "30"
+                ],
+                "answerIndex": 1,
+                "feedback": "Rata-rata = 60/3 = 20."
+              }
             },
             {
-              "heading": "Metrik klasifikasi dan validasi yang jujur",
-              "body": "Saringan santan yang terlalu rapat menahan ampas tetapi juga membuang santan bagus, jadi ketepatan saringan dinilai dari kedua kesalahan itu, bukan satu sisi saja. Precision menjawab dari yang diprediksi positif berapa yang benar, recall dari semua positif asli berapa yang tertangkap; keduanya dihitung dari confusion matrix dan bertukar tempat lewat ambang keputusan. **ROC-AUC** menilai kualitas ranking di semua ambang, sedangkan MCC merangkum keempat sel confusion matrix menjadi korelasi yang tetap jujur pada kelas imbalanced. Cross-validation memilih model dengan error uji terendah, tetapi menala hyperparameter di lipatan yang sama lalu melaporkan skornya adalah optimisme; **nested CV** memisahkan loop penalaan di dalam dari loop penilaian di luar. Membandingkan dua model pada contoh yang sama memakai uji berpasangan seperti McNemar, yang hanya peduli contoh di mana keduanya berbeda pendapat.",
-              "example": "AUC tinggi dengan precision rendah pada ambang kerja berarti ranking bagus tetapi keputusan operasionalnya belum tentu berguna."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "K-means pada dua kelompok berbentuk bulan sabit yang saling mengait. Hasilnya cenderung…",
+              "feedback": "K-means memotong ruang dengan batas lurus antarcentroid, jadi kelompok non-cembung terpotong salah. DBSCAN/spectral lebih cocok.",
+              "options": [
+                "Sempurna mengikuti sabit",
+                "Memotong sabit secara lurus dan mencampur anggota",
+                "Menemukan k otomatis",
+                "Mengabaikan skala"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Dari offline ke produksi tanpa menipu diri",
-              "body": "Resep yang enak dicicipi keluarga belum tentu laku di warung; jual percobaan kecil dulu, awasi pembeli dari tiap kampung, dan jangan korbankan satu kelompok. Skor offline bukan akhir: model diuji lewat **A/B testing** pada pengguna nyata, atau shadow deployment yang menjalankan model baru di samping yang lama tanpa memengaruhi pengguna, sambil menjaga guardrail metrics agar metrik utama tidak naik dengan mengorbankan yang lain. Evaluasi per slice membongkar kegagalan pada subkelompok yang tenggelam di rata-rata, audit label noise memeriksa apakah yang salah modelnya atau labelnya, dan ambang dipilih sadar biaya karena positif palsu dan negatif palsu jarang sama mahal. Fairness metrics memeriksa apakah error terbagi adil antar kelompok, dan model card mendokumentasikan maksud, data, batas, dan hasil evaluasi agar pemakai berikutnya tidak menebak. End-to-end menang bila data berlabel melimpah, kalah bila pengetahuan hand-engineered adalah subsidi informasi yang dibutuhkan.",
-              "example": "Model dengan akurasi total naik tetapi slice pengguna daerah terpencil anjlok belum layak rilis tanpa perbaikan atau guardrail."
+              "type": "teks",
+              "heading": "PCA: sumbu baru searah variasi terbesar",
+              "body": "Seperti memotret kerumunan dari sudut yang paling memperlihatkan sebarannya, **PCA** mencari sumbu ortogonal berurutan dengan **varians** terbesar. Komponen pertama menangkap pola dominan; membuang komponen kecil memadatkan data dan membuang noise. PCA linear dan sensitif skala — standardisasi dulu — dan komponennya campuran fitur, bukan fitur asli."
             },
             {
-              "heading": "Pendalaman dari video: diagnosis sebelum obat",
-              "body": "Motor mogok jangan asal ganti semua suku cadang; periksa bagian mana yang paling menghambat perjalanan, ganti sementara dengan yang pasti beres, lalu ukur bedanya. Kuliah Stanford CS229 tentang debugging model menekankan urutan yang sama dengan catatan strategi: jangan mencoba perbaikan secara acak, karena sebagian memakan waktu berbulan-bulan dan ternyata tidak menolong. Mulailah dari diagnosis bias versus varians lewat error training dan dev serta kurva belajarnya, lalu bedakan apakah yang rusak algoritma optimasinya atau fungsi objektifnya dengan membandingkan nilai objektif solusi yang ditemukan. Untuk pipeline banyak komponen, ==error analysis per bagian== mengganti satu komponen dengan jawaban benar dan mengukur kenaikan akurasi sistem; komponen dengan lompatan terbesar adalah tempat bekerja, sedangkan ablative analysis membuang komponen satu per satu untuk melihat mana yang sungguh berjasa. Bangun versi sederhana dengan cepat, ukur, lalu biarkan bukti memilih langkah berikutnya.",
-              "example": "Mengganti detektor wajah dengan kotak label manual menaikkan akurasi sistem dari 85% ke 91% berarti detektor itulah prioritasnya."
+              "type": "visual",
+              "heading": "Varians yang dijelaskan tiap komponen",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "PC1",
+                    "value": 80
+                  },
+                  {
+                    "label": "PC2",
+                    "value": 15
+                  },
+                  {
+                    "label": "PC3",
+                    "value": 5
+                  }
+                ],
+                "unit": "% varians"
+              },
+              "caption": "PC1+PC2 menangkap 95% varians: memadatkan 3 fitur jadi 2 kehilangan hanya 5%."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: berapa komponen cukup?",
+              "intro": "Varians komponen: 8; 1,5; 0,5 (total 10).",
+              "steps": [
+                {
+                  "label": "PC1",
+                  "body": "8/10 = 80% varians."
+                },
+                {
+                  "label": "PC1+PC2",
+                  "body": "9,5/10 = 95% — cukup untuk target 90%.",
+                  "code": "rasio = (8+1.5)/10  # 0.95"
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "Simpan 2 komponen; buang PC3 yang kebanyakan noise."
+                }
+              ],
+              "coba": {
+                "prompt": "Target 99% varians butuh berapa komponen?",
+                "options": [
+                  "1",
+                  "2",
+                  "3",
+                  "Tidak bisa"
+                ],
+                "answerIndex": 2,
+                "feedback": "Dua komponen baru 95%; perlu ketiganya untuk 100%."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Jarak antar gerombolan di plot t-SNE bisa dibaca sebagai jarak sebenarnya antar kelompok.'",
+              "feedback": "Salah. t-SNE menjaga tetangga lokal untuk visualisasi; jarak dan ukuran gerombolan globalnya tidak bermakna kuantitatif. PCA yang linear lebih jujur soal jarak.",
+              "options": [
+                "Benar",
+                "Salah — t-SNE hanya menjaga struktur lokal",
+                "Benar bila perplexity besar",
+                "Salah — t-SNE tak pernah mengelompok"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Menilai cluster tanpa label kebenaran",
+              "body": "Seperti menilai pengelompokan arsip tanpa kunci jawaban, cluster dinilai dari kekompakan dan keterpisahan: **silhouette** membandingkan jarak ke kelompok sendiri vs kelompok terdekat lain (−1..1). Nilai tinggi berarti anggota rapat dan jauh dari kelompok lain. Tetap saja, cluster yang rapi belum tentu bermakna bisnis — periksa profil tiap kelompok."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: hitung silhouette satu titik",
+              "intro": "Jarak rata-rata ke kelompok sendiri a=2, ke kelompok terdekat b=8.",
+              "steps": [
+                {
+                  "label": "Rumus",
+                  "body": "s = (b−a)/max(a,b)."
+                },
+                {
+                  "label": "Hitung",
+                  "body": "s = (8−2)/8 = 0,75 — titik ini pas di kelompoknya.",
+                  "code": "s = (8-2)/8  # 0.75"
+                }
+              ],
+              "coba": {
+                "prompt": "Jika a=8 dan b=2, artinya…",
+                "options": [
+                  "Sangat pas",
+                  "Mungkin salah kelompok (s negatif)",
+                  "Netral sempurna",
+                  "k harus 1"
+                ],
+                "answerIndex": 1,
+                "feedback": "s=(2−8)/8=−0,75: lebih dekat ke kelompok lain daripada kelompoknya sendiri."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan pipeline clustering yang sehat.",
+              "feedback": "Skala menentukan jarak, jadi standardisasi mendahului k-means; profil kelompok diperiksa terakhir.",
+              "items": [
+                "Standardisasi fitur",
+                "Pilih k (elbow/silhouette)",
+                "Jalankan k-means beberapa inisialisasi",
+                "Profilkan tiap cluster untuk makna bisnis"
+              ]
             }
           ],
-          "microChecks": [
+          "microChecks": [],
+          "bank": [
             {
-              "afterBlock": 0,
-              "prompt": "Apa peran satisficing metric?",
+              "id": "ds-ml-clus-b1",
+              "topic": "k-means",
+              "stem": "K-means paling cocok untuk kelompok yang …",
               "options": [
-                "Angka utama yang dimaksimalkan",
-                "Kriteria yang cukup memenuhi ambang, bukan dimaksimalkan",
-                "Metrik untuk data training saja",
-                "Pengganti dev set"
+                "Berbentuk sabit memanjang",
+                "Kurang lebih bulat dan seukuran",
+                "Berbeda kepadatan ekstrem",
+                "Tanpa struktur sama sekali",
+                "Berlabel lengkap"
               ],
-              "answerIndex": 1,
-              "feedback": "Satu metrik dioptimasi; kriteria lain seperti latency cukup dijaga di atas atau di bawah ambangnya."
+              "key": 1,
+              "explain": "Penugasan ke centroid terdekat menghasilkan wilayah cembung mirip bola.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
             },
             {
-              "afterBlock": 2,
-              "prompt": "Mengapa nested cross-validation diperlukan saat menala hyperparameter?",
+              "id": "ds-ml-clus-b2",
+              "topic": "pca",
+              "stem": "Komponen utama pertama PCA adalah arah dengan …",
               "options": [
-                "Agar training lebih cepat",
-                "Agar skor penilaian tidak optimistis karena penalaan memakai lipatan yang sama",
-                "Agar data menjadi seimbang",
-                "Agar model tidak perlu test set selamanya"
+                "Jumlah fitur terbanyak",
+                "Varians terkecil",
+                "Varians terbesar di data",
+                "Korelasi nol dengan semua fitur",
+                "Rata-rata terbesar"
               ],
-              "answerIndex": 1,
-              "feedback": "Loop dalam menala, loop luar menilai prosedur penalaan itu sendiri, sehingga estimasi generalisasinya jujur."
+              "key": 2,
+              "explain": "PC1 memaksimalkan varians proyeksi; komponen berikut ortogonal dengan varians menurun.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-clus-b3",
+              "topic": "pca-scaling",
+              "stem": "Mengapa fitur distandardisasi sebelum PCA?",
+              "options": [
+                "Agar k terpilih otomatis",
+                "Agar varians total nol",
+                "Agar komponen ortogonal",
+                "Agar fitur berskala besar tidak mendominasi varians hanya karena satuannya",
+                "Agar data jadi kategorikal"
+              ],
+              "key": 3,
+              "explain": "PCA mengejar varians; satuan besar menang tanpa standardisasi.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-clus-b4",
+              "topic": "silhouette",
+              "stem": "Silhouette rata-rata mendekati 0 berarti …",
+              "options": [
+                "Tidak ada cluster sama sekali pasti",
+                "k terlalu kecil pasti",
+                "Data harus distandardisasi ulang",
+                "Cluster sangat terpisah",
+                "Titik-titik berada di perbatasan antarcluster"
+              ],
+              "key": 4,
+              "explain": "s≈0 berarti jarak ke kelompok sendiri ≈ ke kelompok terdekat lain.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-clus-b5",
+              "topic": "dbscan",
+              "stem": "Kelebihan DBSCAN dibanding k-means adalah …",
+              "options": [
+                "Menemukan kelompok bentuk bebas dan menandai noise sebagai outlier",
+                "Tidak punya parameter",
+                "Menentukan label kelas",
+                "Bekerja tanpa jarak",
+                "Selalu lebih cepat"
+              ],
+              "key": 0,
+              "explain": "DBSCAN berbasis kepadatan: bentuk arbitrer, titik sepi jadi noise.",
+              "source": "scikit-learn documentation"
             }
           ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-015",
+              "ds-mlk-016",
+              "ds-mlk-043",
+              "ds-mlk-044",
+              "ds-mlk-049",
+              "ds-mlk-050",
+              "ds-mlk-051"
+            ]
+          },
+          "videoSources": []
+        }
+      ]
+    },
+    {
+      "id": "ds-ml-klasik-unit-2",
+      "title": "Evaluasi & Strategi",
+      "lessons": [
+        {
+          "id": "ds-ml-evaluasi-metrik",
+          "title": "Evaluasi & Metrik Klasifikasi",
+          "goal": "Membaca confusion matrix dan memilih metrik serta ambang sesuai biaya kesalahan, bukan kebiasaan.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Confusion matrix: empat nasib prediksi",
+              "body": "Seperti saringan santan yang terlalu rapat menahan ampas tapi membuang santan bagus, klasifikasi punya dua kesalahan berbeda. **Confusion matrix** menghitung TP, FP, FN, TN. **Precision** = dari yang diprediksi positif berapa benar; **recall** = dari yang sungguh positif berapa tertangkap. Akurasi menipu saat kelas timpang."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: deteksi penipuan",
+              "intro": "TP=80, FP=20, FN=40, TN=860.",
+              "steps": [
+                {
+                  "label": "Precision",
+                  "body": "80/(80+20) = 0,80."
+                },
+                {
+                  "label": "Recall",
+                  "body": "80/(80+40) ≈ 0,67.",
+                  "code": "prec, rec = 80/100, 80/120  # 0.80, 0.667"
+                },
+                {
+                  "label": "F1",
+                  "body": "Rata-rata harmonik ≈ 0,73. Akurasi 94% terdengar hebat padahal sepertiga penipuan lolos."
+                }
+              ],
+              "coba": {
+                "prompt": "Model memprediksi semua negatif pada data 95% negatif. Akurasinya?",
+                "options": [
+                  "5%",
+                  "50%",
+                  "95% tapi recall 0",
+                  "Tidak terdefinisi"
+                ],
+                "answerIndex": 2,
+                "feedback": "Akurasi tinggi dari kelas mayoritas; recall nol berarti tak satu pun positif tertangkap."
+              }
+            },
+            {
+              "type": "visual",
+              "heading": "Geser ambang: precision vs recall",
+              "visual": {
+                "kind": "slider",
+                "model": "threshold",
+                "param": {
+                  "label": "Ambang keputusan",
+                  "min": 0.1,
+                  "max": 0.9,
+                  "step": 0.05,
+                  "initial": 0.5
+                },
+                "note": "Ambang naik: precision cenderung naik, recall turun."
+              },
+              "caption": "Ambang adalah tuas bisnis: sesuaikan dengan biaya FP vs FN, bukan selalu 0,5."
+            },
+            {
+              "type": "teks",
+              "heading": "ROC-AUC menilai ranking, bukan keputusan",
+              "body": "Seperti menilai juri dari urutan peserta yang ia susun, **ROC-AUC** mengukur peluang positif acak berperingkat di atas negatif acak, di semua ambang. AUC tinggi dengan precision rendah pada ambang kerja berarti ranking bagus tapi keputusan operasional belum tentu. Untuk kelas sangat timpang, kurva **precision–recall** lebih jujur."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Skrining penyakit langka: FN (sakit terlewat) jauh lebih berbahaya daripada FP (periksa lanjutan). Tuas yang tepat?",
+              "feedback": "Turunkan ambang untuk menaikkan recall, terima precision turun; biaya FN mendominasi.",
+              "options": [
+                "Naikkan ambang demi precision",
+                "Turunkan ambang demi recall",
+                "Pakai akurasi saja",
+                "Hapus kelas positif"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: biaya menentukan ambang",
+              "intro": "FP berbiaya 1 (cek manual), FN berbiaya 50 (penipuan lolos).",
+              "steps": [
+                {
+                  "label": "Ambang 0,5",
+                  "body": "FP=20, FN=40 → biaya 20 + 2000 = 2020."
+                },
+                {
+                  "label": "Ambang 0,2",
+                  "body": "FP=120, FN=10 → biaya 120 + 500 = 620.",
+                  "code": "biaya = 120*1 + 10*50  # 620"
+                },
+                {
+                  "label": "Pilih",
+                  "body": "Ambang rendah menang walau precision anjlok, karena FN mahal."
+                }
+              ],
+              "coba": {
+                "prompt": "Jika biaya FN = biaya FP, ambang dipilih untuk…",
+                "options": [
+                  "Recall maksimum",
+                  "Meminimalkan total kesalahan (FP+FN)",
+                  "Precision maksimum",
+                  "AUC maksimum"
+                ],
+                "answerIndex": 1,
+                "feedback": "Biaya sama berarti total kesalahan yang diminimalkan."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Kalibrasi: probabilitas yang bisa dipercaya",
+              "body": "Seperti ramalan hujan 70% yang sungguh hujan 7 dari 10 kali, model **terkalibrasi** bila probabilitasnya cocok frekuensi nyata. Ranking bagus belum tentu kalibrasi bagus. Periksa kurva kalibrasi di validasi; perbaiki dengan Platt scaling atau isotonic regression bila meleset."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'AUC 0,95 menjamin precision tinggi pada ambang 0,5.'",
+              "feedback": "Salah. AUC menilai ranking di semua ambang; pada kelas timpang precision di satu ambang bisa tetap rendah.",
+              "options": [
+                "Benar",
+                "Salah — AUC soal ranking, bukan satu ambang",
+                "Benar bila data seimbang saja yang salah",
+                "Salah — AUC maksimum 0,5"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: baca metrik per segmen",
+              "intro": "Akurasi total naik, tapi slice pengguna daerah terpencil anjlok.",
+              "steps": [
+                {
+                  "label": "Diagnosis",
+                  "body": "Rata-rata menyembunyikan kegagalan segmen (**slice evaluation**)."
+                },
+                {
+                  "label": "Tindak",
+                  "body": "Perbaiki data/fitur segmen itu atau tahan rilis dengan guardrail per segmen."
+                }
+              ],
+              "coba": {
+                "prompt": "Metrik tunggal untuk memilih model sebaiknya…",
+                "options": [
+                  "Akurasi selalu",
+                  "Satu metrik utama + guardrail segmen/biaya",
+                  "Semua metrik tanpa prioritas",
+                  "Skor data latih"
+                ],
+                "answerIndex": 1,
+                "feedback": "Satu angka keputusan, dijaga batas yang tak boleh dilanggar."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan memilih ambang yang benar.",
+              "feedback": "Probabilitas dulu, biaya kesalahan menentukan ambang, test hanya untuk laporan akhir.",
+              "items": [
+                "Latih model penghasil probabilitas",
+                "Tentukan biaya FP dan FN bersama bisnis",
+                "Pilih ambang termurah di validasi",
+                "Laporkan metrik akhir di test"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-ml-eval-b1",
+              "topic": "precision-recall-hitung",
+              "stem": "TP=30, FP=10, FN=30. Precision dan recall berturut-turut …",
+              "options": [
+                "1,00 dan 0,50",
+                "0,75 dan 0,50",
+                "0,50 dan 0,75",
+                "0,75 dan 0,75",
+                "0,43 dan 0,50"
+              ],
+              "key": 1,
+              "explain": "Precision=30/40=0,75; recall=30/60=0,50.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-eval-b2",
+              "topic": "roc-auc",
+              "stem": "AUC = 0,5 berarti model …",
+              "options": [
+                "Hanya benar separuh data latih",
+                "Sempurna",
+                "Setara tebakan acak dalam ranking",
+                "Selalu salah",
+                "Terlalu percaya diri"
+              ],
+              "key": 2,
+              "explain": "Positif acak berperingkat di atas negatif acak dengan peluang 50%.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-eval-b3",
+              "topic": "class-imbalance",
+              "stem": "Pada kelas positif 1%, metrik yang paling menipu adalah …",
+              "options": [
+                "PR-AUC",
+                "Recall",
+                "Precision",
+                "Akurasi",
+                "F1"
+              ],
+              "key": 3,
+              "explain": "Prediksi semua negatif memberi akurasi 99% dengan recall nol.",
+              "source": "Chris Albon, Machine Learning with Python Cookbook"
+            },
+            {
+              "id": "ds-ml-eval-b4",
+              "topic": "threshold",
+              "stem": "Menaikkan ambang keputusan umumnya …",
+              "options": [
+                "Keduanya naik",
+                "Keduanya turun",
+                "AUC naik",
+                "Kalibrasi membaik",
+                "Precision naik, recall turun"
+              ],
+              "key": 4,
+              "explain": "Lebih sedikit prediksi positif: yang lolos lebih meyakinkan, lebih banyak positif terlewat.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-eval-b5",
+              "topic": "kalibrasi",
+              "stem": "Model berkata 0,8 untuk 100 kasus dan 55 yang benar-benar positif. Model ini …",
+              "options": [
+                "Terlalu percaya diri, kalibrasi buruk",
+                "Sempurna",
+                "Rankingnya pasti buruk",
+                "Ambangnya harus 0,8",
+                "Terlalu konservatif"
+              ],
+              "key": 0,
+              "explain": "Frekuensi nyata 55% jauh di bawah probabilitas 80%.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-eval-b6",
+              "topic": "mcc",
+              "stem": "Kelebihan MCC dibanding akurasi pada kelas timpang adalah …",
+              "options": [
+                "Mengabaikan TN",
+                "Memakai keempat sel confusion matrix dan bernilai 0 untuk tebakan acak",
+                "Selalu lebih besar dari F1",
+                "Tidak butuh ambang",
+                "Hanya untuk regresi"
+              ],
+              "key": 1,
+              "explain": "MCC merangkum TP, FP, FN, TN; acak ≈ 0, sempurna = 1.",
+              "source": "scikit-learn documentation"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-024",
+              "ds-mlk-033",
+              "ds-mlk-035",
+              "ds-mlk-036",
+              "ds-mlk-058",
+              "ds-mlk-059"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-ml-validasi-overfitting",
+          "title": "Validasi, Overfitting & Kebocoran",
+          "goal": "Mengestimasi performa masa depan dengan jujur: split yang benar, cross-validation, dan anti-bocor.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Tiga set, tiga tugas berbeda",
+              "body": "Seperti latihan, tryout, dan ujian asli, data dibagi **train** untuk belajar, **validation/dev** untuk memilih model dan hyperparameter, dan **test** yang disentuh sekali di akhir. Menala di test membuat skornya optimistis dan tak lagi mengestimasi masa depan. Dev harus menyerupai distribusi pemakaian nyata."
+            },
+            {
+              "type": "visual",
+              "heading": "Holdout vs cross-validation",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Holdout tunggal",
+                  "points": [
+                    "Cepat, sederhana",
+                    "Estimasi berisik bila data kecil",
+                    "Satu split bisa kebetulan mudah"
+                  ]
+                },
+                "right": {
+                  "title": "K-fold CV",
+                  "points": [
+                    "Tiap baris pernah jadi validasi",
+                    "Estimasi lebih stabil",
+                    "K kali pelatihan; tetap bisa bocor bila pipeline salah"
+                  ]
+                }
+              },
+              "caption": "Data kecil → CV; data besar → holdout sering cukup."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: 5-fold cross-validation",
+              "intro": "1.000 baris dibagi 5 lipatan 200 baris.",
+              "steps": [
+                {
+                  "label": "Tiap putaran",
+                  "body": "Latih 800, validasi 200; lipatan validasi bergilir."
+                },
+                {
+                  "label": "Skor",
+                  "body": "Rata-rata 5 skor validasi ± simpangannya.",
+                  "code": "train_frac = 4/5  # 0.8 tiap putaran"
+                },
+                {
+                  "label": "Pilih",
+                  "body": "Hyperparameter dengan rata-rata CV terbaik, lalu latih ulang di semua data latih."
+                }
+              ],
+              "coba": {
+                "prompt": "Nested CV diperlukan saat…",
+                "options": [
+                  "Data sangat besar",
+                  "Estimasi performa jujur sambil menala hyperparameter",
+                  "Modelnya linear",
+                  "Tidak ada label"
+                ],
+                "answerIndex": 1,
+                "feedback": "Loop dalam menala, loop luar mengestimasi; tanpa nesting estimasi optimistis."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Skor latih 99%, skor validasi 70%, keduanya dari distribusi sama. Diagnosis dan obat pertama?",
+              "feedback": "Overfitting/varians tinggi: regularisasi, model lebih sederhana, data lebih banyak, atau early stopping.",
+              "options": [
+                "Underfitting; perbesar model",
+                "Overfitting; regularisasi / sederhanakan / tambah data",
+                "Kebocoran test; hapus validasi",
+                "Label validasi salah semua"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Kebocoran: informasi masa depan menyelinap",
+              "body": "Seperti latihan soal bocoran yang membuat nilai terlihat hebat, **leakage** membuat validasi optimistis tapi produksi jeblok. Sumbernya: scaler/imputasi dipasang sebelum split, fitur yang hanya ada setelah kejadian (target leakage), dan baris duplikat/berkerabat terpisah antar split. Obatnya **pipeline** di dalam CV dan split berkelompok/waktu bila perlu."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: scaler bocor",
+              "intro": "StandardScaler dipasang pada seluruh data sebelum CV.",
+              "steps": [
+                {
+                  "label": "Bocor",
+                  "body": "Rata-rata dan simpangan validasi ikut menentukan transformasi latih."
+                },
+                {
+                  "label": "Efek",
+                  "body": "Skor CV sedikit optimistis; pada imputasi/seleksi fitur efeknya bisa besar."
+                },
+                {
+                  "label": "Benar",
+                  "body": "Pipeline: scaler dipasang ulang di tiap lipatan latih saja.",
+                  "code": "from sklearn.pipeline import Pipeline\n# scaler di dalam pipeline, dipasang per lipatan"
+                }
+              ],
+              "coba": {
+                "prompt": "Fitur 'jumlah klaim setelah polis terbit' untuk memprediksi risiko saat pengajuan adalah…",
+                "options": [
+                  "Fitur terbaik",
+                  "Target leakage — belum ada saat prediksi",
+                  "Fitur kategorikal",
+                  "Regularisasi"
+                ],
+                "answerIndex": 1,
+                "feedback": "Fitur harus tersedia pada saat prediksi dilakukan di produksi."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Split acak selalu sah, termasuk untuk data deret waktu.'",
+              "feedback": "Salah. Data waktu harus split kronologis; split acak membocorkan masa depan ke pelatihan.",
+              "options": [
+                "Benar",
+                "Salah — deret waktu wajib split kronologis",
+                "Benar bila datanya besar",
+                "Salah — split tak pernah sah"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Bias–varians: dua sumber error yang berlawanan",
+              "body": "Seperti pemanah yang tembakannya rapat tapi meleset dari pusat vs menyebar di sekitar pusat, error berasal dari **bias** (model terlalu sederhana) dan **varians** (terlalu peka pada data latih). Latih dan validasi sama-sama buruk = bias; latih bagus validasi buruk = varians. Obatnya berlawanan, jadi diagnosis dulu."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: baca kurva belajar",
+              "intro": "Tambah data latih: skor validasi terus naik mendekati skor latih.",
+              "steps": [
+                {
+                  "label": "Tanda",
+                  "body": "Varians tinggi yang terbantu data lebih banyak."
+                },
+                {
+                  "label": "Keputusan",
+                  "body": "Investasi data masuk akal; bila kurva datar, ubah fitur/model."
+                }
+              ],
+              "coba": {
+                "prompt": "Skor latih 72%, validasi 71%, target 90%. Langkah pertama?",
+                "options": [
+                  "Regularisasi lebih kuat",
+                  "Model/fitur lebih kaya — bias tinggi",
+                  "Hapus validasi",
+                  "Early stopping lebih awal"
+                ],
+                "answerIndex": 1,
+                "feedback": "Keduanya buruk dan berdekatan: underfitting, bukan overfitting."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan validasi anti-bocor yang benar.",
+              "feedback": "Split dulu, preprocessing di dalam pipeline per lipatan, test terakhir.",
+              "items": [
+                "Bagi train/dev/test (kelompok/waktu bila perlu)",
+                "Bungkus preprocessing + model dalam pipeline",
+                "Cross-validation di data latih untuk memilih hyperparameter",
+                "Nilai sekali di test"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bank": [
+            {
+              "id": "ds-ml-val-b1",
+              "topic": "cross-validation",
+              "stem": "Pada 10-fold CV, tiap putaran melatih pada … data.",
+              "options": [
+                "10%",
+                "50%",
+                "90%",
+                "100%",
+                "1%"
+              ],
+              "key": 2,
+              "explain": "Sembilan dari sepuluh lipatan untuk latih, satu untuk validasi.",
+              "source": "James dkk., An Introduction to Statistical Learning (ISL)"
+            },
+            {
+              "id": "ds-ml-val-b2",
+              "topic": "overfitting",
+              "stem": "Tanda paling jelas overfitting adalah …",
+              "options": [
+                "Model linear",
+                "Data terlalu banyak",
+                "Skor latih dan validasi sama rendah",
+                "Skor latih jauh di atas validasi",
+                "Skor validasi di atas latih"
+              ],
+              "key": 3,
+              "explain": "Kesenjangan latih–validasi besar menandakan hafalan noise.",
+              "source": "Andrew Ng, Machine Learning Yearning"
+            },
+            {
+              "id": "ds-ml-val-b3",
+              "topic": "leakage",
+              "stem": "Memasang imputer pada seluruh data sebelum split menyebabkan …",
+              "options": [
+                "Bias naik pasti",
+                "Model jadi linear",
+                "Tidak ada efek sama sekali",
+                "Underfitting",
+                "Kebocoran informasi validasi ke pelatihan"
+              ],
+              "key": 4,
+              "explain": "Statistik imputasi harus dihitung dari data latih saja, di dalam pipeline.",
+              "source": "scikit-learn documentation"
+            },
+            {
+              "id": "ds-ml-val-b4",
+              "topic": "group-split",
+              "stem": "Data berisi banyak baris per pasien. Split yang benar adalah …",
+              "options": [
+                "Berkelompok: pasien yang sama tidak terpisah antar split",
+                "Berdasarkan label",
+                "Berdasarkan urutan abjad",
+                "Tanpa split",
+                "Acak per baris"
+              ],
+              "key": 0,
+              "explain": "Baris sepasien yang terpisah membocorkan ciri pasien ke validasi.",
+              "source": "scikit-learn documentation"
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-020",
+              "ds-mlk-021",
+              "ds-mlk-026",
+              "ds-mlk-037",
+              "ds-mlk-038",
+              "ds-mlk-039",
+              "ds-mlk-048",
+              "ds-mlk-052"
+            ]
+          },
+          "videoSources": []
+        },
+        {
+          "id": "ds-ml-strategi",
+          "title": "Strategi ML: Fitur, Error Analysis & Prioritas",
+          "goal": "Memutuskan langkah berikutnya dengan bukti: satu metrik, error analysis, dan diagnosis sebelum obat.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Mulai dari metrik dan baseline, bukan model",
+              "body": "Seperti lomba masak yang penentu juaranya ditetapkan sebelum mulai, proyek ML menetapkan **satu metrik optimasi** plus **satisficing metric** (ambang yang cukup dijaga, mis. latency <100 ms). Bangun baseline sederhana cepat-cepat; tanpa baseline, perbaikan tak bisa dibuktikan dan kompleksitas tak punya pembanding."
+            },
+            {
+              "type": "visual",
+              "heading": "Alur strategi proyek ML",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Baseline cepat",
+                    "desc": "Model sederhana end-to-end"
+                  },
+                  {
+                    "label": "Error analysis",
+                    "desc": "100 error dev, kategorikan"
+                  },
+                  {
+                    "label": "Diagnosis",
+                    "desc": "Bias / varians / mismatch"
+                  },
+                  {
+                    "label": "Intervensi terbesar",
+                    "desc": "Satu perubahan terukur"
+                  },
+                  {
+                    "label": "Ukur ulang",
+                    "desc": "Dev sama, metrik sama"
+                  }
+                ]
+              },
+              "caption": "Siklus ini berulang; tiap putaran menyerang penyebab error terbesar berikutnya."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: plafon perbaikan dari error analysis",
+              "intro": "Error dev 40%; kategori 'anjing dikira kucing' = 5% dari semua error.",
+              "steps": [
+                {
+                  "label": "Plafon",
+                  "body": "Memperbaiki kategori itu sempurna hanya memotong 0,05×40 = 2 poin error."
+                },
+                {
+                  "label": "Prioritas",
+                  "body": "Kategori 35% error jauh lebih layak diserang duluan.",
+                  "code": "plafon = 0.05*40  # 2 poin"
+                }
+              ],
+              "coba": {
+                "prompt": "Kategori terbesar 35% dari error 40%. Plafon perbaikannya?",
+                "options": [
+                  "3,5 poin",
+                  "14 poin",
+                  "35 poin",
+                  "40 poin"
+                ],
+                "answerIndex": 1,
+                "feedback": "0,35×40 = 14 poin error."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Tim mengusulkan arsitektur rumit sebelum ada baseline dan error analysis. Risiko utamanya?",
+              "feedback": "Tak tahu sumber error terbesar dan tak punya pembanding; kompleksitas bisa menyerang masalah yang salah.",
+              "options": [
+                "Model jadi terlalu sederhana",
+                "Mengoptimalkan tanpa tahu penyebab error dan tanpa pembanding",
+                "Data jadi bocor otomatis",
+                "Metrik berubah sendiri"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "teks",
+              "heading": "Feature engineering: pengetahuan domain jadi angka",
+              "body": "Seperti memberi koki bahan yang sudah dipotong sesuai resep, **feature engineering** mengubah pengetahuan domain menjadi fitur yang memudahkan model: rasio, selisih waktu, agregat riwayat, encoding siklikal jam/hari. Fitur dari masa depan adalah leakage; fitur harus tersedia saat prediksi dan dihitung konsisten latih–produksi."
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh: fitur yang mengangkat model linear",
+              "intro": "Memprediksi keterlambatan pembayaran.",
+              "steps": [
+                {
+                  "label": "Mentah",
+                  "body": "Tanggal jatuh tempo dan tanggal bayar terakhir."
+                },
+                {
+                  "label": "Rekayasa",
+                  "body": "Selisih hari, rasio pembayaran terhadap tagihan, jumlah telat 3 bulan terakhir."
+                },
+                {
+                  "label": "Uji",
+                  "body": "Tambahkan per kelompok fitur, ukur di dev; simpan yang terbukti."
+                }
+              ],
+              "coba": {
+                "prompt": "Fitur agregat 'rata-rata transaksi pengguna' harus dihitung…",
+                "options": [
+                  "Dari seluruh data termasuk masa depan",
+                  "Hanya dari data sebelum waktu prediksi, di dalam pipeline",
+                  "Dari data test",
+                  "Tanpa batas waktu"
+                ],
+                "answerIndex": 1,
+                "feedback": "Agregat yang memakai masa depan adalah leakage klasik."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Diagnosis sebelum obat: bias, varians, mismatch",
+              "body": "Seperti motor mogok yang diperiksa bagian penghambatnya sebelum ganti suku cadang, diagnosis membedakan **bias** (latih buruk), **varians** (latih bagus, dev buruk), dan **data mismatch** (dev tak menyerupai produksi). Performa manusia jadi pembanding bias yang masuk akal. Obat tiap diagnosis berbeda dan bisa berlawanan."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Pernyataan: 'Menambah data latih selalu obat terbaik untuk error dev yang tinggi.'",
+              "feedback": "Salah. Bila bias tinggi, data tambahan nyaris tak membantu; bila mismatch, data dari distribusi salah juga tak menolong.",
+              "options": [
+                "Benar",
+                "Salah — tergantung diagnosis bias/varians/mismatch",
+                "Benar bila datanya bersih",
+                "Salah — data tak pernah membantu"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Contoh fading: ablasi komponen pipeline",
+              "intro": "Sistem deteksi wajah + pengenal: akurasi 85%.",
+              "steps": [
+                {
+                  "label": "Ganti sementara",
+                  "body": "Kotak wajah manual (sempurna) → akurasi 91%: detektor prioritas perbaikan."
+                },
+                {
+                  "label": "Ablasi",
+                  "body": "Ulangi per komponen untuk memeringkat plafon perbaikan."
+                }
+              ],
+              "coba": {
+                "prompt": "Komponen yang diganti sempurna tapi akurasi tak naik artinya…",
+                "options": [
+                  "Komponen itu prioritas utama",
+                  "Komponen itu bukan penghambat; cari di tempat lain",
+                  "Sistem sudah sempurna",
+                  "Ablasi tidak sah"
+                ],
+                "answerIndex": 1,
+                "feedback": "Plafon perbaikan komponen itu nol; serang komponen lain."
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Urutkan memulai proyek ML yang sehat.",
+              "feedback": "Metrik dan baseline mendahului model rumit; error analysis mengarahkan iterasi.",
+              "items": [
+                "Tetapkan metrik optimasi + satisficing",
+                "Bangun baseline end-to-end cepat",
+                "Error analysis pada dev set",
+                "Iterasi menyerang kategori error terbesar"
+              ]
+            }
+          ],
+          "microChecks": [],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-027",
+              "ds-mlk-028",
+              "ds-mlk-029",
+              "ds-mlk-030",
+              "ds-mlk-031",
+              "ds-mlk-032",
+              "ds-mlk-034",
+              "ds-mlk-040",
+              "ds-mlk-053",
+              "ds-mlk-054",
+              "ds-mlk-055",
+              "ds-mlk-056",
+              "ds-mlk-057",
+              "ds-mlk-060"
+            ]
+          },
           "videoSources": [
             {
               "title": "Lecture 12 - Debugging ML Models and Error Analysis | Stanford CS229: Machine Learning (Autumn 2018)",
@@ -185,35 +1744,7 @@
               "durationSec": 4734,
               "concepts": "Diagnosis bias–variance, membedakan optimizer dari objektif, serta error analysis dan ablative analysis per komponen pipeline."
             }
-          ],
-          "bankRefs": {
-            "packId": "ds-ml-klasik-strategi",
-            "qIds": [
-              "ds-mlk-026",
-              "ds-mlk-027",
-              "ds-mlk-028",
-              "ds-mlk-029",
-              "ds-mlk-030",
-              "ds-mlk-031",
-              "ds-mlk-032",
-              "ds-mlk-033",
-              "ds-mlk-034",
-              "ds-mlk-035",
-              "ds-mlk-036",
-              "ds-mlk-037",
-              "ds-mlk-038",
-              "ds-mlk-039",
-              "ds-mlk-040",
-              "ds-mlk-053",
-              "ds-mlk-054",
-              "ds-mlk-055",
-              "ds-mlk-056",
-              "ds-mlk-057",
-              "ds-mlk-058",
-              "ds-mlk-059",
-              "ds-mlk-060"
-            ]
-          }
+          ]
         }
       ]
     }

@@ -2,70 +2,921 @@
   "id": "ds-fondasi",
   "title": "Fondasi Python & Statistika",
   "subtitle": "Perkakas bahasa dan bahasa ketidakpastian untuk data science",
-  "desc": "Dua pelajaran fondasi: Python, NumPy, dan pandas untuk mengolah data, lalu probabilitas dan inferensi untuk menalar ketidakpastiannya — dari Bayes dan CLT sampai regresi.",
+  "desc": "Delapan pelajaran fondasi: Python dasar, fungsi dan OOP, NumPy, pandas, lalu probabilitas Bayes, distribusi, estimasi interval, dan uji hipotesis — tiap pelajaran dengan visual interaktif, contoh bertahap, dan latihan di tengah materi.",
   "icon": "🐍",
   "color": "#e8930c",
-  "version": 1,
+  "version": 2,
   "units": [
     {
-      "id": "ds-fondasi-unit-1",
-      "title": "Fondasi Data Science",
+      "id": "ds-fondasi-unit-python",
+      "title": "Python",
       "lessons": [
         {
-          "id": "ds-fondasi-python",
-          "title": "Python & Pandas",
-          "goal": "Menguasai idiom Python yang diuji — mutabilitas, fungsi, OOP, NumPy dan pandas — sampai bisa membaca kode dan menebak keluarannya tanpa menjalankannya.",
+          "id": "ds-fondasi-python-dasar",
+          "title": "Python Dasar: Tipe, Koleksi, Kontrol Alur",
+          "goal": "Membaca kode Python dasar dan menebak keluarannya: mutabilitas, list/dict/set, comprehension, slicing, dan kontrol alur.",
           "blocks": [
             {
-              "heading": "Nama bukan kotak: mutabilitas dan koleksi",
-              "body": "Dua panggilan berbeda untuk orang yang sama di rumah membuat coretan di buku catatannya terlihat oleh siapa pun yang memanggilnya, bedanya salinan buku sungguhan baru terpisah. Di Python, variabel adalah **nama yang menunjuk objek**, bukan kotak berisi nilai. Penugasan salinan = data untuk list hanya memberi nama kedua pada objek yang sama, sehingga append lewat satu nama terlihat lewat nama lain. List dan dict bersifat ==mutable== (berubah di tempat), sedangkan tuple, string, dan angka tidak. Salinan sungguhan perlu copy() atau irisan data[:], dan itu pun salinan dangkal: objek bersarang di dalamnya masih berbagi, berbeda dengan deepcopy. Koleksi lain punya peran khas: **set** membuang duplikat dan cocok untuk keanggotaan cepat, dict memetakan kunci ke nilai dengan get(kunci, bawaan) yang aman saat kunci absen, dan comprehension menyaring lalu mengubah dalam satu ekspresi yang terbaca dari kanan.",
-              "example": "data = [10, 20]; salinan = data; salinan.append(30) membuat data ikut menjadi [10, 20, 30], sedangkan salinan = data.copy() tidak."
+              "type": "teks",
+              "heading": "Nama bukan kotak: mutabilitas",
+              "body": "Dua panggilan berbeda untuk orang yang sama membuat coretan di buku catatannya terlihat oleh siapa pun yang memanggilnya. Variabel Python adalah **nama yang menunjuk objek**, bukan kotak berisi nilai. Penugasan `salinan = data` pada list hanya memberi nama kedua, jadi `append` lewat satu nama terlihat lewat nama lain. List dan dict bersifat ==mutable==; tuple, string, dan angka tidak. Salinan sungguhan perlu `data.copy()` atau `data[:]`."
             },
             {
-              "heading": "Fungsi: argumen, jebakan bawaan, dan pembungkus",
-              "body": "Resepsionis warung yang sigap menerima pesanan tambahan apa saja, membungkus bungkusan tanpa mengubah isinya, dan menyajikan hidangan satu per satu; bedanya wadah sisa kemarin jangan dipakai ulang. Fungsi menerima argumen posisional dan kata kunci; **__*args__** menampung sisa posisional sebagai tuple dan **__**kwargs__** sisa kata kunci sebagai dict, pola yang sama dipakai untuk meneruskan argumen apa adanya. Jebakan klasiknya adalah ==argumen bawaan mutable== seperti def f(x=[]): list itu dibuat sekali dan berbagi antar panggilan, jadi pakai None lalu buat list baru di dalam. **Decorator** adalah fungsi yang membungkus fungsi lain untuk menambah perilaku — pencatatan, pewaktuan, validasi — tanpa mengubah isi aslinya, dengan functools.wraps agar metadata tidak hilang. **Generator** memakai yield untuk menghasilkan nilai satu per satu secara malas, hemat memori untuk aliran besar, dan blok finally pada try selalu jalan untuk bersih-bersih, sukses maupun gagal.",
-              "example": "def tambah(item, keranjang=None): keranjang = [] if keranjang is None else keranjang — tiap panggilan tanpa keranjang mulai dari list kosong baru."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Apa keluaran program ini?",
+              "feedback": "Kedua nama menunjuk list yang sama, jadi append(4) ikut mengubah a. Salinan sungguhan: a.copy().",
+              "code": "a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",
+              "options": [
+                "[1, 2, 3]",
+                "[1, 2, 3, 4]",
+                "[4]",
+                "Error: list tidak bisa diubah"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "OOP secukupnya dan perkakas harian",
-              "body": "Anak bengkel mewarisi cara kerja ayahnya, tetapi kunci gudang hanya boleh dipakai setelah izin diperiksa, dan formulir isian ringkas menghemat pencatatan berulang setiap hari. Kelas mewarisi perilaku induknya lewat **inheritance**, dan **@property** memberi akses seperti atribut biasa sambil menyisipkan validasi pada setter, sehingga antarmuka pemakai tidak berubah saat aturan ditambah. **Dataclass** membangkitkan __init__, __repr__, dan perbandingan dari deklarasi field, cocok untuk wadah data. **ABC** dengan @abstractmethod adalah kontrak: subclass wajib mengimplementasikan method itu atau tidak bisa dibuat. Perkakas harian yang sering diuji: with sebagai context manager yang menjamin file tertutup, regex untuk pola teks, f-string untuk format angka, selisih datetime, json untuk serialisasi, sorted dengan key=lambda, serta zip dan enumerate untuk berjalan berpasangan dan berindeks tanpa penghitung manual.",
-              "example": "@dataclass class Titik: x: float; y: float — Titik(1, 2) langsung punya repr dan kesetaraan nilai tanpa kode tambahan."
+              "type": "contoh",
+              "heading": "Koleksi: list, dict, set, comprehension",
+              "steps": [
+                {
+                  "label": "List berurutan, dict berkunci",
+                  "body": "List menjaga urutan dan boleh duplikat; dict memetakan kunci ke nilai dan `get` aman saat kunci absen.",
+                  "code": "stok = {\"beras\": 50, \"gula\": 20}\nprint(stok.get(\"kopi\", 0))  # 0"
+                },
+                {
+                  "label": "Set membuang duplikat",
+                  "body": "Set menyimpan nilai unik; cocok untuk keanggotaan cepat dan menghitung yang berbeda.",
+                  "code": "kode = [1, 2, 2, 3, 3, 3]\nprint(len(set(kode)))  # 3"
+                },
+                {
+                  "label": "Comprehension: saring lalu ubah",
+                  "body": "Baca dari kanan: ambil x dari range, saring genap, lalu kuadratkan. Menggantikan loop-append.",
+                  "code": "hasil = [x * x for x in range(7) if x % 2 == 0]\nprint(hasil)  # [0, 4, 16, 36]"
+                }
+              ],
+              "coba": {
+                "prompt": "Berapa len({1, 1, 2, 3, 3})?",
+                "options": [
+                  "5",
+                  "2",
+                  "3",
+                  "Error"
+                ],
+                "answerIndex": 2,
+                "feedback": "Set hanya menyimpan nilai unik: {1, 2, 3}, panjangnya 3."
+              }
             },
             {
-              "heading": "NumPy dan pandas: berpikir vektor dan tabel",
-              "body": "Menghitung belanja pasar sekaligus untuk semua kantong jauh lebih cepat daripada menimbang satu per satu, lalu hasilnya dikelompokkan per jenis sayur dan dicocokkan dengan daftar harga. NumPy mengganti loop dengan operasi **vektor** atas array. ==Broadcasting== menyelaraskan bentuk yang berbeda: dimensi berukuran satu atau yang hilang diregangkan agar cocok, misalnya matriks ditambah vektor baris. Parameter axis menentukan arah reduksi — axis=0 meruntuhkan baris menjadi ringkasan per kolom, axis=1 per baris — dan **boolean indexing** memilih elemen yang mask-nya True. Di pandas, groupby membagi baris per kategori lalu mengagregasi, merge how='left' mempertahankan semua baris tabel kiri dan mengisi NaN untuk yang tak berpasangan, nilai hilang ditangani dengan isna, dropna, atau fillna secara sadar, dan pivot_table menyilangkan dua kategori menjadi tabel ringkasan. Asyncio untuk pekerjaan menunggu jaringan, dan scraping yang sehat memisahkan locator, parser, dan orkestrasi.",
-              "example": "df.groupby('wilayah')['penjualan'].mean() memberi rata-rata per wilayah; df.merge(ref, on='kode', how='left') tidak membuang baris df yang kodenya tak ada di ref."
+              "type": "teks",
+              "heading": "Kontrol alur dan slicing",
+              "body": "Mengikuti resep masakan berarti bercabang saat bahan habis dan mengulang langkah yang sama sampai matang. `if/elif/else` memilih cabang, `for` mengulang isi koleksi, `while` mengulang selama syarat benar. **Slicing** `data[1:3]` mengambil indeks 1 dan 2 — ujung kanan tidak ikut. `enumerate` memberi indeks sekaligus nilai, `zip` berjalan berpasangan dan berhenti pada yang terpendek."
             },
             {
-              "heading": "Pendalaman dari video: groupby sebagai cara bertanya",
-              "body": "Pemilik warung memilah struk per kampung, menghitung pembeli kopi di tiap tumpukan, lalu membandingkannya dengan total pembeli kampung itu untuk melihat kampung mana paling gemar. Video Corey Schafer menunjukkan groupby bukan sekadar sintaks, melainkan cara mengubah pertanyaan analisis menjadi operasi tabel. Polanya ==split–apply–combine==: baris dipecah menurut kategori, fungsi diterapkan ke tiap kelompok, hasilnya digabung menjadi Series atau DataFrame baru. Sebelum mengelompokkan, agregasi tunggal seperti median dan describe memberi gambaran keseluruhan, dan value_counts — termasuk versi normalize untuk proporsi — menjawab sebaran kategori dengan cepat. Kekuatan sebenarnya muncul saat beberapa langkah dirangkai: hitung total responden per negara, hitung yang memakai Python per negara dengan apply, gabungkan keduanya, lalu bagi untuk mendapat persentase. Pelajarannya: susun pertanyaan majemuk dari agregasi sederhana yang bisa diperiksa satu per satu, dan waspadai apply yang lambat bila operasi vektor bawaan tersedia.",
-              "example": "Persentase pengguna Python per negara = pengguna per negara dibagi total responden per negara, dua agregasi groupby yang digabung lalu dibagi."
+              "type": "visual",
+              "heading": "Mutable vs immutable: siapa berubah di tempat?",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Mutable (berubah di tempat)",
+                  "points": [
+                    "list: append mengubah objek yang sama",
+                    "dict: d[\"x\"] = 1 mengubah objek yang sama",
+                    "Nama lain yang menunjuk ikut melihat perubahan"
+                  ]
+                },
+                "right": {
+                  "title": "Immutable (objek baru)",
+                  "points": [
+                    "tuple, string, angka tidak berubah di tempat",
+                    "Operasi membuat objek baru",
+                    "Nama lain tetap menunjuk objek lama"
+                  ]
+                }
+              },
+              "caption": "Uji cepat: bila dua nama menunjuk objek yang sama, apakah perubahan lewat satu nama terlihat lewat nama lain?"
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi agar hasil = [2, 4, 6]: hasil = [x ___ 2 for x in [1, 2, 3]]",
+              "feedback": "Setiap x digandakan dengan operator kali: x * 2 menghasilkan 2, 4, 6.",
+              "options": [
+                "+",
+                "*",
+                "**",
+                "%"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Kontrol alur dalam praktik",
+              "steps": [
+                {
+                  "label": "Cabang dengan if",
+                  "body": "Syarat dievaluasi berurutan; cabang pertama yang benar yang jalan.",
+                  "code": "nilai = 75\nprint(\"lulus\" if nilai >= 60 else \"ulang\")  # lulus"
+                },
+                {
+                  "label": "Loop dengan enumerate",
+                  "body": "Indeks mulai 0 secara bawaan; start=1 membuatnya mulai dari 1.",
+                  "code": "for i, nama in enumerate([\"Andi\", \"Bina\"], start=1):\n    print(i, nama)"
+                },
+                {
+                  "label": "Slicing berhenti sebelum ujung",
+                  "body": "data[1:3] mengambil indeks 1 dan 2 saja.",
+                  "code": "data = [10, 20, 30, 40]\nprint(data[1:3])  # [20, 30]"
+                }
+              ],
+              "coba": {
+                "prompt": "Apa hasil \"python\"[::-1]?",
+                "options": [
+                  "python",
+                  "nohtyp",
+                  "n",
+                  "Error"
+                ],
+                "answerIndex": 1,
+                "feedback": "Langkah -1 membalik urutan karakter: nohtyp."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Perkakas harian yang sering diuji",
+              "body": "Kotak perkakas tukang berisi alat kecil yang dipakai tiap hari, bukan mesin besar yang jarang disentuh. **f-string** memformat angka: `f\"Rp{harga:,}\"`. `with open(...)` menjamin file tertutup, `json.dumps` mengubah dict menjadi teks JSON (True menjadi true, None menjadi null), dan `re.findall(r\"\\d+\", teks)` memanen semua deret angka dari teks."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"zip([1,2,3], [\"a\",\"b\"]) menghasilkan 3 pasangan, yang terakhir (3, None).\"",
+              "feedback": "Salah. zip berhenti pada iterable terpendek, jadi hanya 2 pasangan: (1, \"a\") dan (2, \"b\").",
+              "options": [
+                "Benar",
+                "Salah: hanya 2 pasangan",
+                "Salah: error karena panjang beda"
+              ],
+              "answerIndex": 1
             }
           ],
           "microChecks": [
             {
               "afterBlock": 0,
-              "prompt": "Apa hasil data setelah salinan = data lalu salinan.append(40), bila data awalnya [10, 20, 30]?",
+              "prompt": "Salinan list yang sungguhan dibuat dengan …",
               "options": [
-                "[10, 20, 30, 40]",
-                "[10, 20, 30]",
-                "Error karena list tetap",
-                "[40]"
+                "b = a",
+                "b = a.copy()",
+                "b = list",
+                "b = a.append(0)"
               ],
-              "answerIndex": 0,
-              "feedback": "Kedua nama menunjuk list yang sama, jadi append lewat salinan mengubah objek yang juga dilihat data."
+              "answerIndex": 1,
+              "feedback": "a.copy() membuat list baru; b = a hanya memberi nama kedua untuk objek yang sama."
             },
             {
               "afterBlock": 3,
-              "prompt": "Pada array dua dimensi, np.mean(a, axis=0) menghasilkan apa?",
+              "prompt": "data[1:3] pada [10, 20, 30, 40] menghasilkan …",
               "options": [
-                "Satu angka rata-rata semua elemen",
-                "Rata-rata per kolom",
-                "Rata-rata per baris",
-                "Jumlah tiap diagonal"
+                "[10, 20]",
+                "[20, 30]",
+                "[20, 30, 40]",
+                "[30]"
               ],
               "answerIndex": 1,
-              "feedback": "axis=0 meruntuhkan arah baris, menyisakan satu nilai ringkasan untuk tiap kolom."
+              "feedback": "Slicing mengambil indeks 1 dan 2; ujung kanan 3 tidak ikut."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
+              "ds-fon-001",
+              "ds-fon-002",
+              "ds-fon-003",
+              "ds-fon-004",
+              "ds-fon-041",
+              "ds-fon-042",
+              "ds-fon-043",
+              "ds-fon-044",
+              "ds-fon-046",
+              "ds-fon-048",
+              "ds-fon-049"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-dasar-01",
+              "topic": "slicing-list",
+              "stem": "Perhatikan kode berikut:\n\ndata = [10, 20, 30, 40, 50]\nprint(data[1:4])\n\nApa keluaran program tersebut?",
+              "options": [
+                "[20, 30, 40]",
+                "[10, 20, 30]",
+                "[20, 30, 40, 50]",
+                "[30, 40]",
+                "Error karena indeks 4 di luar jangkauan"
+              ],
+              "key": 0,
+              "explain": "Slicing mengambil indeks 1, 2, 3; ujung kanan 4 tidak ikut, jadi hasilnya [20, 30, 40].",
+              "source": "Dokumentasi Python 3 (docs.python.org) — urutan dan slicing"
+            }
+          ]
+        },
+        {
+          "id": "ds-fondasi-fungsi-oop",
+          "title": "Fungsi & OOP",
+          "goal": "Menguasai *args/**kwargs, jebakan argumen bawaan mutable, decorator, generator, inheritance, @property, dataclass, dan ABC.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Fungsi menerima apa saja — asal wadahnya segar",
+              "body": "Resepsionis warung yang sigap menerima pesanan tambahan apa saja dan menyajikan hidangan satu per satu, tetapi wadah sisa kemarin jangan dipakai ulang. **\\*args** menampung sisa argumen posisional sebagai tuple, **\\*\\*kwargs** sisa kata kunci sebagai dict. Jebakan klasik: `def f(x=[])` membuat list sekali dan berbagi antar panggilan — pakai `None` lalu buat list baru di dalam fungsi."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Apa keluaran panggilan kedua?",
+              "feedback": "List bawaan dibuat sekali saat fungsi didefinisikan, jadi panggilan kedua mewarisi isi panggilan pertama.",
+              "code": "def tambah(item, keranjang=[]):\n    keranjang.append(item)\n    return keranjang\nprint(tambah(1))\nprint(tambah(2))",
+              "options": [
+                "[1] lalu [2]",
+                "[1] lalu [1, 2]",
+                "[1, 2] lalu [1, 2]",
+                "Error"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Fungsi, generator, dan penanganan error",
+              "steps": [
+                {
+                  "label": "*args dan **kwargs",
+                  "body": "len(args) menghitung posisional, len(kwargs) menghitung kata kunci.",
+                  "code": "def ringkas(*angka, **info):\n    return len(angka), len(info)\nprint(ringkas(1, 2, 3, nama=\"Rina\"))  # (3, 1)"
+                },
+                {
+                  "label": "Generator malas dengan yield",
+                  "body": "Nilai dihasilkan satu per satu saat diminta; hemat memori untuk aliran besar.",
+                  "code": "def hitung():\n    yield 1\n    yield 2\nprint(list(hitung()))  # [1, 2]"
+                },
+                {
+                  "label": "finally selalu jalan",
+                  "body": "Blok finally dieksekusi sukses maupun gagal — tempat bersih-bersih.",
+                  "code": "try:\n    hasil = 10 / 0\nexcept ZeroDivisionError:\n    hasil = -1\nfinally:\n    print(\"selesai\")\nprint(hasil)  # -1"
+                }
+              ],
+              "coba": {
+                "prompt": "sorted dengan key=lambda p: p[\"nilai\"] mengurutkan berdasarkan …",
+                "options": [
+                  "nama",
+                  "nilai",
+                  "urutan masuk",
+                  "panjang dict"
+                ],
+                "answerIndex": 1,
+                "feedback": "key menentukan nilai pembanding tiap elemen; di sini nilai pada kunci \"nilai\"."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Decorator: membungkus tanpa mengubah isi",
+              "body": "Membungkus kado menambah pita dan kartu tanpa mengubah isi kotaknya. **Decorator** adalah fungsi yang menerima fungsi lain dan mengembalikan pembungkusnya, untuk menambah pencatatan, pewaktuan, atau validasi. Pola `*args, **kwargs` meneruskan argumen apa adanya, dan `functools.wraps` menjaga nama serta dokumentasi fungsi asli agar tidak tertimpa pembungkus."
+            },
+            {
+              "type": "visual",
+              "heading": "Cara decorator membungkus fungsi",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Fungsi asli",
+                    "desc": "logika inti, tidak diubah"
+                  },
+                  {
+                    "label": "Pembungkus",
+                    "desc": "menerima *args, **kwargs"
+                  },
+                  {
+                    "label": "Perilaku tambahan",
+                    "desc": "catat waktu / validasi"
+                  },
+                  {
+                    "label": "Panggil asli",
+                    "desc": "hasil dikembalikan apa adanya"
+                  }
+                ]
+              },
+              "caption": "Decorator menambah perilaku di sekeliling panggilan, bukan di dalam fungsi aslinya."
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Susun urutan kerja decorator @gandakan pada fungsi f(x) yang mengembalikan x + 1, saat f(3) dipanggil:",
+              "feedback": "Pembungkus menerima 3, memanggil fungsi asli (3 + 1 = 4), lalu menggandakan hasilnya menjadi 8.",
+              "items": [
+                "Pembungkus menerima argumen 3",
+                "Fungsi asli menghitung 3 + 1 = 4",
+                "Pembungkus menggandakan hasil menjadi 8",
+                "Nilai 8 dikembalikan ke pemanggil"
+              ]
+            },
+            {
+              "type": "contoh",
+              "heading": "OOP: warisan, validasi, formulir ringkas",
+              "steps": [
+                {
+                  "label": "Inheritance menimpa perilaku",
+                  "body": "Subclass mewarisi method induk dan boleh menimpanya; method yang tidak ditimpa tetap warisan.",
+                  "code": "class Kendaraan:\n    def bunyi(self):\n        return \"...\"\nclass Motor(Kendaraan):\n    def bunyi(self):\n        return \"brum\"\nprint(Motor().bunyi())  # brum"
+                },
+                {
+                  "label": "@property menyisipkan validasi",
+                  "body": "Akses tampak seperti atribut biasa, tetapi setter menolak nilai tidak sah.",
+                  "code": "class Pegawai:\n    def __init__(self, umur):\n        self.umur = umur\n    @property\n    def umur(self):\n        return self._umur\n    @umur.setter\n    def umur(self, nilai):\n        if nilai < 0:\n            raise ValueError(\"umur negatif\")\n        self._umur = nilai\nprint(Pegawai(30).umur)  # 30"
+                },
+                {
+                  "label": "Dataclass: formulir isian ringkas",
+                  "body": "__init__, __repr__, dan perbandingan dibangkitkan dari deklarasi field.",
+                  "code": "from dataclasses import dataclass\n@dataclass\nclass Pegawai:\n    nama: str\n    nilai: int\nprint(Pegawai(\"Rina\", 80))  # Pegawai(nama='Rina', nilai=80)"
+                }
+              ],
+              "coba": {
+                "prompt": "Kelas abstrak dengan @abstractmethod yang belum diimplementasikan subclass …",
+                "options": [
+                  "tetap bisa dibuat objeknya",
+                  "tidak bisa dibuat objeknya",
+                  "otomatis memakai method kosong",
+                  "hanya memberi peringatan"
+                ],
+                "answerIndex": 1,
+                "feedback": "ABC adalah kontrak: subclass wajib mengimplementasikan method abstrak atau instansiasi gagal."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Kontrak dan perkakas lanjutan",
+              "body": "Anak bengkel mewarisi cara kerja ayahnya, tetapi kunci gudang hanya dipakai setelah izin diperiksa. **ABC** dengan `@abstractmethod` mewajibkan subclass mengimplementasikan method itu. Untuk pekerjaan menunggu jaringan, `asyncio` menjalankan banyak tugas menunggu secara bergantian dalam satu thread, dan scraping yang sehat memisahkan **locator** (selector), **parser** (ekstraksi), dan orkestrasi."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Generator menghitung semua nilainya di muka lalu menyimpannya dalam list.\"",
+              "feedback": "Salah. Generator malas: nilai dihitung satu per satu saat diminta next(), itulah sebabnya hemat memori.",
+              "options": [
+                "Benar",
+                "Salah: dihitung satu per satu saat diminta",
+                "Salah: generator tidak bisa diiterasi"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Perbaikan jebakan argumen bawaan mutable adalah …",
+              "options": [
+                "def f(x=[])",
+                "def f(x=None) lalu buat list di dalam",
+                "def f(x=tuple())",
+                "tidak perlu diperbaiki"
+              ],
+              "answerIndex": 1,
+              "feedback": "None sebagai penanda, lalu list baru dibuat di dalam fungsi setiap panggilan."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "functools.wraps pada decorator berfungsi …",
+              "options": [
+                "mempercepat fungsi",
+                "menjaga metadata fungsi asli",
+                "menghapus argumen",
+                "membuat generator"
+              ],
+              "answerIndex": 1,
+              "feedback": "wraps menyalin nama dan dokumentasi fungsi asli ke pembungkus."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
+              "ds-fon-005",
+              "ds-fon-006",
+              "ds-fon-007",
+              "ds-fon-008",
+              "ds-fon-009",
+              "ds-fon-010",
+              "ds-fon-011",
+              "ds-fon-019",
+              "ds-fon-020",
+              "ds-fon-045",
+              "ds-fon-047",
+              "ds-fon-050"
+            ]
+          },
+          "bank": []
+        }
+      ]
+    },
+    {
+      "id": "ds-fondasi-unit-data",
+      "title": "Data: NumPy & pandas",
+      "lessons": [
+        {
+          "id": "ds-fondasi-numpy",
+          "title": "NumPy: Berpikir Vektor",
+          "goal": "Mengoperasikan array tanpa loop: broadcasting, axis, boolean indexing, reshape, dan reduksi.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Menghitung semua kantong sekaligus",
+              "body": "Menghitung belanja pasar sekaligus untuk semua kantong jauh lebih cepat daripada menimbang satu per satu. NumPy mengganti loop Python dengan operasi **vektor** atas array: `a * 2` menggandakan semua elemen sekaligus. ==Broadcasting== menyelaraskan bentuk berbeda — dimensi berukuran 1 atau yang hilang diregangkan agar cocok, misalnya matriks (3,1) ditambah vektor (4,) menghasilkan (3,4)."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Array A berbentuk (3, 1) dan B berbentuk (4,). Bentuk hasil A + B adalah …",
+              "feedback": "Dimensi diselaraskan dari kanan: (3,1) vs (4,) menjadi (3,4); dimensi 1 diregangkan.",
+              "options": [
+                "(3, 1)",
+                "(4,)",
+                "(3, 4)",
+                "Error: bentuk tidak cocok"
+              ],
+              "answerIndex": 2
+            },
+            {
+              "type": "contoh",
+              "heading": "Operasi vektor dan axis",
+              "steps": [
+                {
+                  "label": "Operasi elemen demi elemen",
+                  "body": "Tanpa loop: perkalian skalar berlaku ke semua elemen.",
+                  "code": "import numpy as np\na = np.array([1, 2, 3])\nprint(a * 10)  # [10 20 30]"
+                },
+                {
+                  "label": "axis=0 meruntuhkan baris",
+                  "body": "Hasilnya ringkasan per kolom; axis=1 ringkasan per baris.",
+                  "code": "import numpy as np\nm = np.array([[1, 2, 3], [4, 5, 6]])\nprint(m.sum(axis=0))  # [5 7 9]\nprint(m.sum(axis=1))  # [6 15]"
+                },
+                {
+                  "label": "Broadcasting kolom ke semua baris",
+                  "body": "Vektor baris ditambahkan ke tiap baris matriks.",
+                  "code": "import numpy as np\nm = np.array([[1, 2], [3, 4]])\nprint(m + np.array([10, 20]))  # [[11 22] [13 24]]"
+                }
+              ],
+              "coba": {
+                "prompt": "np.array([[1,2],[3,4]]).mean(axis=1) menghasilkan …",
+                "options": [
+                  "[2. 3.]",
+                  "[1.5 3.5]",
+                  "2.5",
+                  "[4 6]"
+                ],
+                "answerIndex": 1,
+                "feedback": "axis=1 merata-rata tiap baris: (1+2)/2=1,5 dan (3+4)/2=3,5."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Boolean indexing: saringan sebagai mask",
+              "body": "Menyaring beras dengan ayakan membiarkan butir yang lolos dan menahan sisanya dalam sekali gerakan. Perbandingan `arr > 10` menghasilkan **mask** boolean seukuran array, dan `arr[arr > 10]` mengambil elemen yang mask-nya True. Gabungkan syarat dengan `&` dan `|` (bukan `and`/`or`), dan bungkus tiap syarat dengan kurung. `reshape` mengubah bentuk tanpa mengubah isi atau urutan elemen."
+            },
+            {
+              "type": "visual",
+              "heading": "Broadcasting: menyelaraskan bentuk",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Bentuk A (3, 1)",
+                    "desc": "3 baris, 1 kolom"
+                  },
+                  {
+                    "label": "Bentuk B (4,)",
+                    "desc": "dianggap (1, 4)"
+                  },
+                  {
+                    "label": "Regangkan dimensi 1",
+                    "desc": "kolom tunggal disalin ke 4 kolom"
+                  },
+                  {
+                    "label": "Hasil (3, 4)",
+                    "desc": "tiap elemen A bertemu tiap elemen B"
+                  }
+                ]
+              },
+              "caption": "Aturan: sejajarkan dari kanan; dimensi cocok bila sama atau salah satunya 1."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Apa keluaran program ini?",
+              "feedback": "Mask arr > 10 adalah [False, True, False, True], jadi yang terambil 12 dan 20.",
+              "code": "import numpy as np\narr = np.array([5, 12, 7, 20])\nprint(arr[arr > 10])",
+              "options": [
+                "[12 20]",
+                "[5 7]",
+                "[True False]",
+                "20"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "contoh",
+              "heading": "Reduksi dan bentuk",
+              "steps": [
+                {
+                  "label": "arange lalu reshape",
+                  "body": "12 angka 0–11 disusun menjadi 3 baris × 4 kolom, baris demi baris.",
+                  "code": "import numpy as np\na = np.arange(12).reshape(3, 4)\nprint(a.shape)  # (3, 4)\nprint(a[1])  # [4 5 6 7]"
+                },
+                {
+                  "label": "argmax mencari posisi terbesar",
+                  "body": "Bukan nilainya, melainkan indeksnya.",
+                  "code": "import numpy as np\nskor = np.array([70, 95, 80])\nprint(skor.argmax())  # 1"
+                },
+                {
+                  "label": "std bawaan membagi n",
+                  "body": "np.std memakai ddof=0 (populasi); untuk sampel pakai ddof=1.",
+                  "code": "import numpy as np\ndata = np.array([2.0, 4.0, 6.0])\nprint(round(float(data.std()), 3))  # 1.633"
+                }
+              ],
+              "coba": {
+                "prompt": "np.arange(6).reshape(2, 3)[0] adalah …",
+                "options": [
+                  "[0 1 2]",
+                  "[0 2 4]",
+                  "[3 4 5]",
+                  "[0 1]"
+                ],
+                "answerIndex": 0,
+                "feedback": "Reshape mengisi baris demi baris: baris pertama 0, 1, 2."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Dtype dan jebakan bentuk",
+              "body": "Cetakan kue menentukan bentuk adonan yang bisa masuk; array NumPy pun menyimpan satu **dtype** untuk semua elemen. Mencampur int dan float menaikkan dtype menjadi float, dan string memaksa semuanya menjadi teks. Jebakan tersering adalah bentuk: (4,) berbeda dari (4,1) dan (1,4), dan perbedaan itu menentukan hasil broadcasting serta perkalian matriks `@`. Selalu periksa `shape` sebelum menyalahkan rumusnya."
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi agar hasilnya rata-rata per kolom: m.mean(axis=___) untuk m berbentuk (5, 3).",
+              "feedback": "axis=0 meruntuhkan baris sehingga tersisa ringkasan per kolom (3 nilai).",
+              "options": [
+                "1",
+                "0",
+                "-1",
+                "None"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 2,
+              "prompt": "Pada array 2D, np.mean(a, axis=0) menghasilkan …",
+              "options": [
+                "satu angka",
+                "rata-rata per kolom",
+                "rata-rata per baris",
+                "diagonal"
+              ],
+              "answerIndex": 1,
+              "feedback": "axis=0 meruntuhkan baris menjadi ringkasan per kolom."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Syarat gabungan pada mask ditulis dengan …",
+              "options": [
+                "and / or",
+                "& / | dengan kurung",
+                "&& / ||",
+                "koma"
+              ],
+              "answerIndex": 1,
+              "feedback": "Mask boolean memakai & dan |, tiap syarat dibungkus kurung."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
+              "ds-fon-012",
+              "ds-fon-013",
+              "ds-fon-014"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-numpy-01",
+              "topic": "numpy-arange-reshape",
+              "stem": "Perhatikan kode berikut:\n\nimport numpy as np\na = np.arange(6).reshape(2, 3)\nprint(a[1, 2])\n\nApa keluaran program tersebut?",
+              "options": [
+                "2",
+                "5",
+                "3",
+                "4",
+                "6"
+              ],
+              "key": 1,
+              "explain": "arange(6) adalah 0 sampai 5; reshape(2,3) mengisi baris demi baris [[0,1,2],[3,4,5]], jadi a[1,2] = 5.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — arange dan reshape"
+            },
+            {
+              "id": "ds-fon-x-numpy-02",
+              "topic": "numpy-zeros-shape",
+              "stem": "Bentuk (shape) array hasil np.zeros((2, 3, 4)) adalah …",
+              "options": [
+                "(4, 3, 2)",
+                "24",
+                "(2, 3, 4)",
+                "(2, 12)",
+                "(6, 4)"
+              ],
+              "key": 2,
+              "explain": "zeros menerima tuple bentuk apa adanya: 2 lapis, 3 baris, 4 kolom, total 24 elemen.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — zeros"
+            },
+            {
+              "id": "ds-fon-x-numpy-03",
+              "topic": "numpy-sum-axis",
+              "stem": "Perhatikan kode berikut:\n\nimport numpy as np\nm = np.array([[1, 2], [3, 4]])\nprint(m.sum(axis=1))\n\nApa keluaran program tersebut?",
+              "options": [
+                "[4 6]",
+                "10",
+                "[1 4]",
+                "[3 7]",
+                "[2 3]"
+              ],
+              "key": 3,
+              "explain": "axis=1 menjumlahkan sepanjang baris: 1+2=3 dan 3+4=7.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — sum dan axis"
+            },
+            {
+              "id": "ds-fon-x-numpy-04",
+              "topic": "numpy-mean",
+              "stem": "Nilai np.array([2, 4, 6, 8]).mean() adalah …",
+              "options": [
+                "4.0",
+                "5",
+                "20.0",
+                "4.5",
+                "5.0"
+              ],
+              "key": 4,
+              "explain": "Rata-rata (2+4+6+8)/4 = 20/4 = 5,0.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — mean"
+            },
+            {
+              "id": "ds-fon-x-numpy-05",
+              "topic": "numpy-boolean-count",
+              "stem": "Perhatikan kode berikut:\n\nimport numpy as np\narr = np.array([3, 9, 12, 7, 15])\nprint((arr > 10).sum())\n\nApa keluaran program tersebut?",
+              "options": [
+                "2",
+                "3",
+                "12",
+                "15",
+                "5"
+              ],
+              "key": 0,
+              "explain": "Mask arr > 10 adalah [False, False, True, False, True]; True dihitung 1, jumlahnya 2.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — boolean indexing"
+            },
+            {
+              "id": "ds-fon-x-numpy-06",
+              "topic": "numpy-broadcasting-skalar",
+              "stem": "Perhatikan kode berikut:\n\nimport numpy as np\na = np.array([[1, 2], [3, 4]])\nprint(a + 100)\n\nApa keluaran program tersebut?",
+              "options": [
+                "[[101 2] [3 4]]",
+                "[[101 102] [103 104]]",
+                "[[100 100] [100 100]]",
+                "Error: skalar tidak bisa ditambah matriks",
+                "[101 102 103 104]"
+              ],
+              "key": 1,
+              "explain": "Skalar disiarkan (broadcast) ke semua elemen: tiap elemen bertambah 100.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — broadcasting"
+            },
+            {
+              "id": "ds-fon-x-numpy-07",
+              "topic": "numpy-matmul",
+              "stem": "Matriks A berbentuk (2, 3) dikalikan matriks B berbentuk (3, 4) dengan operator @. Bentuk hasil A @ B adalah …",
+              "options": [
+                "(3, 3)",
+                "(2, 3)",
+                "(2, 4)",
+                "(4, 2)",
+                "Error: bentuk tidak cocok"
+              ],
+              "key": 2,
+              "explain": "Perkalian matriks (2,3) @ (3,4): dimensi dalam 3 cocok dan hilang, tersisa (2,4).",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — matmul"
+            },
+            {
+              "id": "ds-fon-x-numpy-08",
+              "topic": "numpy-std-ddof",
+              "stem": "Analis ingin simpangan baku sampel (pembagi n−1) dari array NumPy. Panggilan yang benar adalah …",
+              "options": [
+                "arr.std(ddof=0)",
+                "arr.std()",
+                "arr.var(ddof=1)",
+                "arr.std(ddof=1)",
+                "arr.mean(ddof=1)"
+              ],
+              "key": 3,
+              "explain": "Bawaan np.std adalah ddof=0 (populasi, pembagi n); sampel memakai ddof=1 (koreksi Bessel).",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — std dan ddof"
+            },
+            {
+              "id": "ds-fon-x-numpy-09",
+              "topic": "numpy-argmax",
+              "stem": "Perhatikan kode berikut:\n\nimport numpy as np\nskor = np.array([70, 95, 80, 95])\nprint(skor.argmax())\n\nApa keluaran program tersebut?",
+              "options": [
+                "95",
+                "3",
+                "2",
+                "0",
+                "1"
+              ],
+              "key": 4,
+              "explain": "argmax mengembalikan indeks nilai terbesar pertama: 95 pertama ada di indeks 1.",
+              "source": "Dokumentasi NumPy (numpy.org/doc) — argmax"
+            }
+          ]
+        },
+        {
+          "id": "ds-fondasi-pandas",
+          "title": "pandas: Berpikir Tabel",
+          "goal": "Mengolah DataFrame: filter, groupby split–apply–combine, merge, nilai hilang, dan pivot_table.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Tabel dengan nama kolom",
+              "body": "Buku kas warung yang rapi punya kolom tanggal, barang, dan harga sehingga pertanyaan apa pun tinggal menunjuk kolomnya. **DataFrame** adalah tabel berlabel: tiap kolom **Series** dengan dtype sendiri, tiap baris berindeks. Kekuatan pandas bukan menyimpan tabel, melainkan menjawab pertanyaan dengan operasi kolom: saring baris, kelompokkan, gabungkan, ringkas — tanpa loop baris demi baris."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "df berisi kolom kota dan nilai. Apa hasil df[df[\"nilai\"] > 150][\"kota\"].tolist() bila barisnya (Surabaya,100), (Surabaya,300), (Malang,200)?",
+              "feedback": "Baris bernilai di atas 150 adalah Surabaya 300 dan Malang 200.",
+              "options": [
+                "[\"Surabaya\"]",
+                "[\"Surabaya\", \"Malang\"]",
+                "[\"Malang\"]",
+                "[300, 200]"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "groupby: memilah struk per kampung",
+              "steps": [
+                {
+                  "label": "Split: pecah per kategori",
+                  "body": "Pemilik warung memilah struk per kampung sebelum menghitung apa pun.",
+                  "code": "import pandas as pd\ndf = pd.DataFrame({\"kota\": [\"Surabaya\", \"Surabaya\", \"Malang\"], \"nilai\": [100, 300, 200]})\nprint(df.groupby(\"kota\")[\"nilai\"].sum().to_dict())  # {'Malang': 200, 'Surabaya': 400}"
+                },
+                {
+                  "label": "Apply: hitung tiap kelompok",
+                  "body": "Fungsi agregasi diterapkan ke tiap tumpukan: sum, mean, count, atau agg sekaligus.",
+                  "code": "import pandas as pd\ndf = pd.DataFrame({\"kota\": [\"A\", \"A\", \"B\"], \"nilai\": [10, 30, 5]})\nprint(df.groupby(\"kota\")[\"nilai\"].mean().to_dict())  # {'A': 20.0, 'B': 5.0}"
+                },
+                {
+                  "label": "Combine: hasil jadi tabel baru",
+                  "body": "value_counts menjawab sebaran kategori; normalize=True mengubahnya menjadi proporsi.",
+                  "code": "import pandas as pd\ns = pd.Series([\"kopi\", \"teh\", \"kopi\", \"kopi\"])\nprint(s.value_counts(normalize=True).round(2).to_dict())  # {'kopi': 0.75, 'teh': 0.25}"
+                }
+              ],
+              "coba": {
+                "prompt": "groupby(...).size() menghitung …",
+                "options": [
+                  "jumlah nilai kolom",
+                  "banyak baris per kelompok",
+                  "rata-rata per kelompok",
+                  "nilai maksimum"
+                ],
+                "answerIndex": 1,
+                "feedback": "size() menghitung baris tiap kelompok, termasuk yang nilainya NaN."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Merge dan nilai hilang",
+              "body": "Mencocokkan daftar pegawai dengan daftar bonus menyisakan nama tanpa pasangan yang harus tetap terlihat. **merge** `how=\"left\"` mempertahankan semua baris tabel kiri dan mengisi ==NaN== untuk yang tak berpasangan. Nilai hilang ditangani sadar: `isna()` mendeteksi, `dropna()` membuang, `fillna()` mengisi. Rata-rata kolom mengabaikan NaN secara bawaan — sadari itu sebelum menafsirkan angka."
+            },
+            {
+              "type": "visual",
+              "heading": "Split–apply–combine",
+              "visual": {
+                "kind": "flow",
+                "steps": [
+                  {
+                    "label": "Split",
+                    "desc": "baris dipecah menurut kategori"
+                  },
+                  {
+                    "label": "Apply",
+                    "desc": "agregasi dihitung per kelompok"
+                  },
+                  {
+                    "label": "Combine",
+                    "desc": "hasil digabung jadi tabel ringkasan"
+                  },
+                  {
+                    "label": "Periksa",
+                    "desc": "bandingkan dengan total keseluruhan"
+                  }
+                ]
+              },
+              "caption": "Groupby adalah cara mengubah pertanyaan analisis menjadi operasi tabel yang bisa diperiksa selangkah demi selangkah."
+            },
+            {
+              "type": "latihan",
+              "kind": "urut",
+              "prompt": "Susun langkah menjawab \"kota mana paling gemar kopi\" dari data transaksi:",
+              "feedback": "Mulai dari gambaran keseluruhan, pecah per kota, hitung pembeli kopi dan total pembeli, lalu bagi untuk proporsinya.",
+              "items": [
+                "Lihat sebaran keseluruhan dengan value_counts",
+                "Kelompokkan transaksi menurut kota",
+                "Hitung pembeli kopi dan total pembeli tiap kota",
+                "Bagi keduanya untuk mendapat proporsi per kota"
+              ]
+            },
+            {
+              "type": "contoh",
+              "heading": "Merge, isi kosong, pivot",
+              "steps": [
+                {
+                  "label": "Left merge mempertahankan kiri",
+                  "body": "Pegawai tanpa bonus tetap muncul dengan NaN.",
+                  "code": "import pandas as pd\npegawai = pd.DataFrame({\"nama\": [\"A\", \"B\", \"C\"]})\nbonus = pd.DataFrame({\"nama\": [\"A\", \"C\"], \"bonus\": [10, 30]})\nhasil = pegawai.merge(bonus, on=\"nama\", how=\"left\")\nprint(hasil[\"bonus\"].isna().sum())  # 1"
+                },
+                {
+                  "label": "fillna mengisi dengan sadar",
+                  "body": "Mengisi 0 berarti menganggap tidak ada bonus; keputusan analisis, bukan asal bersih.",
+                  "code": "import pandas as pd\ns = pd.Series([10.0, None, 30.0])\nprint(s.fillna(0).tolist())  # [10.0, 0.0, 30.0]\nprint(s.mean())  # 20.0, NaN diabaikan"
+                },
+                {
+                  "label": "pivot_table menyilangkan kategori",
+                  "body": "Baris kota, kolom bulan, isi rata-rata nilai.",
+                  "code": "import pandas as pd\ndf = pd.DataFrame({\"kota\": [\"A\", \"A\", \"B\"], \"bulan\": [\"Jan\", \"Feb\", \"Jan\"], \"nilai\": [10, 20, 7]})\np = df.pivot_table(index=\"kota\", columns=\"bulan\", values=\"nilai\", aggfunc=\"mean\")\nprint(p.loc[\"A\", \"Feb\"])  # 20.0"
+                }
+              ],
+              "coba": {
+                "prompt": "df.shape untuk tabel 100 baris dan 5 kolom adalah …",
+                "options": [
+                  "(5, 100)",
+                  "(100, 5)",
+                  "500",
+                  "[100, 5]"
+                ],
+                "answerIndex": 1,
+                "feedback": "shape adalah tuple (baris, kolom)."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Memilih baris dan kolom dengan tepat",
+              "body": "Menunjuk rak perpustakaan bisa dengan nomor urut atau nama judulnya, dan keduanya tidak boleh tertukar. `loc` memilih berdasarkan **label** indeks/kolom, `iloc` berdasarkan **posisi** bilangan bulat. Filter boolean `df[df[\"nilai\"] > 150]` menyaring baris, `sort_values` mengurutkan, dan `assign` menambah kolom baru tanpa mengubah tabel asal secara diam-diam."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Rata-rata kolom pandas yang mengandung NaN selalu menghasilkan NaN.\"",
+              "feedback": "Salah. mean() mengabaikan NaN secara bawaan (skipna=True), jadi hasilnya rata-rata nilai yang ada.",
+              "options": [
+                "Benar",
+                "Salah: NaN diabaikan secara bawaan",
+                "Salah: error"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 3,
+              "prompt": "merge how=\"left\" mempertahankan …",
+              "options": [
+                "baris kanan saja",
+                "semua baris kiri, NaN bila tak berpasangan",
+                "irisan kedua tabel",
+                "gabungan tanpa duplikat"
+              ],
+              "answerIndex": 1,
+              "feedback": "Left join mempertahankan seluruh tabel kiri."
+            },
+            {
+              "afterBlock": 7,
+              "prompt": "loc berbeda dari iloc karena loc memakai …",
+              "options": [
+                "posisi",
+                "label",
+                "dtype",
+                "urutan alfabet"
+              ],
+              "answerIndex": 1,
+              "feedback": "loc berbasis label, iloc berbasis posisi."
             }
           ],
           "videoSources": [
@@ -80,94 +931,305 @@
           "bankRefs": {
             "packId": "ds-fondasi-python-statistika",
             "qIds": [
-              "ds-fon-001",
-              "ds-fon-002",
-              "ds-fon-003",
-              "ds-fon-004",
-              "ds-fon-005",
-              "ds-fon-006",
-              "ds-fon-007",
-              "ds-fon-008",
-              "ds-fon-009",
-              "ds-fon-010",
-              "ds-fon-011",
-              "ds-fon-012",
-              "ds-fon-013",
-              "ds-fon-014",
               "ds-fon-015",
               "ds-fon-016",
               "ds-fon-017",
-              "ds-fon-018",
-              "ds-fon-019",
-              "ds-fon-020",
-              "ds-fon-041",
-              "ds-fon-042",
-              "ds-fon-043",
-              "ds-fon-044",
-              "ds-fon-045",
-              "ds-fon-046",
-              "ds-fon-047",
-              "ds-fon-048",
-              "ds-fon-049",
-              "ds-fon-050"
+              "ds-fon-018"
             ]
-          }
-        },
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-pandas-01",
+              "topic": "pandas-shape",
+              "stem": "DataFrame df mempunyai 250 baris dan 6 kolom. Nilai df.shape adalah …",
+              "options": [
+                "(250, 6)",
+                "(6, 250)",
+                "1500",
+                "[250, 6]",
+                "256"
+              ],
+              "key": 0,
+              "explain": "shape adalah tuple (jumlah baris, jumlah kolom).",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — DataFrame.shape"
+            },
+            {
+              "id": "ds-fon-x-pandas-02",
+              "topic": "pandas-filter",
+              "stem": "df berisi kolom nilai [50, 150, 200]. Banyak baris hasil df[df[\"nilai\"] >= 150] adalah …",
+              "options": [
+                "1",
+                "2",
+                "3",
+                "0",
+                "150"
+              ],
+              "key": 1,
+              "explain": "Nilai yang memenuhi >= 150 adalah 150 dan 200: dua baris.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — boolean indexing"
+            },
+            {
+              "id": "ds-fon-x-pandas-03",
+              "topic": "pandas-sort-values",
+              "stem": "Untuk mengurutkan DataFrame dari nilai terbesar ke terkecil pada kolom \"skor\", panggilan yang benar adalah …",
+              "options": [
+                "df.sort_values(\"skor\")",
+                "df.sort(\"skor\", descending=True)",
+                "df.sort_values(\"skor\", ascending=False)",
+                "df.order_by(\"skor\")",
+                "df.sort_values(\"skor\", ascending=True)"
+              ],
+              "key": 2,
+              "explain": "sort_values bawaan menaik; ascending=False membuatnya menurun dari terbesar.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — sort_values"
+            },
+            {
+              "id": "ds-fon-x-pandas-04",
+              "topic": "pandas-value-counts",
+              "stem": "Series berisi [\"kopi\", \"teh\", \"kopi\", \"susu\", \"kopi\"]. Nilai value_counts() untuk \"kopi\" adalah …",
+              "options": [
+                "2",
+                "5",
+                "1",
+                "3",
+                "0,6"
+              ],
+              "key": 3,
+              "explain": "\"kopi\" muncul tiga kali; proporsi 0,6 hanya bila normalize=True.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — value_counts"
+            },
+            {
+              "id": "ds-fon-x-pandas-05",
+              "topic": "pandas-dropna-fillna",
+              "stem": "Kolom gaji berisi [10, NaN, 30]. Setelah dropna(), rata-rata kolom adalah …",
+              "options": [
+                "13,3",
+                "40",
+                "NaN",
+                "10",
+                "20"
+              ],
+              "key": 4,
+              "explain": "Baris NaN dibuang, tersisa 10 dan 30; rata-ratanya 20.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — dropna"
+            },
+            {
+              "id": "ds-fon-x-pandas-06",
+              "topic": "pandas-assign",
+              "stem": "Cara menambah kolom baru \"total\" = harga × jumlah tanpa mengubah df asal secara diam-diam adalah …",
+              "options": [
+                "df.assign(total=df[\"harga\"] * df[\"jumlah\"])",
+                "df.add_column(\"total\")",
+                "df[\"total\"] += df[\"harga\"]",
+                "df.insert_total()",
+                "df.total = df.harga"
+              ],
+              "key": 0,
+              "explain": "assign mengembalikan DataFrame baru dengan kolom tambahan; df asal tidak berubah.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — assign"
+            },
+            {
+              "id": "ds-fon-x-pandas-07",
+              "topic": "pandas-loc-iloc",
+              "stem": "Perbedaan utama loc dan iloc adalah …",
+              "options": [
+                "loc untuk kolom, iloc untuk baris",
+                "loc memilih dengan label, iloc dengan posisi bilangan bulat",
+                "loc lebih cepat dari iloc",
+                "iloc memilih dengan label, loc dengan posisi",
+                "keduanya sama persis"
+              ],
+              "key": 1,
+              "explain": "loc berbasis label indeks/kolom; iloc berbasis posisi 0, 1, 2, dan seterusnya.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — loc dan iloc"
+            },
+            {
+              "id": "ds-fon-x-pandas-08",
+              "topic": "pandas-describe",
+              "stem": "Metode describe() pada kolom numerik pandas menampilkan …",
+              "options": [
+                "hanya nilai unik",
+                "10 baris pertama",
+                "count, mean, std, min, kuartil, dan max",
+                "tipe data tiap kolom",
+                "korelasi antar kolom"
+              ],
+              "key": 2,
+              "explain": "describe merangkum sebaran numerik: banyak data, rata-rata, simpangan baku, minimum, kuartil 25/50/75, maksimum.",
+              "source": "Dokumentasi pandas (pandas.pydata.org/docs) — describe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ds-fondasi-unit-statistika",
+      "title": "Statistika",
+      "lessons": [
         {
-          "id": "ds-fondasi-statistika",
-          "title": "Statistika & Probabilitas",
-          "goal": "Membaca soal probabilitas dan inferensi sebagai cerita tentang ruang sampel, distribusi, dan ketidakpastian — dari Bayes sampai regresi dan uji hipotesis.",
+          "id": "ds-fondasi-probabilitas-bayes",
+          "title": "Probabilitas & Bayes",
+          "goal": "Berpikir bersyarat: ruang sampel menyempit, hukum probabilitas total, teorema Bayes, nilai harapan, dan independensi.",
           "blocks": [
             {
-              "heading": "Berpikir bersyarat: Bayes, total, dan harapan",
-              "body": "Alarm maling berbunyi di kampung yang hampir tak pernah kemalingan lebih sering berarti kucing menyenggol pagar, karena kejadian aslinya memang sangat langka. Probabilitas bersyarat mengubah ==ruang sampel==: P(A|B) hanya menghitung dunia di mana B terjadi. Hukum probabilitas total memecah kejadian menurut kasus-kasus yang saling lepas, dan **teorema Bayes** membalik arah kondisional — posterior sebanding dengan likelihood kali prior — sehingga hasil tes positif pada penyakit langka bisa tetap berarti peluang sakit yang kecil karena prior-nya mungil. **Nilai harapan** adalah rata-rata tertimbang peluang dan bersifat linear tanpa syarat independensi, alat hitung terkuat di probabilitas. Varians mengukur sebaran kuadrat; menggeser variabel tidak mengubahnya, mengalikan dengan a mengalikannya dengan a kuadrat. Independensi berarti P(A dan B) sama dengan hasil kali peluangnya, bukan sekadar terasa tidak berhubungan.",
-              "example": "Tes 99% akurat untuk penyakit berprevalensi 0,1% tetap menghasilkan banyak positif palsu; Bayes menimbang prior langka itu melawan likelihood tes."
+              "type": "teks",
+              "heading": "Alarm maling dan kucing tetangga",
+              "body": "Alarm maling berbunyi di kampung yang hampir tak pernah kemalingan lebih sering berarti kucing menyenggol pagar. Probabilitas bersyarat mengubah ==ruang sampel==: P(A|B) hanya menghitung dunia di mana B terjadi. **Teorema Bayes** membalik arah kondisional — posterior sebanding dengan likelihood kali prior — sehingga tes positif pada penyakit langka bisa tetap berarti peluang sakit kecil."
             },
             {
-              "heading": "Keluarga distribusi: kenali mekanismenya",
-              "body": "Memilih wadah mengikuti bentuk barangnya: telur dihitung per peti, kedatangan ojek dicatat per jam, dan tinggi anak sekolah berkumpul di sekitar ukuran tengah. Memilih distribusi adalah mengenali mekanisme datanya. **Binomial** menghitung sukses dalam n percobaan Bernoulli bebas; **Poisson** menghitung kejadian langka dalam selang waktu atau ruang dengan laju tetap, dan menjadi limit binomial saat n besar dan p kecil; **Normal** muncul sebagai akumulasi banyak pengaruh kecil, dengan aturan 68–95–99,7 dan standardisasi z. Proses Poisson memasangkan hitungan Poisson dengan waktu antar kejadian yang eksponensial dan tanpa memori. **Rantai Markov** berpindah antar state hanya bergantung pada state kini, menuju distribusi stasioner bila syaratnya terpenuhi. Fungsi pembangkit momen atau MGF adalah sidik jari distribusi: turunannya di nol memberi momen, dan MGF jumlah variabel independen adalah hasil kali MGF masing-masing.",
-              "example": "Jumlah panggilan per jam cocok dimodelkan Poisson; proporsi cacat dari 200 sampel cocok binomial; tinggi badan dewasa mendekati Normal."
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Penyakit menimpa 1% populasi; tes menangkap 99% penderita dan salah positif pada 5% orang sehat. Seseorang tesnya positif. Peluang ia benar sakit kira-kira …",
+              "feedback": "Dari 10.000 orang: 99 positif benar vs 495 positif palsu, jadi peluangnya 99/594 ≈ 17%, jauh dari 99%.",
+              "options": [
+                "99%",
+                "sekitar 17%",
+                "50%",
+                "1%"
+              ],
+              "answerIndex": 1
             },
             {
-              "heading": "Dari sampel ke populasi: CLT dan inferensi",
-              "body": "Mencicipi sesendok sayur dari panci besar memberi gambaran rasa keseluruhan, dan sendok yang lebih banyak membuat tebakan makin pasti, meski kepastiannya naik makin perlahan. Hukum bilangan besar menjamin rata-rata sampel mendekati nilai harapan saat n membesar, dan **teorema limit pusat** menambahkan bentuknya: rata-rata terstandardisasi mendekati Normal apa pun distribusi asalnya, selama varians berhingga. Ketidakpastian rata-rata diukur **standard error**, simpangan baku dibagi akar n, sehingga interval kepercayaan menyempit sebanding akar ukuran sampel — menggandakan presisi butuh empat kali data. Interval 95% berarti prosedur pembuatannya menangkap parameter benar pada 95% pengulangan, bukan peluang parameter di dalam interval yang sudah jadi. **P-value** adalah peluang data seekstrem yang teramati bila hipotesis nol benar; error tipe I adalah menolak nol yang benar, dan power naik bersama ukuran efek dan n.",
-              "example": "Standard error 2 memberi interval kira-kira estimasi ± 4; menaikkan n dari 100 ke 400 memotong lebar interval menjadi separuhnya."
+              "type": "contoh",
+              "heading": "Bayes dengan pembukuan sel",
+              "steps": [
+                {
+                  "label": "Bayangkan 10.000 orang",
+                  "body": "Prior 1% berarti 100 sakit dan 9.900 sehat.",
+                  "code": "sakit, sehat = 100, 9900\nprint(sakit, sehat)"
+                },
+                {
+                  "label": "Hitung positif benar dan palsu",
+                  "body": "99% dari 100 = 99; 5% dari 9.900 = 495.",
+                  "code": "positif_benar = 0.99 * 100\npositif_palsu = 0.05 * 9900\nprint(positif_benar, positif_palsu)  # 99.0 495.0"
+                },
+                {
+                  "label": "Bagi sel dengan dunianya",
+                  "body": "Syarat \"tes positif\" menentukan penyebut: semua yang positif.",
+                  "code": "print(round(99 / (99 + 495), 3))  # 0.167"
+                }
+              ],
+              "coba": {
+                "prompt": "Bila prior penyakit naik menjadi 50% dengan tes yang sama, peluang sakit setelah positif …",
+                "options": [
+                  "tetap 17%",
+                  "naik mendekati 95%",
+                  "turun ke 5%",
+                  "menjadi 100%"
+                ],
+                "answerIndex": 1,
+                "feedback": "Prior besar membuat positif benar mendominasi: 0,99×0,5 / (0,99×0,5 + 0,05×0,5) ≈ 0,95."
+              }
             },
             {
-              "heading": "Regresi, korelasi, dan jebakan model",
-              "body": "Penjualan es naik bersamaan dengan panasnya hari, tetapi payung yang ikut laris bukan penyebab orang haus; keduanya digerakkan cuaca yang sama. Slope regresi sederhana adalah korelasi dikali rasio simpangan baku, dan **R kuadrat** adalah proporsi varians respons yang dijelaskan model — bukan bukti kausalitas, karena perancu bisa menggerakkan kedua variabel. Residual yang berpola menandakan bentuk model salah; multikolinearitas membuat koefisien goyah walau prediksi tetap baik, terdeteksi lewat VIF besar. ANOVA membandingkan rata-rata banyak kelompok lewat rasio varians antar dan dalam kelompok. Regresi logistik memodelkan log-odds, sehingga koefisien tereksponensiasi menjadi rasio odds, dan estimasinya memakai **maximum likelihood**: parameter yang membuat data teramati paling mungkin. Bias–variance, cross-validation, dan uji permutasi menjaga model jujur, sementara median lebih tahan outlier daripada mean.",
-              "example": "R kuadrat 0,8 pada data observasional tidak membuktikan X menyebabkan Y; eksperimen acak atau desain kausal yang memisahkannya."
+              "type": "teks",
+              "heading": "Total, harapan, dan independensi",
+              "body": "Menghitung peluang hujan besok bisa dipecah menurut apakah hari ini mendung atau cerah, lalu ditimbang menurut peluang masing-masing. **Hukum probabilitas total** memecah kejadian menurut kasus yang saling lepas. **Nilai harapan** adalah rata-rata tertimbang peluang dan bersifat linear tanpa syarat independensi. Independensi berarti P(A dan B) = P(A)·P(B), bukan sekadar terasa tidak berhubungan."
             },
             {
-              "heading": "Pendalaman dari video: satu sel, dua pertanyaan",
-              "body": "Dari tujuh tetangga penyuka kopi, lima juga menolak gorengan; pertanyaannya berubah hanya karena kelompok yang dihitung sejak awal sudah dipersempit. Video StatQuest menurunkan Bayes dari tabel kontingensi dan menekankan hal yang sering lolos: dua probabilitas bersyarat yang berlawanan arah sebenarnya menunjuk ==sel kejadian yang sama==, yang berbeda hanyalah pengetahuan yang sudah diberikan. P(A dan B) bisa diuraikan lewat P(A|B) kali P(B) atau lewat P(B|A) kali P(A); menyamakan keduanya dan membagi menghasilkan Bayes. Cara baca yang aman adalah menyebutkan syaratnya secara eksplisit — peluang tidak suka permen diberikan sudah tahu suka soda — karena syarat itulah yang menentukan penyebutnya, yaitu total dunia yang tersisa setelah informasi diberikan. Dengan kerangka ini soal screening, spam, dan klasifikasi naif Bayes menjadi soal pembukuan: hitung selnya, tentukan dunianya, baru bagi.",
-              "example": "Dari 14 orang, 5 tidak suka permen tetapi suka soda dan 7 suka soda: peluangnya 5/7, karena dunianya menyusut ke 7 penyuka soda."
+              "type": "visual",
+              "heading": "Geser prior, lihat posterior bergerak",
+              "visual": {
+                "kind": "slider",
+                "model": "bayes-prior",
+                "param": {
+                  "label": "Prior P(sakit)",
+                  "min": 0.01,
+                  "max": 0.5,
+                  "step": 0.01,
+                  "initial": 0.01
+                },
+                "note": "Tes yang sama (sensitivitas 90%, positif palsu 5%): geser prior dari langka ke umum dan lihat posterior melonjak."
+              },
+              "caption": "Pertanyaan Bayes selalu: seberapa langka kejadian aslinya sebelum bukti datang?"
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi teorema Bayes: P(A|B) = P(B|A) · P(A) / ___",
+              "feedback": "Penyebutnya P(B), peluang bukti secara keseluruhan, dihitung lewat hukum probabilitas total.",
+              "options": [
+                "P(A)",
+                "P(B)",
+                "P(B|A)",
+                "1 − P(A)"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Probabilitas total dan nilai harapan",
+              "steps": [
+                {
+                  "label": "Pecah menurut mesin",
+                  "body": "Mesin 1 membuat 60% produk cacat 2%; mesin 2 membuat 40% cacat 5%.",
+                  "code": "p_cacat = 0.6 * 0.02 + 0.4 * 0.05\nprint(p_cacat)  # 0.032"
+                },
+                {
+                  "label": "Balik dengan Bayes",
+                  "body": "Peluang cacat berasal dari mesin 2: 0,02 / 0,032.",
+                  "code": "print(0.4 * 0.05 / 0.032)  # 0.625"
+                },
+                {
+                  "label": "Nilai harapan permainan",
+                  "body": "Bayar 10 ribu; terima 30 ribu bila mata dadu 6 (peluang 1/6).",
+                  "code": "harapan_bersih = 30000 / 6 - 10000\nprint(harapan_bersih)  # -5000.0"
+                }
+              ],
+              "coba": {
+                "prompt": "E[X] = 4. Nilai E[3X + 2] adalah …",
+                "options": [
+                  "12",
+                  "14",
+                  "18",
+                  "6"
+                ],
+                "answerIndex": 1,
+                "feedback": "Linearitas: 3·4 + 2 = 14, tanpa syarat apa pun."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Varians: sebaran ikut diskalakan kuadrat",
+              "body": "Memperbesar foto dua kali membuat luasnya naik empat kali, bukan dua kali. **Varians** mengukur sebaran kuadrat: menggeser variabel (Y = X + 5) tidak mengubahnya, mengalikan dengan a mengalikannya dengan a². Jadi Var(2X + 5) = 4·Var(X). Simpangan baku, akar varians, kembali ke satuan asal dan diskalakan |a|."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Dua kejadian yang saling lepas (tidak bisa bersamaan) pasti independen.\"",
+              "feedback": "Salah. Saling lepas justru sangat bergantung: bila A terjadi, B pasti tidak, kecuali salah satunya berpeluang nol.",
+              "options": [
+                "Benar",
+                "Salah: saling lepas berarti bergantung",
+                "Salah: keduanya sama saja"
+              ],
+              "answerIndex": 1
             }
           ],
           "microChecks": [
             {
               "afterBlock": 0,
-              "prompt": "Mengapa hasil tes positif untuk penyakit sangat langka sering tetap berarti peluang sakit kecil?",
+              "prompt": "Posterior Bayes sebanding dengan …",
               "options": [
-                "Karena tes selalu salah",
-                "Karena prior penyakitnya kecil sehingga positif palsu mendominasi",
-                "Karena p-value besar",
-                "Karena variansnya nol"
+                "prior saja",
+                "likelihood × prior",
+                "likelihood saja",
+                "1 − prior"
               ],
               "answerIndex": 1,
-              "feedback": "Bayes menimbang likelihood tes melawan prior yang mungil; pada populasi besar, positif palsu bisa melebihi positif benar."
+              "feedback": "Posterior ∝ likelihood × prior; penyebut P(B) menormalkannya."
             },
             {
-              "afterBlock": 2,
-              "prompt": "Standard error rata-rata menyusut sebanding dengan apa saat n membesar?",
+              "afterBlock": 7,
+              "prompt": "Var(2X + 5) bila Var(X) = 9 adalah …",
               "options": [
-                "1/n",
-                "Akar n di penyebut",
-                "n kuadrat",
-                "Tidak berubah"
+                "18",
+                "23",
+                "36",
+                "41"
               ],
-              "answerIndex": 1,
-              "feedback": "Standard error adalah simpangan baku dibagi akar n, jadi presisi naik perlahan dan butuh empat kali data untuk separuh lebar interval."
+              "answerIndex": 2,
+              "feedback": "Geseran tidak berpengaruh; pengali 2 dikuadratkan: 4 × 9 = 36."
             }
           ],
           "videoSources": [
@@ -186,11 +1248,857 @@
               "ds-fon-022",
               "ds-fon-023",
               "ds-fon-024",
+              "ds-fon-038"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-prob-01",
+              "topic": "probabilitas-komplemen",
+              "stem": "Peluang hujan besok 0,3. Peluang tidak hujan adalah …",
+              "options": [
+                "0,3",
+                "1,3",
+                "0,09",
+                "0,7",
+                "0"
+              ],
+              "key": 3,
+              "explain": "Peluang komplemen = 1 − 0,3 = 0,7.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — aksioma probabilitas"
+            },
+            {
+              "id": "ds-fon-x-prob-02",
+              "topic": "probabilitas-gabungan",
+              "stem": "P(A) = 0,5, P(B) = 0,4, dan P(A dan B) = 0,2. Peluang A atau B adalah …",
+              "options": [
+                "0,9",
+                "0,2",
+                "1,1",
+                "0,5",
+                "0,7"
+              ],
+              "key": 4,
+              "explain": "P(A atau B) = P(A) + P(B) − P(A dan B) = 0,5 + 0,4 − 0,2 = 0,7.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — inklusi-eksklusi"
+            },
+            {
+              "id": "ds-fon-x-prob-03",
+              "topic": "probabilitas-bersyarat-dadu",
+              "stem": "Sebuah dadu adil dilempar dan diketahui hasilnya genap. Peluang hasilnya 6 adalah …",
+              "options": [
+                "1/3",
+                "1/6",
+                "1/2",
+                "2/3",
+                "1"
+              ],
+              "key": 0,
+              "explain": "Ruang sampel menyempit ke {2, 4, 6}; satu dari tiga hasil adalah 6.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — probabilitas bersyarat"
+            },
+            {
+              "id": "ds-fon-x-prob-04",
+              "topic": "nilai-harapan-koin",
+              "stem": "Koin adil: menang Rp20.000 bila angka, kalah Rp10.000 bila gambar. Nilai harapan hasil bersih adalah …",
+              "options": [
+                "Rp15.000",
+                "Rp5.000",
+                "Rp0",
+                "Rp10.000",
+                "−Rp5.000"
+              ],
+              "key": 1,
+              "explain": "Harapan = 0,5×20.000 + 0,5×(−10.000) = 5.000 rupiah.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — nilai harapan"
+            },
+            {
+              "id": "ds-fon-x-prob-05",
+              "topic": "independensi-hitung",
+              "stem": "Dua kejadian independen dengan P(A) = 0,4 dan P(B) = 0,5. Peluang keduanya terjadi adalah …",
+              "options": [
+                "0,9",
+                "0,45",
+                "0,2",
+                "0,1",
+                "0,04"
+              ],
+              "key": 2,
+              "explain": "Independen berarti peluang bersama adalah hasil kali: 0,4 × 0,5 = 0,2.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — independensi"
+            },
+            {
+              "id": "ds-fon-x-prob-06",
+              "topic": "varians-bernoulli",
+              "stem": "Variabel Bernoulli dengan peluang sukses p = 0,3 mempunyai varians …",
+              "options": [
+                "0,3",
+                "0,09",
+                "0,7",
+                "0,21",
+                "0,42"
+              ],
+              "key": 3,
+              "explain": "Varians Bernoulli adalah p(1−p) = 0,3 × 0,7 = 0,21.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi Bernoulli"
+            },
+            {
+              "id": "ds-fon-x-prob-07",
+              "topic": "kombinasi",
+              "stem": "Banyak cara memilih 2 orang dari 5 orang tanpa memperhatikan urutan adalah …",
+              "options": [
+                "20",
+                "25",
+                "5",
+                "120",
+                "10"
+              ],
+              "key": 4,
+              "explain": "Kombinasi C(5,2) = 5!/(2!·3!) = 10.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — counting dan kombinasi"
+            }
+          ]
+        },
+        {
+          "id": "ds-fondasi-distribusi",
+          "title": "Keluarga Distribusi",
+          "goal": "Memilih distribusi dari mekanismenya: Bernoulli, Binomial, Poisson, Normal, eksponensial, Markov, dan MGF.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Memilih wadah mengikuti bentuk barang",
+              "body": "Telur dihitung per peti, kedatangan ojek dicatat per jam, dan tinggi anak sekolah berkumpul di sekitar ukuran tengah. Memilih distribusi adalah mengenali **mekanisme** datanya. **Binomial** menghitung sukses dalam n percobaan Bernoulli bebas; **Poisson** menghitung kejadian langka dalam selang dengan laju tetap; **Normal** muncul sebagai akumulasi banyak pengaruh kecil."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Banyaknya pelanggan yang datang dalam satu jam di loket yang rata-rata melayani 2 orang per jam paling cocok dimodelkan …",
+              "feedback": "Hitungan kejadian dalam selang waktu dengan laju tetap adalah Poisson.",
+              "options": [
+                "Binomial",
+                "Poisson",
+                "Normal",
+                "Uniform"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Binomial langkah demi langkah",
+              "steps": [
+                {
+                  "label": "Kenali mekanismenya",
+                  "body": "4 koin adil: n = 4 percobaan bebas, p = 0,5, ditanya tepat 3 gambar.",
+                  "code": "import math\nn, k, p = 4, 3, 0.5\nprint(math.comb(n, k))  # 4 cara memilih"
+                },
+                {
+                  "label": "Peluang satu pola",
+                  "body": "Satu pola tertentu berpeluang p³(1−p)¹ = 1/16.",
+                  "code": "print(0.5**3 * 0.5)  # 0.0625"
+                },
+                {
+                  "label": "Kalikan banyak pola",
+                  "body": "4 pola × 1/16 = 1/4.",
+                  "code": "import math\nprint(math.comb(4, 3) * 0.5**4)  # 0.25"
+                }
+              ],
+              "coba": {
+                "prompt": "Rata-rata Binomial(n=20, p=0,3) adalah …",
+                "options": [
+                  "0,3",
+                  "6",
+                  "14",
+                  "4,2"
+                ],
+                "answerIndex": 1,
+                "feedback": "Rata-rata binomial np = 20 × 0,3 = 6. Variansnya np(1−p) = 4,2."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Normal dan standardisasi z",
+              "body": "Tinggi badan sekelas berkumpul di tengah dan menipis simetris ke dua sisi seperti lonceng. Distribusi **Normal** ditentukan rata-rata μ dan simpangan baku σ, dengan aturan ==68–95–99,7== untuk ±1, ±2, ±3 simpangan baku. Skor z = (x − μ)/σ mengubah nilai apa pun menjadi satuan simpangan baku, sehingga satu tabel berlaku untuk semua Normal."
+            },
+            {
+              "type": "visual",
+              "heading": "Geser simpangan baku, lihat lonceng melebar",
+              "visual": {
+                "kind": "slider",
+                "model": "normal-sd",
+                "param": {
+                  "label": "Simpangan baku σ",
+                  "min": 0.5,
+                  "max": 3,
+                  "step": 0.1,
+                  "initial": 1
+                },
+                "note": "σ besar membuat kurva landai dan lebar; σ kecil membuatnya curam dan sempit. Luas total di bawah kurva selalu 1."
+              },
+              "caption": "PDF bukan probabilitas: nilai kurva di satu titik bisa melebihi 1, yang bermakna adalah luasnya."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Kedatangan Poisson rata-rata 2 per jam. Peluang tidak ada kedatangan dalam satu jam adalah …",
+              "feedback": "P(X=0) = e^(−2) ≈ 0,135.",
+              "options": [
+                "0",
+                "e^(−2) ≈ 0,135",
+                "0,5",
+                "2"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Skor z dalam praktik",
+              "steps": [
+                {
+                  "label": "Standardisasi",
+                  "body": "Tinggi 180 cm, μ = 170, σ = 10: z = 1.",
+                  "code": "z = (180 - 170) / 10\nprint(z)  # 1.0"
+                },
+                {
+                  "label": "Baca aturan 68–95",
+                  "body": "z = 1 berarti sekitar 84% populasi di bawahnya (50% + 34%).",
+                  "code": "print(0.5 + 0.68 / 2)  # 0.84"
+                },
+                {
+                  "label": "Balik ke satuan asal",
+                  "body": "x = μ + zσ untuk z = −2: 150 cm.",
+                  "code": "print(170 + (-2) * 10)  # 150"
+                }
+              ],
+              "coba": {
+                "prompt": "Nilai dengan z = 2 berada kira-kira pada persentil …",
+                "options": [
+                  "95",
+                  "97,5",
+                  "99,7",
+                  "84"
+                ],
+                "answerIndex": 1,
+                "feedback": "±2σ mencakup 95%, jadi di bawah +2σ ada 50% + 47,5% = 97,5%."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Proses, rantai, dan sidik jari",
+              "body": "Antrean loket yang kedatangannya Poisson mempunyai waktu antar kedatangan yang eksponensial dan tanpa memori. **Rantai Markov** berpindah antar state hanya bergantung pada state kini, menuju distribusi stasioner bila syaratnya terpenuhi. Fungsi pembangkit momen (**MGF**) adalah sidik jari distribusi: turunannya di nol memberi momen, dan MGF jumlah variabel independen adalah hasil kali MGF masing-masing."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Nilai PDF distribusi kontinu tidak mungkin melebihi 1.\"",
+              "feedback": "Salah. PDF adalah kepadatan, bukan probabilitas; Normal dengan σ sangat kecil puncaknya jauh di atas 1. Yang selalu 1 adalah luas totalnya.",
+              "options": [
+                "Benar",
+                "Salah: PDF bisa melebihi 1",
+                "Salah: PDF selalu tepat 1"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Poisson adalah limit binomial saat …",
+              "options": [
+                "n kecil, p besar",
+                "n besar, p kecil, np tetap",
+                "p = 0,5",
+                "n = 1"
+              ],
+              "answerIndex": 1,
+              "feedback": "Kejadian langka dari banyak percobaan: n besar, p kecil, np = λ."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Aturan 68–95–99,7 berlaku untuk …",
+              "options": [
+                "semua distribusi",
+                "Normal",
+                "Poisson",
+                "Uniform"
+              ],
+              "answerIndex": 1,
+              "feedback": "Persentase itu khas kurva Normal pada ±1, ±2, ±3 σ."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
               "ds-fon-025",
               "ds-fon-026",
               "ds-fon-027",
+              "ds-fon-039",
+              "ds-fon-051",
+              "ds-fon-052",
+              "ds-fon-053"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-dist-01",
+              "topic": "binomial-rataan",
+              "stem": "Binomial dengan n = 50 dan p = 0,2 mempunyai rata-rata …",
+              "options": [
+                "10",
+                "0,2",
+                "40",
+                "8",
+                "25"
+              ],
+              "key": 0,
+              "explain": "Rata-rata binomial np = 50 × 0,2 = 10; variansnya np(1−p) = 8.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi binomial"
+            },
+            {
+              "id": "ds-fon-x-dist-02",
+              "topic": "poisson-rataan-varians",
+              "stem": "Distribusi Poisson dengan λ = 4 mempunyai varians …",
+              "options": [
+                "2",
+                "4",
+                "16",
+                "0,25",
+                "8"
+              ],
+              "key": 1,
+              "explain": "Pada Poisson, rata-rata dan varians sama-sama λ = 4.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi Poisson"
+            },
+            {
+              "id": "ds-fon-x-dist-03",
+              "topic": "normal-z",
+              "stem": "Nilai x = 85 dari Normal μ = 70 dan σ = 5 mempunyai skor z …",
+              "options": [
+                "15",
+                "1,5",
+                "3",
+                "0,33",
+                "−3"
+              ],
+              "key": 2,
+              "explain": "z = (85 − 70)/5 = 3 simpangan baku di atas rata-rata.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi normal"
+            },
+            {
+              "id": "ds-fon-x-dist-04",
+              "topic": "eksponensial-tanpa-memori",
+              "stem": "Sifat tanpa memori (memoryless) distribusi eksponensial berarti …",
+              "options": [
+                "waktu tunggu selalu tetap",
+                "rata-ratanya nol",
+                "hanya berlaku untuk hitungan",
+                "peluang menunggu lebih lama tidak bergantung pada waktu yang sudah berlalu",
+                "variansnya sama dengan rata-rata"
+              ],
+              "key": 3,
+              "explain": "Eksponensial tanpa memori: sisa waktu tunggu berdistribusi sama seperti dari awal.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi eksponensial"
+            },
+            {
+              "id": "ds-fon-x-dist-05",
+              "topic": "uniform-rataan",
+              "stem": "Variabel Uniform pada selang [2, 8] mempunyai nilai harapan …",
+              "options": [
+                "2",
+                "8",
+                "3",
+                "6",
+                "5"
+              ],
+              "key": 4,
+              "explain": "Harapan uniform adalah titik tengah selang: (2 + 8)/2 = 5.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — distribusi uniform"
+            }
+          ]
+        },
+        {
+          "id": "ds-fondasi-estimasi-interval",
+          "title": "Estimasi & Interval Kepercayaan",
+          "goal": "Dari sampel ke populasi: hukum bilangan besar, CLT, standard error, interval kepercayaan, dan ukuran sampel.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Mencicipi sesendok sayur",
+              "body": "Mencicipi sesendok sayur dari panci besar memberi gambaran rasa keseluruhan, dan sendok yang lebih banyak membuat tebakan makin pasti. **Hukum bilangan besar** menjamin rata-rata sampel mendekati nilai harapan saat n membesar. **Teorema limit pusat** menambahkan bentuknya: rata-rata terstandardisasi mendekati Normal apa pun distribusi asalnya, selama varians berhingga."
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Populasi σ = 20, sampel n = 100. Standard error rata-rata sampel adalah …",
+              "feedback": "SE = σ/√n = 20/10 = 2.",
+              "options": [
+                "20",
+                "2",
+                "0,2",
+                "200"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Membangun interval kepercayaan",
+              "steps": [
+                {
+                  "label": "Taksir titik dan SE",
+                  "body": "Rata-rata sampel 52, σ = 20, n = 100: SE = 2.",
+                  "code": "import math\nse = 20 / math.sqrt(100)\nprint(se)  # 2.0"
+                },
+                {
+                  "label": "Margin of error 95%",
+                  "body": "Sekitar 1,96 × SE ≈ 3,92, dibulatkan 4 untuk intuisi.",
+                  "code": "print(round(1.96 * 2, 2))  # 3.92"
+                },
+                {
+                  "label": "Intervalnya",
+                  "body": "52 ± 3,92 menghasilkan kira-kira (48,1; 55,9).",
+                  "code": "print(round(52 - 3.92, 1), round(52 + 3.92, 1))  # 48.1 55.9"
+                }
+              ],
+              "coba": {
+                "prompt": "Agar lebar interval menjadi setengahnya, ukuran sampel harus …",
+                "options": [
+                  "2 kali lipat",
+                  "4 kali lipat",
+                  "tetap",
+                  "setengahnya"
+                ],
+                "answerIndex": 1,
+                "feedback": "SE menyusut sebanding 1/√n, jadi presisi dua kali lipat butuh data empat kali lipat."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Menafsirkan interval dengan benar",
+              "body": "Jaring ikan yang dilempar berulang kali menangkap ikan pada sebagian besar lemparan, tetapi jaring yang sudah terangkat entah berisi atau tidak. Interval 95% berarti **prosedurnya** menangkap parameter benar pada 95% pengulangan, bukan peluang 95% parameter berada di interval yang sudah jadi. Parameter populasi tetap; yang acak adalah intervalnya dari sampel ke sampel."
+            },
+            {
+              "type": "visual",
+              "heading": "Geser ukuran sampel, lihat rata-rata menstabil",
+              "visual": {
+                "kind": "slider",
+                "model": "sample-mean",
+                "param": {
+                  "label": "Ukuran sampel n",
+                  "min": 1,
+                  "max": 100,
+                  "step": 1,
+                  "initial": 10
+                },
+                "note": "n kecil: rata-rata sampel melompat-lompat. n besar: sebarannya menyempit sebanding 1/√n di sekitar rata-rata populasi."
+              },
+              "caption": "Ketidakpastian menyusut makin perlahan: menggandakan presisi butuh empat kali data."
+            },
+            {
+              "type": "latihan",
+              "kind": "rumpang",
+              "prompt": "Lengkapi: standard error rata-rata = σ / ___",
+              "feedback": "Penyebutnya akar n: SE = σ/√n.",
+              "options": [
+                "n",
+                "√n",
+                "n²",
+                "σ"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Merencanakan ukuran sampel",
+              "steps": [
+                {
+                  "label": "Tentukan margin yang diinginkan",
+                  "body": "σ = 20, margin 95% diinginkan 2: 1,96·20/√n = 2.",
+                  "code": "print(1.96 * 20 / 2)  # 19.6 = akar n yang dibutuhkan"
+                },
+                {
+                  "label": "Kuadratkan",
+                  "body": "√n = 19,6 berarti n ≈ 384,16, dibulatkan ke atas 385.",
+                  "code": "import math\nprint(math.ceil(19.6**2))  # 385"
+                },
+                {
+                  "label": "Periksa kembali",
+                  "body": "Dengan n = 385, marginnya memang sekitar 2.",
+                  "code": "import math\nprint(round(1.96 * 20 / math.sqrt(385), 2))  # 2.0"
+                }
+              ],
+              "coba": {
+                "prompt": "Bootstrap mengestimasi standard error dengan cara …",
+                "options": [
+                  "mengambil sampel ulang dari data sendiri dengan pengembalian",
+                  "menambah data baru dari populasi",
+                  "menghapus outlier",
+                  "memakai tabel z"
+                ],
+                "answerIndex": 0,
+                "feedback": "Bootstrap: resampling dari sampel yang ada untuk meniru variasi antar sampel."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "MLE: parameter yang membuat data paling masuk akal",
+              "body": "Menebak koin dari hasil lemparannya berarti memilih bias yang membuat hasil teramati paling mungkin muncul. **Maximum likelihood** memilih parameter yang memaksimalkan peluang data teramati: 7 angka dari 10 lemparan memberi taksiran p = 0,7. Median lebih tahan outlier daripada mean — satu gaji 500 juta di antara gaji 4–8 juta menggeser mean jauh, median hampir tidak bergerak."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"Interval kepercayaan 95% yang sudah terhitung berarti peluang parameter populasi di dalamnya 95%.\"",
+              "feedback": "Salah. Parameter tetap; 95% adalah tingkat keberhasilan prosedur pada pengulangan, bukan peluang untuk interval yang sudah jadi.",
+              "options": [
+                "Benar",
+                "Salah: itu sifat prosedurnya",
+                "Salah: peluangnya 50%"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "CLT menjamin rata-rata terstandardisasi mendekati …",
+              "options": [
+                "Uniform",
+                "Normal",
+                "Poisson",
+                "Binomial"
+              ],
+              "answerIndex": 1,
+              "feedback": "CLT: bentuknya Normal apa pun distribusi asal, selama varians berhingga."
+            },
+            {
+              "afterBlock": 4,
+              "prompt": "SE menyusut sebanding dengan …",
+              "options": [
+                "1/n",
+                "1/√n",
+                "n",
+                "√n"
+              ],
+              "answerIndex": 1,
+              "feedback": "SE = σ/√n."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
               "ds-fon-028",
               "ds-fon-029",
+              "ds-fon-040",
+              "ds-fon-059",
+              "ds-fon-060"
+            ]
+          },
+          "bank": [
+            {
+              "id": "ds-fon-x-est-01",
+              "topic": "standard-error-hitung",
+              "stem": "Populasi σ = 30, sampel n = 36. Standard error rata-rata adalah …",
+              "options": [
+                "5",
+                "30",
+                "0,83",
+                "180",
+                "6"
+              ],
+              "key": 0,
+              "explain": "SE = σ/√n = 30/6 = 5.",
+              "source": "James, Witten, Hastie & Tibshirani, An Introduction to Statistical Learning — standard error"
+            },
+            {
+              "id": "ds-fon-x-est-02",
+              "topic": "margin-error",
+              "stem": "Interval 95% dibangun dari rata-rata 100 dengan SE = 3. Margin of error kira-kira …",
+              "options": [
+                "3",
+                "5,88",
+                "1,96",
+                "9",
+                "0,03"
+              ],
+              "key": 1,
+              "explain": "Margin ≈ 1,96 × SE = 1,96 × 3 = 5,88.",
+              "source": "James, Witten, Hastie & Tibshirani, An Introduction to Statistical Learning — interval kepercayaan"
+            },
+            {
+              "id": "ds-fon-x-est-03",
+              "topic": "tafsir-interval",
+              "stem": "Tafsir yang benar untuk interval kepercayaan 95% adalah …",
+              "options": [
+                "peluang parameter di dalam interval ini 95%",
+                "95% data berada di dalam interval",
+                "prosedur pembuatannya menangkap parameter benar pada 95% pengulangan",
+                "rata-rata sampel pasti di tengah interval",
+                "parameter berubah mengikuti sampel"
+              ],
+              "key": 2,
+              "explain": "Parameter tetap; yang acak adalah intervalnya. 95% adalah tingkat keberhasilan prosedur.",
+              "source": "James, Witten, Hastie & Tibshirani, An Introduction to Statistical Learning — interval kepercayaan"
+            },
+            {
+              "id": "ds-fon-x-est-04",
+              "topic": "ukuran-sampel-margin",
+              "stem": "SE saat ini 4 dengan n = 25. Agar SE menjadi 2, ukuran sampel yang dibutuhkan kira-kira …",
+              "options": [
+                "50",
+                "25",
+                "12",
+                "100",
+                "200"
+              ],
+              "key": 3,
+              "explain": "SE sebanding 1/√n; menghaluskan SE jadi setengah butuh n empat kali lipat: 100.",
+              "source": "James, Witten, Hastie & Tibshirani, An Introduction to Statistical Learning — standard error"
+            },
+            {
+              "id": "ds-fon-x-est-05",
+              "topic": "mle-bernoulli",
+              "stem": "Koin dilempar 20 kali, muncul angka 14 kali. Taksiran likelihood maksimum untuk p adalah …",
+              "options": [
+                "0,14",
+                "0,3",
+                "14",
+                "0,5",
+                "0,7"
+              ],
+              "key": 4,
+              "explain": "MLE Bernoulli adalah proporsi sukses teramati: 14/20 = 0,7.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — maximum likelihood"
+            },
+            {
+              "id": "ds-fon-x-est-06",
+              "topic": "bootstrap",
+              "stem": "Bootstrap mengestimasi standard error suatu statistik dengan cara …",
+              "options": [
+                "mengambil sampel ulang dari data sendiri dengan pengembalian berkali-kali",
+                "mengumpulkan data baru dari populasi",
+                "menghapus nilai ekstrem",
+                "memakai rumus Normal selalu",
+                "membagi data menjadi dua"
+              ],
+              "key": 0,
+              "explain": "Resampling dengan pengembalian dari sampel yang ada meniru variasi statistik antar sampel.",
+              "source": "James, Witten, Hastie & Tibshirani, An Introduction to Statistical Learning — bootstrap"
+            },
+            {
+              "id": "ds-fon-x-est-07",
+              "topic": "clt-syarat",
+              "stem": "Teorema limit pusat berlaku untuk rata-rata sampel bila …",
+              "options": [
+                "populasi harus Normal",
+                "sampel acak dari populasi bervarians berhingga dan n cukup besar",
+                "n harus tepat 30",
+                "data harus biner",
+                "varians populasi nol"
+              ],
+              "key": 1,
+              "explain": "CLT tidak menuntut populasi Normal; syaratnya varians berhingga dan n cukup besar.",
+              "source": "Blitzstein & Hwang, Introduction to Probability (Harvard Stat 110) — teorema limit pusat"
+            }
+          ]
+        },
+        {
+          "id": "ds-fondasi-uji-hipotesis",
+          "title": "Uji Hipotesis, Regresi & Jebakan Model",
+          "goal": "P-value, error tipe I/II, power, ANOVA, regresi dan R², korelasi vs kausalitas, bias–variance, dan validasi silang.",
+          "blocks": [
+            {
+              "type": "teks",
+              "heading": "Bersalah sampai terbukti sebaliknya",
+              "body": "Pengadilan menganggap terdakwa tidak bersalah sampai bukti cukup kuat untuk menolak anggapan itu. Uji hipotesis mulai dari **hipotesis nol** H0, lalu menghitung **p-value**: peluang data seekstrem yang teramati bila H0 benar. P-value kecil berarti data janggal di bawah H0 — bukan peluang H0 benar, dan bukan ukuran besar efek."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"p-value 0,03 berarti peluang hipotesis nol benar adalah 3%.\"",
+              "feedback": "Salah. P-value adalah peluang data seekstrem itu bila H0 benar; arah kondisionalnya terbalik.",
+              "options": [
+                "Benar",
+                "Salah: arah kondisional terbalik",
+                "Salah: peluangnya 97%"
+              ],
+              "answerIndex": 1
+            },
+            {
+              "type": "contoh",
+              "heading": "Uji z langkah demi langkah",
+              "steps": [
+                {
+                  "label": "Rumuskan H0",
+                  "body": "Rata-rata populasi diklaim 50; sampel n = 100 memberi rata-rata 53, σ = 20.",
+                  "code": "import math\nse = 20 / math.sqrt(100)\nprint(se)  # 2.0"
+                },
+                {
+                  "label": "Hitung statistik uji",
+                  "body": "Selisih 3 adalah 1,5 standard error dari klaim.",
+                  "code": "z = (53 - 50) / 2\nprint(z)  # 1.5"
+                },
+                {
+                  "label": "Keputusan pada α = 0,05",
+                  "body": "|z| = 1,5 < 1,96, jadi H0 tidak ditolak: bukti belum cukup kuat.",
+                  "code": "print(abs(1.5) > 1.96)  # False"
+                }
+              ],
+              "coba": {
+                "prompt": "Error tipe I adalah …",
+                "options": [
+                  "gagal menolak H0 yang salah",
+                  "menolak H0 yang benar",
+                  "memakai sampel terlalu besar",
+                  "p-value terlalu kecil"
+                ],
+                "answerIndex": 1,
+                "feedback": "Tipe I: menolak nol yang benar, peluangnya dikendalikan α. Tipe II kebalikannya."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Power: peluang menangkap efek yang ada",
+              "body": "Jaring yang terlalu jarang lubangnya akan melewatkan ikan kecil yang benar-benar ada. **Power** adalah peluang menolak H0 bila efek sungguhan ada; ia naik bersama ukuran efek dan n, turun bila variasi besar. ANOVA membandingkan rata-rata banyak kelompok sekaligus lewat rasio varians antar dan dalam kelompok, menghindari ledakan uji berpasangan."
+            },
+            {
+              "type": "visual",
+              "heading": "Dua error yang berlawanan arah",
+              "visual": {
+                "kind": "compare",
+                "left": {
+                  "title": "Error tipe I (α)",
+                  "points": [
+                    "Menolak H0 yang benar",
+                    "Alarm palsu",
+                    "Dikendalikan dengan memilih α, mis. 0,05"
+                  ]
+                },
+                "right": {
+                  "title": "Error tipe II (β)",
+                  "points": [
+                    "Gagal menolak H0 yang salah",
+                    "Efek nyata terlewat",
+                    "Power = 1 − β, naik bersama n dan efek"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "latihan",
+              "kind": "prediksi",
+              "prompt": "Uji menghasilkan p = 0,03 dengan α = 0,05. Keputusan yang benar adalah …",
+              "feedback": "p < α, jadi H0 ditolak pada taraf 5% — tanpa mengklaim peluang H0 benar.",
+              "options": [
+                "Tolak H0",
+                "Terima H0 sebagai terbukti benar",
+                "Ulangi sampai p membesar",
+                "Naikkan α menjadi 0,5"
+              ],
+              "answerIndex": 0
+            },
+            {
+              "type": "contoh",
+              "heading": "Regresi: slope, R², dan residual",
+              "steps": [
+                {
+                  "label": "Baca slope sebagai satuan",
+                  "body": "gaji = 2 + 0,5·pengalaman: tiap tahun pengalaman terkait kenaikan prediksi 0,5 juta.",
+                  "code": "print(2 + 0.5 * 10)  # 7.0 juta untuk 10 tahun"
+                },
+                {
+                  "label": "R² adalah proporsi varians",
+                  "body": "R² = 0,64 berarti 64% varians respons dijelaskan model — bukan bukti sebab-akibat.",
+                  "code": "print(1 - 0.64)  # 0.36 varians tersisa"
+                },
+                {
+                  "label": "Residual berpola = model salah bentuk",
+                  "body": "Pola corong menandakan varians residual tidak konstan (heteroskedastisitas).",
+                  "code": "residual = [3 - 2.5, 5 - 5.5, 9 - 8.0]\nprint(residual)  # [0.5, -0.5, 1.0]"
+                }
+              ],
+              "coba": {
+                "prompt": "VIF sebesar 10 berarti R² regresi variabel itu pada variabel bebas lain adalah …",
+                "options": [
+                  "0,1",
+                  "0,5",
+                  "0,9",
+                  "1,0"
+                ],
+                "answerIndex": 2,
+                "feedback": "VIF = 1/(1−R²) = 10 memberi R² = 0,9: multikolinearitas kuat."
+              }
+            },
+            {
+              "type": "teks",
+              "heading": "Korelasi bukan kausalitas; model bisa menghafal",
+              "body": "Penjualan es dan payung sama-sama naik saat cuaca panas, tetapi payung bukan penyebab orang haus. Perancu bisa menggerakkan dua variabel sekaligus, jadi korelasi dan R² tinggi tidak membuktikan sebab. Model terlalu fleksibel menghafal data latih (**varians** tinggi), model terlalu kaku melewatkan pola (**bias** tinggi); validasi silang k-fold dan uji permutasi menjaga penilaian tetap jujur."
+            },
+            {
+              "type": "visual",
+              "heading": "Bias–variance: error uji berbentuk U",
+              "visual": {
+                "kind": "bars",
+                "data": [
+                  {
+                    "label": "Model kaku (bias tinggi)",
+                    "value": 8
+                  },
+                  {
+                    "label": "Model seimbang",
+                    "value": 3
+                  },
+                  {
+                    "label": "Model menghafal (varians tinggi)",
+                    "value": 7
+                  }
+                ],
+                "unit": "error uji (ilustrasi)"
+              },
+              "caption": "Error latih terus turun dengan fleksibilitas; error uji tidak. Ilustrasi bentuk kurva, bukan data pengukuran."
+            },
+            {
+              "type": "latihan",
+              "kind": "benarsalah",
+              "prompt": "Benar atau salah: \"R² = 0,64 membuktikan variabel bebas menyebabkan 64% perubahan respons.\"",
+              "feedback": "Salah. R² mengukur proporsi varians yang dijelaskan model; kausalitas butuh desain dan asumsi tambahan.",
+              "options": [
+                "Benar",
+                "Salah: R² bukan bukti kausalitas",
+                "Salah: angkanya 36%"
+              ],
+              "answerIndex": 1
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "P-value adalah peluang …",
+              "options": [
+                "H0 benar",
+                "data seekstrem teramati bila H0 benar",
+                "efek sebesar teramati",
+                "error tipe II"
+              ],
+              "answerIndex": 1,
+              "feedback": "Arah kondisionalnya: data diberikan H0, bukan H0 diberikan data."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Power naik bila …",
+              "options": [
+                "n mengecil",
+                "efek membesar dan n membesar",
+                "variasi membesar",
+                "α diperkecil"
+              ],
+              "answerIndex": 1,
+              "feedback": "Efek besar dan data banyak membuat efek lebih mudah tertangkap."
+            }
+          ],
+          "videoSources": [],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
               "ds-fon-030",
               "ds-fon-031",
               "ds-fon-032",
@@ -199,21 +2107,14 @@
               "ds-fon-035",
               "ds-fon-036",
               "ds-fon-037",
-              "ds-fon-038",
-              "ds-fon-039",
-              "ds-fon-040",
-              "ds-fon-051",
-              "ds-fon-052",
-              "ds-fon-053",
               "ds-fon-054",
               "ds-fon-055",
               "ds-fon-056",
               "ds-fon-057",
-              "ds-fon-058",
-              "ds-fon-059",
-              "ds-fon-060"
+              "ds-fon-058"
             ]
-          }
+          },
+          "bank": []
         }
       ]
     }
