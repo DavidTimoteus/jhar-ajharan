@@ -10,14 +10,14 @@ interface Props {
   go: (s: Screen) => void;
 }
 
-type NavKey = 'home' | 'cpns' | 'bumn' | 'data' | 'materi' | 'settings';
+type NavKey = 'home' | 'cpns' | 'bumn' | 'data' | 'belajar' | 'settings';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: string; badge?: string }[] = [
   { key: 'home', label: 'Beranda', icon: '⌂' },
   { key: 'cpns', label: 'Tes CPNS', icon: '✦', badge: 'cpns' },
   { key: 'bumn', label: 'Tes BUMN', icon: '◈', badge: 'bumn' },
   { key: 'data', label: 'Data Science', icon: '▦', badge: 'data' },
-  { key: 'materi', label: 'Kisi & Materi', icon: '◫' },
+  { key: 'belajar', label: 'Belajar', icon: '◫' },
   { key: 'settings', label: 'Bank Soal & Data', icon: '⚙' },
 ];
 
@@ -50,13 +50,15 @@ export default function Header({ screen, theme, onTheme, go }: Props) {
           : screen.family === 'data'
             ? 'data'
             : null
-      : screen.name === 'home' ||
-          screen.name === 'cpns' ||
-          screen.name === 'bumn' ||
-          screen.name === 'materi' ||
-          screen.name === 'settings'
-        ? screen.name
-        : null;
+      : screen.name === 'materi'
+        ? 'belajar'
+        : screen.name === 'home' ||
+            screen.name === 'cpns' ||
+            screen.name === 'bumn' ||
+            screen.name === 'belajar' ||
+            screen.name === 'settings'
+          ? screen.name
+          : null;
 
   const navigate = (key: NavKey) => {
     setMobileOpen(false);

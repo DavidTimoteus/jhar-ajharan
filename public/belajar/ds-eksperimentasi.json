@@ -1,0 +1,235 @@
+{
+  "id": "ds-eksperimentasi",
+  "title": "Eksperimentasi & Analitik Produk",
+  "subtitle": "A/B testing yang bisa dipercaya dan metrik yang layak jadi keputusan",
+  "desc": "Merancang eksperimen online yang valid — unit randomisasi, OEC, power, CUPED, diagnosis SRM dan peeking — lalu membaca metrik produk seperti funnel, retensi kohort, LTV/CAC, dan surrogate index tanpa tertipu angka yang salah arah. Berpijak pada Kohavi, Tang & Xu serta paper KDD/WSDM aslinya.",
+  "icon": "🧪",
+  "color": "#f59e0b",
+  "version": 1,
+  "units": [
+    {
+      "id": "ds-eks-unit-1",
+      "title": "Eksperimen Tepercaya & Metrik Keputusan",
+      "lessons": [
+        {
+          "id": "ds-eks-eksperimen",
+          "title": "Eksperimen & A/B Testing",
+          "goal": "Merancang dan menilai A/B test yang hasilnya layak dipercaya: unit randomisasi, OEC, power, dan diagnosis kegagalan validitas.",
+          "blocks": [
+            {
+              "heading": "Unit randomisasi menentukan segalanya",
+              "body": "Eksperimen online membagi unit ke kontrol dan perlakuan secara acak, lalu membandingkan hasilnya. **Unit randomisasi** harus sejajar dengan siapa yang mengalami dan mengingat perlakuan: untuk perubahan pengalaman, unitnya __pengguna__, bukan sesi, karena sesi membuat orang yang sama berganti kelompok dan efeknya tercampur. Assignment dijaga konsisten dengan ==hashing ID== yang stabil di server mana pun. Banyak eksperimen bisa berjalan bersamaan lewat arsitektur layer dan domain Google: pengacakan antar-layer ortogonal, sedangkan eksperimen yang berpotensi berinteraksi ditaruh satu layer agar interaction effect-nya terkelola.",
+              "example": "Fitur lencana pencapaian menempel pada akun, jadi mengacak per sesi membuat pengguna yang sama menerima dan tidak menerima lencana bergantian — ukurannya kotor sejak desain."
+            },
+            {
+              "heading": "OEC: satu metrik keputusan, disepakati di muka",
+              "body": "Sebelum tes berjalan, sepakati **OEC (Overall Evaluation Criterion)**: metrik keputusan tunggal yang mencerminkan nilai jangka panjang bagi pengguna dan bisnis. Memilih metrik sesudah melihat hasil adalah cherry-picking. OEC yang salah arah berbahaya: di Bing, kueri per pengguna pernah naik justru karena hasil pencarian memburuk dan pengguna terpaksa mencari ulang. OEC didampingi ==guardrail metrics== — performa, keluhan, pendapatan — yang tidak boleh memburuk melewati ambang. Kenaikan OEC yang dibayar pelanggaran guardrail bukan kemenangan, melainkan alasan menahan rilis.",
+              "example": "Konversi naik 1,2% dan signifikan, tetapi keluhan pengguna memburuk 8% melewati ambang guardrail: keputusan yang benar adalah menahan dan menyelidiki, bukan merilis."
+            },
+            {
+              "heading": "Power, MDE, dan sensitivitas: CUPED",
+              "body": "Empat besaran saling mengunci: **effect size, ukuran sampel, alpha, dan power**; tiga diketahui, satu terhitung. **MDE** adalah efek terkecil yang dirancang bisa dideteksi — hasil tidak signifikan dengan MDE besar bukan bukti efeknya nol. Karena galat baku menyusut sebanding akar n, sampel empat kali lipat hanya memotong MDE jadi setengah, dan alokasi timpang 90/10 menurunkan power dibanding 50/50. Sensitivitas bisa dinaikkan tanpa pengguna tambahan lewat ==CUPED==: menyesuaikan metrik dengan kovariat pra-eksperimen pengguna yang sama. Korelasi 0,7 menyisakan varians 51%. Kovariat wajib pra-eksperimen; yang pasca-perlakuan menyerap efek nyata.",
+              "example": "Selisih 4 menit dengan simpangan baku 20 menit berarti Cohen d = 0,2, efek kecil yang butuh sampel besar — atau CUPED — agar terdeteksi andal."
+            },
+            {
+              "heading": "Diagnosis validitas sebelum percaya hasil",
+              "body": "Hasil bagus wajib dicurigai dulu. **Sample ratio mismatch**: rasio kelompok menyimpang dari desain (uji chi-square, alarm pada p di bawah 0,001) menandakan bug assignment, logging hilang, redirect, atau filter bot tak simetris — hasilnya jangan dipakai. **A/A test** memvalidasi platform: kelompok identik seharusnya signifikan sekitar alpha persen. Mengintip nilai p tiap hari lalu berhenti saat signifikan menggelembungkan false positive; solusinya durasi tetap atau ==sequential testing always-valid==. Waspadai juga novelty dan primacy effect, interference yang melanggar SUTVA di produk jejaring dan marketplace — diatasi cluster randomization — serta multiple testing yang dikoreksi Bonferroni atau Benjamini–Hochberg.",
+              "example": "Desain 50/50 untuk 10.000 pengguna tetapi tercatat 5.200 lawan 4.800: chi-square sekitar 16, itu SRM — selidiki pipanya sebelum membahas efek apa pun."
+            },
+            {
+              "heading": "Pendalaman dari video: kebanyakan ide gagal, kepercayaan adalah produknya",
+              "body": "Dua pembicaraan Ron Kohavi menekankan sisi yang jarang dibahas rumus: di Microsoft, Booking, Google, Netflix, sampai Airbnb, hanya sekitar **8–15% eksperimen** yang memperbaiki metrik sasarannya, jadi portofolio tes harus dirancang dengan ekspektasi kegagalan, bukan janji kemenangan. Karena itu platform eksperimen adalah ==jaring pengaman==: pemeriksaan otomatis seperti SRM dan A/A test menjaga agar hasil yang dinyatakan menang benar-benar bisa dipercaya, dan **Twyman's law** mengingatkan bahwa angka yang terlihat luar biasa kemungkinan besar salah. OEC pun dirumuskan sebagai prediktor kausal nilai seumur hidup pengguna, lengkap dengan trade-off eksplisit antara pendapatan dan pengalaman.",
+              "example": "Perubahan dua baris iklan di Bing pernah menaikkan pendapatan sekitar 12% tanpa melanggar guardrail — temuan sebesar itu justru wajib diverifikasi paling ketat sebelum dirayakan."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 2,
+              "prompt": "Korelasi metrik pra-eksperimen dengan metrik selama eksperimen adalah 0,7. Dengan CUPED, varians yang tersisa kira-kira…",
+              "options": [
+                "30% dari varians semula",
+                "51% dari varians semula",
+                "70% dari varians semula",
+                "93% dari varians semula"
+              ],
+              "answerIndex": 1,
+              "feedback": "Varians sisa = 1 − 0,7² = 0,51. Reduksi varians CUPED sebanding kuadrat korelasi kovariat pra-eksperimen."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Analis memeriksa nilai p setiap hari dan menghentikan eksperimen begitu p di bawah 0,05. Masalahnya adalah…",
+              "options": [
+                "Nilai p menjadi terlalu konservatif",
+                "Sampel menjadi terlalu besar untuk dianalisis",
+                "Peluang false positive membengkak jauh di atas 5%",
+                "Efek nyata menjadi tidak mungkin terdeteksi"
+              ],
+              "answerIndex": 2,
+              "feedback": "Peeking dengan aturan berhenti naif menggelembungkan error tipe I; gunakan durasi tetap atau sequential testing always-valid."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "The ultimate guide to A/B testing | Ronny Kohavi (Airbnb, Microsoft, Amazon)",
+              "channel": "Lenny's Podcast",
+              "url": "https://www.youtube.com/watch?v=hEzpiDuYFoE",
+              "durationSec": 4988,
+              "concepts": "OEC sebagai prediktor kausal lifetime value, guardrail, SRM sebagai kegagalan tersering, dan kepercayaan platform sebagai fondasi budaya eksperimen."
+            },
+            {
+              "title": "2024-10-17 Quick Introduction To A/B Testing - Lightning Lesson",
+              "channel": "Ronny Kohavi",
+              "url": "https://www.youtube.com/watch?v=z_52mUxb0_s",
+              "durationSec": 2829,
+              "concepts": "Bahan wajib A/B test, power dan kebutuhan pengguna, tingkat kegagalan ide 85–92% lintas perusahaan, serta Twyman's law."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-001",
+              "ds-eks-002",
+              "ds-eks-003",
+              "ds-eks-004",
+              "ds-eks-005",
+              "ds-eks-006",
+              "ds-eks-007",
+              "ds-eks-008",
+              "ds-eks-009",
+              "ds-eks-010",
+              "ds-eks-011",
+              "ds-eks-012",
+              "ds-eks-013",
+              "ds-eks-014",
+              "ds-eks-015",
+              "ds-eks-016",
+              "ds-eks-017",
+              "ds-eks-018",
+              "ds-eks-019",
+              "ds-eks-020",
+              "ds-eks-021",
+              "ds-eks-022",
+              "ds-eks-023",
+              "ds-eks-024",
+              "ds-eks-025",
+              "ds-eks-026",
+              "ds-eks-027",
+              "ds-eks-028",
+              "ds-eks-029",
+              "ds-eks-030",
+              "ds-eks-031",
+              "ds-eks-032",
+              "ds-eks-033",
+              "ds-eks-034",
+              "ds-eks-035",
+              "ds-eks-036"
+            ]
+          }
+        },
+        {
+          "id": "ds-eks-metrik",
+          "title": "Metrik Produk",
+          "goal": "Membaca metrik produk sebagai alat keputusan: funnel, retensi, ekonomi unit, dan batas antara korelasi atribusi dan bukti kausal.",
+          "blocks": [
+            {
+              "heading": "Metrik yang bisa digerakkan, bukan yang sekadar naik",
+              "body": "Bedakan **output metric** — hasil akhir seperti pendapatan atau retensi — dari **input metric** yang bisa digerakkan tim, misalnya aktivasi atau frekuensi pakai. **North Star Metric** dalam praktik adalah satu metrik yang merangkum nilai inti produk; ia konsep praktisi, bukan temuan riset, dan padanan kredibelnya adalah OEC Kohavi. Hindari ==vanity metric== seperti total unduhan sejak peluncuran yang selalu naik dan tak pernah turun: ia tidak bisa membedakan keputusan baik dari buruk. Metrik keputusan harus bisa bergerak dua arah dan terhubung ke tindakan.",
+              "example": "Total unduhan naik terus walau pengguna aktif anjlok; yang layak dipantau adalah pengguna aktif dan retensinya, bukan akumulasi historis."
+            },
+            {
+              "heading": "Funnel, kohort, dan retensi",
+              "body": "**Funnel** mengukur konversi antar-tahap: 10.000 pengunjung menjadi 2.000 mulai formulir, 500 selesai, 100 membayar — konversi akhir 1%, dan kehilangan absolut terbesar ada di tahap pertama. **Analisis kohort** mengelompokkan pengguna menurut waktu mulai, lalu **retensi** hari ke-7 adalah yang masih aktif dibagi ukuran kohort awal. Kurva retensi sehat meluruh lalu mendatar di atas nol, menandakan inti pengguna yang bertahan. Rasio DAU/MAU mengukur __stickiness__, sedangkan churn adalah pelanggan hilang dibagi pelanggan awal periode.",
+              "example": "Kohort 1.000 pengguna baru dengan 250 aktif di hari ke-7 berarti retensi hari ke-7 sebesar 25% — bandingkan antar-kohort, bukan dengan total pengguna."
+            },
+            {
+              "heading": "Ekonomi unit dan jebakan penyajian angka",
+              "body": "**LTV** adalah nilai pelanggan selama hidupnya: bayar Rp50.000 per bulan, margin kotor 80%, bertahan 20 bulan menghasilkan LTV Rp800.000. **CAC** adalah biaya akuisisi per pelanggan baru; rasio LTV/CAC menilai apakah pertumbuhan sehat. Waspadai trade-off tersembunyi: konversi naik tetapi nilai belanja rata-rata turun bisa membuat pendapatan per pengunjung justru menyusut. Perhatikan juga ==denominator== — klik per sesi bisa naik sementara klik per pengguna turun — dan bedakan perubahan absolut dari relatif: konversi 2,0% ke 2,2% adalah naik 0,2 poin persentase, atau 10% relatif.",
+              "example": "Biaya akuisisi Rp500 juta menghasilkan 5.000 pelanggan: CAC Rp100.000, dan dengan LTV Rp800.000 rasionya 8 banding 1."
+            },
+            {
+              "heading": "Dari atribusi menuju bukti kausal dan jangka panjang",
+              "body": "Atribusi **last-click** memberi seluruh kredit ke sentuhan terakhir; itu aturan pembukuan, bukan bukti sebab-akibat. Bukti terkuat bahwa iklan menyebabkan penjualan tambahan adalah eksperimen acak dengan kelompok penahan. Untuk efek jangka panjang yang lambat terlihat, **surrogate index** Netflix memakai perilaku jangka pendek yang terhubung kausal ke hasil akhir, sementara bias lead-day di marketplace menunjukkan hasil awal bisa berlawanan arah dengan hasil akhir. Efek rata-rata nol pun bisa menyembunyikan heterogenitas segmen, dan dashboard yang anjlok semalam tanpa rilis wajib dicek pipanya dulu sebelum disimpulkan perilaku berubah.",
+              "example": "Pengguna baru naik tajam dan pengguna lama turun tajam hingga rata-rata nol: tindak lanjutnya analisis segmen dan keputusan berbeda per segmen, bukan vonis tidak ada efek."
+            },
+            {
+              "heading": "Pendalaman dari video: metrik, algoritma, dan siapa boleh memutuskan",
+              "body": "Caitlin Smallwood dari Netflix menunjukkan kenapa eksperimen adalah penentu akhir: model rekomendasi bisa menang secara offline, tetapi hanya perbandingan acak yang membuktikan perubahan perilaku benar-benar disebabkan perubahan kita, bukan kejadian luar — dan karena model bisnis Netflix melekat pada retensi bulanan, tesnya berjalan sekitar tiga bulan, bukan hitungan hari. Lukas Vermeer dari Booking.com melengkapi sisi organisasinya: ==demokratisasi eksperimen== berarti infrastruktur terpusat yang sama untuk semua orang justru mendesentralkan keputusan, asalkan hipotesisnya eksplisit — observasi, dugaan mekanisme, dan cara validasinya — bukan sekadar mengganti warna tombol mengejar angka.",
+              "example": "Di Booking, copywriter bisa menguji idenya sendiri sebelum makan siang tanpa izin atasan, karena platform, metrik, dan pagar pengamannya sudah terstandar untuk semua."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Funnel: 10.000 pengunjung, 2.000 mulai formulir, 500 menyelesaikan, 100 membayar. Konversi keseluruhan dan tahap kehilangan absolut terbesar adalah…",
+              "options": [
+                "1%, tahap pengunjung ke mulai formulir",
+                "5%, tahap mulai ke selesai formulir",
+                "1%, tahap selesai ke membayar",
+                "20%, tahap pengunjung ke mulai formulir"
+              ],
+              "answerIndex": 0,
+              "feedback": "100 dari 10.000 adalah 1%, dan 8.000 pengguna hilang di tahap pertama — kehilangan absolut terbesar walau persentase tahap lain tampak lebih dramatis."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Untuk membuktikan iklan benar-benar menyebabkan penjualan tambahan, bukti terkuat adalah…",
+              "options": [
+                "Model atribusi last-click yang rapi",
+                "Eksperimen acak dengan kelompok penahan (holdout)",
+                "Korelasi belanja iklan dan penjualan mingguan",
+                "Survei pelanggan yang mengaku melihat iklan"
+              ],
+              "answerIndex": 1,
+              "feedback": "Atribusi membagi kredit, bukan membuktikan kausalitas; randomisasi dengan holdout memisahkan efek iklan dari faktor lain."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Netflix: A confluence of metrics, algorithms, and experimentation",
+              "channel": "ICMEStudio",
+              "url": "https://www.youtube.com/watch?v=iMi60eBIOkg",
+              "durationSec": 1328,
+              "concepts": "Eksperimen sebagai bukti kausal di atas model offline, metrik retensi jangka panjang, dan tes berdurasi sekitar tiga bulan di Netflix."
+            },
+            {
+              "title": "Lukas Vermeer: Democratizing Online Controlled Experiments at Booking.com - ELITE CAMP 2018",
+              "channel": "CXL",
+              "url": "https://www.youtube.com/watch?v=z81SxsmSfFo",
+              "durationSec": 1592,
+              "concepts": "Demokratisasi eksperimen Booking.com: infrastruktur terpusat, keputusan terdesentralisasi, dan hipotesis eksplisit menggantikan optimasi angka semata."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-eksperimentasi-analitik",
+            "qIds": [
+              "ds-eks-037",
+              "ds-eks-038",
+              "ds-eks-039",
+              "ds-eks-040",
+              "ds-eks-041",
+              "ds-eks-042",
+              "ds-eks-043",
+              "ds-eks-044",
+              "ds-eks-045",
+              "ds-eks-046",
+              "ds-eks-047",
+              "ds-eks-048",
+              "ds-eks-049",
+              "ds-eks-050",
+              "ds-eks-051",
+              "ds-eks-052",
+              "ds-eks-053",
+              "ds-eks-054",
+              "ds-eks-055",
+              "ds-eks-056",
+              "ds-eks-057",
+              "ds-eks-058",
+              "ds-eks-059",
+              "ds-eks-060"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+{
+  "id": "ds-ml-klasik",
+  "title": "ML Klasik & Strategi",
+  "subtitle": "Model tabular klasik dan cara memutuskan langkah berikutnya",
+  "desc": "Keluarga model machine learning klasik — pohon, ensemble, model linear, SVM, clustering — beserta strategi proyeknya: dev set, metrik tunggal, error analysis, dan evaluasi jujur sampai deployment.",
+  "icon": "🌲",
+  "color": "#1f9d63",
+  "version": 1,
+  "units": [
+    {
+      "id": "ds-ml-klasik-unit-1",
+      "title": "ML Klasik dan Strateginya",
+      "lessons": [
+        {
+          "id": "ds-ml-klasik-ml",
+          "title": "Machine Learning Klasik",
+          "goal": "Memahami keluarga model klasik — tetangga, pohon dan ensemble, model linear, SVM, clustering, dan reduksi dimensi — beserta preprocessing dan kebocoran yang menentukan hasilnya.",
+          "blocks": [
+            {
+              "heading": "Jarak dan pohon: dua cara membagi ruang",
+              "body": "**k-NN** memprediksi dari k tetangga terdekat menurut jarak, sehingga ==skala fitur menentukan segalanya==: fitur bernilai jutaan menenggelamkan fitur satuan kecuali distandardisasi dulu. Jarak Euclidean adalah akar jumlah kuadrat selisih tiap sumbu. **Decision tree** membelah data secara rekursif memilih split yang paling mengurangi impurity seperti Gini, rakus dan interpretabel tetapi mudah overfit bila dibiarkan dalam. **Bagging** melatih banyak model pada sampel bootstrap lalu memvoting untuk menurunkan varians, dan **random forest** menambahkan subset fitur acak di tiap split agar pohon-pohonnya tidak berkorelasi. Boosting berjalan sebaliknya secara berurutan: AdaBoost menaikkan bobot contoh yang salah, gradient boosting dan XGBoost memasang pohon kecil pada residual, dan histogram boosting mempercepatnya dengan membinning fitur.",
+              "example": "Penghasilan jutaan dan tanggungan 0–8 harus distandardisasi sebelum k-NN, kalau tidak tetangga dipilih praktis hanya dari penghasilan."
+            },
+            {
+              "heading": "Model linear, margin, dan Bayes naif",
+              "body": "Regresi linear memasang garis least squares; regresi logistik melewatkan kombinasi linear melalui sigmoid menjadi probabilitas. **Ridge** menghukum kuadrat koefisien sehingga menyusutkan semuanya tanpa menolkan, **lasso** menghukum nilai mutlak sehingga menolkan sebagian dan menyeleksi fitur — keduanya menuntut fitur berskala sebanding. **SVM** mencari batas dengan margin terlebar, menghukum pelanggaran lewat slack dan parameter C, dan **kernel trick** mengganti dot product dengan fungsi kernel agar batas melengkung tercapai tanpa memetakan data ke dimensi tinggi secara eksplisit. **Naive Bayes** membalik peluang kelas diberikan fitur dengan asumsi fitur independen bersyarat kelas; penyebutnya sama untuk semua kelas sehingga cukup membandingkan pembilangnya.",
+              "example": "Lasso dengan alpha besar menyisakan sedikit fitur nonzero, sedangkan ridge mempertahankan semua fitur dengan koefisien lebih kecil."
+            },
+            {
+              "heading": "Tanpa label: cluster, komponen, dan anomali",
+              "body": "K-means menugaskan titik ke centroid terdekat lalu menggeser centroid ke rata-rata anggotanya sampai stabil; ia mengasumsikan cluster bulat sebanding dan sensitif skala serta inisialisasi. **Gaussian mixture** melunakkannya menjadi probabilitas keanggotaan, dilatih dengan EM yang bergantian menebak keanggotaan dan memperbarui parameter. **PCA** memproyeksikan data ke arah varians terbesar untuk mereduksi dimensi sambil mempertahankan informasi sebanyak mungkin, sedangkan t-SNE menjaga ketetanggaan lokal untuk visualisasi dan tidak layak ditafsirkan jarak globalnya. Isolation forest mengisolasi anomali dengan belahan acak: titik menyendiri terpisah dalam sedikit langkah, sehingga jalur pendek berarti mencurigakan. Semua metode ini menuntut penskalaan yang dipikirkan, bukan asal jalan.",
+              "example": "PCA cocok memadatkan fitur berkorelasi sebelum model; t-SNE cocok melihat gerombolan, bukan mengukur jarak antar gerombolan."
+            },
+            {
+              "heading": "Preprocessing, kebocoran, dan optimasi",
+              "body": "Sebagian besar kegagalan ML klasik adalah ==kebocoran==: scaler, imputasi, encoding, atau seleksi fitur yang dipasang pada seluruh data sebelum split membuat skor validasi terlalu optimistis. Aturan emasnya, pasang transformer hanya pada data latih di dalam **pipeline**, lalu terapkan ke validasi dan test; hal yang sama berlaku untuk data time series yang harus dibagi menurut waktu, bukan acak. Encoding kategorikal, imputasi nilai hilang, dan penanganan kelas imbalanced dipilih sesuai model dan metriknya. Gradient descent menuruni gradien loss dengan langkah learning rate: terlalu kecil merayap, terlalu besar melompat dan divergen. Permutation importance dan SHAP menjelaskan kontribusi fitur, kalibrasi menyelaraskan probabilitas dengan frekuensi nyata, dan early stopping menghentikan pelatihan saat validasi memburuk.",
+              "example": "Memasang StandardScaler pada semua data sebelum cross-validation membocorkan rata-rata test ke pelatihan dan menggelembungkan skor."
+            },
+            {
+              "heading": "Pendalaman dari video: hutan yang menilai dirinya",
+              "body": "Video StatQuest memperlihatkan random forest sebagai jawaban atas pohon tunggal yang akurat di data latih tetapi kaku pada sampel baru. Tiap pohon dilatih pada dataset bootstrap — sampel dengan pengembalian — sehingga sekitar sepertiga data asli tidak terpakai di pohon itu. Data ==out-of-bag== tersebut menjadi ujian jujur gratis: proporsi yang salah diklasifikasi adalah estimasi error tanpa set validasi terpisah. Keacakan kedua, subset variabel di tiap langkah, membuat pohon-pohon berbeda pendapat sehingga voting-nya stabil. Estimasi out-of-bag lalu dipakai menala jumlah variabel per split, mulai dari akar jumlah variabel dan mencoba nilai di sekitarnya. Pelajarannya melampaui hutan: rancang prosedur yang menyisihkan bukti jujur untuk menilai dirinya sendiri.",
+              "example": "Dari 300 baris, tiap pohon melewatkan kira-kira 100 baris; baris-baris itulah yang menilai pohon tersebut secara out-of-bag."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Mengapa fitur harus distandardisasi sebelum k-NN?",
+              "options": [
+                "Agar data menjadi kategorikal",
+                "Karena jarak didominasi fitur berskala besar",
+                "Agar k menjadi ganjil",
+                "Karena k-NN tidak menerima angka"
+              ],
+              "answerIndex": 1,
+              "feedback": "Jarak menjumlahkan kuadrat selisih, jadi fitur bernilai jutaan menenggelamkan fitur berskala satuan tanpa standardisasi."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Di mana scaler boleh dipasang agar tidak bocor?",
+              "options": [
+                "Pada seluruh data sebelum split",
+                "Hanya pada data latih, di dalam pipeline",
+                "Pada data test saja",
+                "Pada data validasi saja"
+              ],
+              "answerIndex": 1,
+              "feedback": "Parameter preprocessing harus dihitung dari data latih saja lalu diterapkan ke validasi dan test, idealnya lewat pipeline."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "StatQuest: Random Forests Part 1 - Building, Using and Evaluating",
+              "channel": "StatQuest with Josh Starmer",
+              "url": "https://www.youtube.com/watch?v=J4Wdy0Wc_xQ",
+              "durationSec": 594,
+              "concepts": "Bootstrap, subset fitur per split, voting, dan error out-of-bag sebagai estimasi jujur sekaligus alat menala jumlah variabel per split."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-001",
+              "ds-mlk-002",
+              "ds-mlk-003",
+              "ds-mlk-004",
+              "ds-mlk-005",
+              "ds-mlk-006",
+              "ds-mlk-007",
+              "ds-mlk-008",
+              "ds-mlk-009",
+              "ds-mlk-010",
+              "ds-mlk-011",
+              "ds-mlk-012",
+              "ds-mlk-013",
+              "ds-mlk-014",
+              "ds-mlk-015",
+              "ds-mlk-016",
+              "ds-mlk-017",
+              "ds-mlk-018",
+              "ds-mlk-019",
+              "ds-mlk-020",
+              "ds-mlk-021",
+              "ds-mlk-022",
+              "ds-mlk-023",
+              "ds-mlk-024",
+              "ds-mlk-025",
+              "ds-mlk-041",
+              "ds-mlk-042",
+              "ds-mlk-043",
+              "ds-mlk-044",
+              "ds-mlk-045",
+              "ds-mlk-046",
+              "ds-mlk-047",
+              "ds-mlk-048",
+              "ds-mlk-049",
+              "ds-mlk-050",
+              "ds-mlk-051",
+              "ds-mlk-052"
+            ]
+          }
+        },
+        {
+          "id": "ds-ml-klasik-strategi",
+          "title": "Strategi ML",
+          "goal": "Memutuskan apa yang dikerjakan berikutnya dalam proyek ML: dev set dan metrik yang benar, error analysis, diagnosis bias–variance, dan evaluasi yang jujur sampai deployment.",
+          "blocks": [
+            {
+              "heading": "Dev set dan satu metrik angka",
+              "body": "Strategi dimulai sebelum model: dev dan test set harus mencerminkan ==distribusi masa depan yang ingin dimenangkan==, dan keduanya berasal dari distribusi yang sama agar diagnosis tidak ambigu. Tetapkan **satu metrik angka tunggal** untuk dioptimasi — precision dan recall digabung menjadi F1, akurasi banyak pasar dirata-rata — karena tim yang mengejar dua angka akan berdebat, bukan beriterasi. Kriteria lain seperti latency atau ukuran model menjadi **satisficing metric**: cukup memenuhi ambang, bukan dimaksimalkan. Ukuran dev harus cukup besar untuk mendeteksi selisih yang berarti, dan bila metrik atau dev set terbukti menyesatkan — distribusi berubah, overfit ke dev, atau tidak mengukur yang penting bagi produk — ganti dengan cepat, bukan dipertahankan demi konsistensi.",
+              "example": "Optimasi F1 dengan syarat latency di bawah 100 milidetik: satu angka dikejar, satu ambang dijaga."
+            },
+            {
+              "heading": "Error analysis dan diagnosis bias–variance",
+              "body": "Bangun sistem pertama dengan cepat, lalu periksa manual sekitar seratus contoh dev yang salah dan kategorikan penyebabnya; persentase tiap kategori adalah ==batas atas keuntungan== memperbaikinya, dasar prioritas yang jujur. Diagnosis praktisnya: bias kira-kira error training, varians kira-kira selisih error dev dan training, keduanya dibandingkan dengan error optimal atau performa manusia terbaik yang bisa dicapai. Bias yang bisa dihindari tinggi diobati model lebih besar, fitur lebih baik, regularisasi lebih kecil — menambah data tidak menolong. Varians tinggi diobati data lebih banyak, regularisasi, early stopping, seleksi fitur. Data dari distribusi lain boleh untuk training asal dev dan test tetap distribusi target, dan ketidakcocokan distribusi didiagnosis dengan training-dev set.",
+              "example": "Bila hanya 5% error dev berupa anjing yang dikira kucing, proyek anti-anjing sempurna pun hanya memotong 5% error."
+            },
+            {
+              "heading": "Metrik klasifikasi dan validasi yang jujur",
+              "body": "Precision menjawab dari yang diprediksi positif berapa yang benar, recall dari semua positif asli berapa yang tertangkap; keduanya dihitung dari confusion matrix dan bertukar tempat lewat ambang keputusan. **ROC-AUC** menilai kualitas ranking di semua ambang, sedangkan MCC merangkum keempat sel confusion matrix menjadi korelasi yang tetap jujur pada kelas imbalanced. Cross-validation memilih model dengan error uji terendah, tetapi menala hyperparameter di lipatan yang sama lalu melaporkan skornya adalah optimisme; **nested CV** memisahkan loop penalaan di dalam dari loop penilaian di luar. Membandingkan dua model pada contoh yang sama memakai uji berpasangan seperti McNemar, yang hanya peduli contoh di mana keduanya berbeda pendapat.",
+              "example": "AUC tinggi dengan precision rendah pada ambang kerja berarti ranking bagus tetapi keputusan operasionalnya belum tentu berguna."
+            },
+            {
+              "heading": "Dari offline ke produksi tanpa menipu diri",
+              "body": "Skor offline bukan akhir: model diuji lewat **A/B testing** pada pengguna nyata, atau shadow deployment yang menjalankan model baru di samping yang lama tanpa memengaruhi pengguna, sambil menjaga guardrail metrics agar metrik utama tidak naik dengan mengorbankan yang lain. Evaluasi per slice membongkar kegagalan pada subkelompok yang tenggelam di rata-rata, audit label noise memeriksa apakah yang salah modelnya atau labelnya, dan ambang dipilih sadar biaya karena positif palsu dan negatif palsu jarang sama mahal. Fairness metrics memeriksa apakah error terbagi adil antar kelompok, dan model card mendokumentasikan maksud, data, batas, dan hasil evaluasi agar pemakai berikutnya tidak menebak. End-to-end menang bila data berlabel melimpah, kalah bila pengetahuan hand-engineered adalah subsidi informasi yang dibutuhkan.",
+              "example": "Model dengan akurasi total naik tetapi slice pengguna daerah terpencil anjlok belum layak rilis tanpa perbaikan atau guardrail."
+            },
+            {
+              "heading": "Pendalaman dari video: diagnosis sebelum obat",
+              "body": "Kuliah Stanford CS229 tentang debugging model menekankan urutan yang sama dengan catatan strategi: jangan mencoba perbaikan secara acak, karena sebagian memakan waktu berbulan-bulan dan ternyata tidak menolong. Mulailah dari diagnosis bias versus varians lewat error training dan dev serta kurva belajarnya, lalu bedakan apakah yang rusak algoritma optimasinya atau fungsi objektifnya dengan membandingkan nilai objektif solusi yang ditemukan. Untuk pipeline banyak komponen, ==error analysis per bagian== mengganti satu komponen dengan jawaban benar dan mengukur kenaikan akurasi sistem; komponen dengan lompatan terbesar adalah tempat bekerja, sedangkan ablative analysis membuang komponen satu per satu untuk melihat mana yang sungguh berjasa. Bangun versi sederhana dengan cepat, ukur, lalu biarkan bukti memilih langkah berikutnya.",
+              "example": "Mengganti detektor wajah dengan kotak label manual menaikkan akurasi sistem dari 85% ke 91% berarti detektor itulah prioritasnya."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Apa peran satisficing metric?",
+              "options": [
+                "Angka utama yang dimaksimalkan",
+                "Kriteria yang cukup memenuhi ambang, bukan dimaksimalkan",
+                "Metrik untuk data training saja",
+                "Pengganti dev set"
+              ],
+              "answerIndex": 1,
+              "feedback": "Satu metrik dioptimasi; kriteria lain seperti latency cukup dijaga di atas atau di bawah ambangnya."
+            },
+            {
+              "afterBlock": 2,
+              "prompt": "Mengapa nested cross-validation diperlukan saat menala hyperparameter?",
+              "options": [
+                "Agar training lebih cepat",
+                "Agar skor penilaian tidak optimistis karena penalaan memakai lipatan yang sama",
+                "Agar data menjadi seimbang",
+                "Agar model tidak perlu test set selamanya"
+              ],
+              "answerIndex": 1,
+              "feedback": "Loop dalam menala, loop luar menilai prosedur penalaan itu sendiri, sehingga estimasi generalisasinya jujur."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Lecture 12 - Debugging ML Models and Error Analysis | Stanford CS229: Machine Learning (Autumn 2018)",
+              "channel": "Stanford Online",
+              "url": "https://www.youtube.com/watch?v=ORrStCArmP4",
+              "durationSec": 4734,
+              "concepts": "Diagnosis bias–variance, membedakan optimizer dari objektif, serta error analysis dan ablative analysis per komponen pipeline."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-ml-klasik-strategi",
+            "qIds": [
+              "ds-mlk-026",
+              "ds-mlk-027",
+              "ds-mlk-028",
+              "ds-mlk-029",
+              "ds-mlk-030",
+              "ds-mlk-031",
+              "ds-mlk-032",
+              "ds-mlk-033",
+              "ds-mlk-034",
+              "ds-mlk-035",
+              "ds-mlk-036",
+              "ds-mlk-037",
+              "ds-mlk-038",
+              "ds-mlk-039",
+              "ds-mlk-040",
+              "ds-mlk-053",
+              "ds-mlk-054",
+              "ds-mlk-055",
+              "ds-mlk-056",
+              "ds-mlk-057",
+              "ds-mlk-058",
+              "ds-mlk-059",
+              "ds-mlk-060"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

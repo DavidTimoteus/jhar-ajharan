@@ -4,6 +4,7 @@ import { readPref, writePref, applyTheme, watchSystemTheme, type ThemePref } fro
 import HomeView from './views/HomeView';
 import TrackView from './views/TrackView';
 import KisiMateriView from './views/KisiMateriView';
+import BelajarView from './views/BelajarView';
 import WorkbenchView from './views/WorkbenchView';
 import ReviewView from './views/ReviewView';
 import SettingsView from './views/SettingsView';
@@ -36,6 +37,14 @@ export default function App() {
         return <TrackView family="bumn" go={nav.go} />;
       case 'track':
         return <TrackView family={s.family} go={nav.go} />;
+      case 'belajar':
+        return (
+          <BelajarView
+            initialSubjectId={s.subjectId}
+            initialLessonId={s.lessonId}
+            go={nav.go}
+          />
+        );
       case 'materi':
         return (
           <KisiMateriView

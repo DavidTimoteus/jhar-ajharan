@@ -5976,3 +5976,385 @@ select.search-input {
 .mini-path {
   flex-wrap: wrap;
 }
+
+/* ---------- Mode Belajar (upgrade Kisi & Materi) ---------- */
+.rail-icon-belajar {
+  background: var(--hint-soft);
+  color: var(--hint-dark);
+}
+.pill-belajar {
+  background: var(--hint-soft);
+  color: var(--hint-dark);
+  border-color: transparent;
+}
+.belajar-page {
+  --belajar-color: var(--hint);
+  max-width: 880px;
+  margin: 0 auto;
+  width: 100%;
+}
+.belajar-head h1 {
+  font-size: var(--fs-display, 2rem);
+  font-weight: 800;
+  margin: 10px 0 6px;
+}
+.belajar-head p {
+  color: var(--text-soft);
+  font-weight: 600;
+  max-width: 62ch;
+}
+.belajar-subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.belajar-subject-card {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-bottom: 5px solid var(--belajar-color);
+  border-radius: 20px;
+  padding: 20px;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  transition: transform 80ms ease;
+}
+.belajar-subject-card:active {
+  transform: translateY(2px);
+}
+.belajar-subject-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--belajar-color);
+  border-bottom: 4px solid rgba(0, 0, 0, 0.22);
+}
+.belajar-subject-card strong {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.belajar-subject-sub {
+  font-weight: 700;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+.belajar-subject-desc {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  flex: 1;
+}
+.belajar-subject-meta {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.belajar-progress {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  overflow: hidden;
+}
+.belajar-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--belajar-color, var(--primary));
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.35);
+  transition: width 300ms ease;
+}
+.belajar-due {
+  margin-top: 20px;
+  background: var(--warn-soft);
+  border: 2px solid var(--warn);
+  border-bottom-width: 5px;
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+.belajar-due h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+.belajar-due-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.belajar-due-item {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+  text-transform: capitalize;
+}
+.belajar-due-item span {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: none;
+}
+.belajar-due-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  background: var(--warn-soft);
+  border: 2px solid var(--warn);
+  border-bottom-width: 5px;
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  cursor: pointer;
+  color: var(--text);
+  font: inherit;
+}
+.belajar-due-banner small {
+  display: block;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.belajar-banner {
+  background: var(--belajar-color);
+  border-color: rgba(0, 0, 0, 0.25);
+  margin-top: 12px;
+}
+.belajar-unit-title {
+  text-align: center;
+  font-weight: 800;
+  margin: 26px 0 4px;
+}
+.belajar-page .path-node.is-done .path-node-face {
+  background: var(--belajar-color);
+  border-bottom-color: rgba(0, 0, 0, 0.28);
+}
+.belajar-page .path-node.is-active .path-node-face {
+  border-color: var(--belajar-color);
+  color: var(--belajar-color);
+}
+.belajar-lesson-head h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  margin: 10px 0 4px;
+}
+.belajar-goal {
+  color: var(--text-soft);
+  font-weight: 600;
+}
+.belajar-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 22px;
+}
+.belajar-steps li {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.belajar-steps li.is-active {
+  background: var(--belajar-color);
+  border-color: rgba(0, 0, 0, 0.25);
+  color: #fff;
+}
+.belajar-steps li.is-done {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.belajar-quiz-meta {
+  font-weight: 800;
+  color: var(--text-soft);
+  margin-bottom: 8px;
+}
+.belajar-quiz .belajar-progress {
+  margin-bottom: 18px;
+}
+.belajar-stem {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.belajar-quiz .btn-lg {
+  margin-top: 18px;
+  width: 100%;
+}
+.belajar-pre-score {
+  background: var(--hint-soft);
+  border: 2px solid var(--hint);
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+.belajar-block {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-bottom-width: 5px;
+  border-radius: 20px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  line-height: 1.65;
+}
+.belajar-block h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.belajar-example {
+  margin-top: 12px;
+  background: var(--surface-soft);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.belajar-example strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.belajar-micro {
+  margin-top: 14px;
+  border-top: 2px dashed var(--border-strong);
+  padding-top: 12px;
+}
+.belajar-micro-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.belajar-micro .chip-btn.is-correct {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.belajar-micro .chip-btn.is-wrong {
+  background: var(--fail-soft);
+  border-color: var(--fail);
+  color: var(--fail);
+}
+.belajar-micro-feedback {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.belajar-diagram {
+  margin-bottom: 16px;
+}
+.belajar-material .btn-lg {
+  width: 100%;
+}
+.belajar-result {
+  text-align: center;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-bottom-width: 5px;
+  border-radius: 24px;
+  padding: 30px 24px;
+}
+.belajar-result h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.belajar-score-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 18px 0;
+  font-size: 1.4rem;
+}
+.belajar-score-row span {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.belajar-score-row strong {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.belajar-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 18px;
+}
+@media (max-width: 640px) {
+  .belajar-subject-grid {
+    grid-template-columns: 1fr;
+  }
+  .belajar-block {
+    padding: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .belajar-subject-card,
+  .belajar-progress > span {
+    transition: none;
+  }
+}
+.belajar-video-sources {
+  background: var(--surface-soft);
+  border: 2px solid var(--border-strong);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.belajar-video-sources p {
+  color: var(--text-soft);
+  font-weight: 600;
+  margin: 4px 0 10px;
+}
+.belajar-video-sources ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.belajar-video-sources a {
+  font-weight: 800;
+  color: var(--belajar-color, var(--primary-dark));
+}
+.belajar-video-sources span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.belajar-group-title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 28px 0 4px;
+}
+.belajar-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.belajar-banner h1 {
+  margin: 0;
+}

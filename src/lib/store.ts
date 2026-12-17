@@ -9,6 +9,7 @@ export type Screen =
   | { name: 'track'; family: TrackId }
   | { name: 'cpns' }
   | { name: 'bumn' }
+  | { name: 'belajar'; subjectId?: string; lessonId?: string }
   | { name: 'materi'; family?: 'cpns' | 'bumn'; submateriId?: string }
   | {
       name: 'workbench';
@@ -36,7 +37,16 @@ function screenFromHash(): Screen {
     const fam = h.slice('jalur/'.length).trim();
     if (fam) return { name: 'track', family: fam };
   }
-  if (h === 'materi' || h === 'kisi') return { name: 'materi' };
+  // Menu lama "Kisi & Materi" di-upgrade menjadi "Belajar"; hash lama tetap bekerja.
+  if (h === 'materi' || h === 'kisi' || h === 'belajar') return { name: 'belajar' };
+  if (h.startsWith('belajar/')) {
+    const parts = h.slice('belajar/'.length).split('/').filter(Boolean);
+    return {
+      name: 'belajar',
+      subjectId: parts[0] ? decodeURIComponent(parts[0]) : undefined,
+      lessonId: parts[1] ? decodeURIComponent(parts[1]) : undefined,
+    };
+  }
   if (h === 'pengaturan' || h === 'settings') return { name: 'settings' };
   return { name: 'home' };
 }
@@ -51,6 +61,10 @@ function hashForScreen(s: Screen): string | null {
       return '#/bumn';
     case 'track':
       return `#/${encodeURIComponent(String(s.family))}`;
+    case 'belajar':
+      return s.subjectId
+        ? `#/belajar/${encodeURIComponent(s.subjectId)}${s.lessonId ? `/${encodeURIComponent(s.lessonId)}` : ''}`
+        : '#/belajar';
     case 'materi':
       return '#/materi';
     case 'settings':

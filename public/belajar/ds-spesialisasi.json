@@ -1,0 +1,393 @@
+{
+  "id": "ds-spesialisasi",
+  "title": "Causal, MLOps, BI & Healthcare",
+  "subtitle": "Spesialisasi data science: efek sebab-akibat, model di produksi, dashboard, dan ML klinis",
+  "desc": "Empat spesialisasi yang menentukan dampak nyata data science: mengestimasi efek kausal dengan asumsi yang jujur, menjaga model tetap benar di produksi, menyajikan metrik bisnis yang konsisten, dan membangun ML healthcare yang aman serta adil.",
+  "icon": "🎯",
+  "color": "#e5484d",
+  "version": 1,
+  "units": [
+    {
+      "id": "ds-spesialisasi-unit-1",
+      "title": "Spesialisasi Data Science",
+      "lessons": [
+        {
+          "id": "ds-sp-causal",
+          "title": "Causal Inference",
+          "goal": "Membedakan korelasi dari efek sebab-akibat dan memilih desain identifikasi yang asumsi-asumsinya bisa dipertahankan.",
+          "blocks": [
+            {
+              "heading": "Dua dunia yang tak pernah sama-sama terlihat",
+              "body": "Efek kausal membandingkan hasil unit yang sama dalam dua keadaan: bila diberi perlakuan dan bila tidak. Keduanya disebut **potential outcomes**, tetapi di dunia nyata hanya satu yang teramati; yang lain adalah ==counterfactual== yang hilang. Karena itu inferensi kausal pada dasarnya masalah data hilang yang ditambal asumsi eksplisit. Sebelum memilih metode, tentukan dulu **estimand**: ATE untuk efek rata-rata seluruh populasi, ATT untuk yang benar-benar diobati, atau CATE untuk subkelompok tertentu. Metode secanggih apa pun tidak berguna bila besaran yang diestimasi tidak jelas sejak awal.",
+              "example": "Efek obat pada seorang pasien adalah selisih kesembuhannya bila minum obat versus bila tidak — hanya satu versi yang pernah terjadi."
+            },
+            {
+              "heading": "DAG: peta asumsi, bukan hiasan",
+              "body": "**DAG** menggambar asumsi sebab-akibat: panah berarti sebab langsung. Dari gambar itu kita menurunkan variabel mana yang wajib dikontrol untuk menutup jalur **backdoor** dari perlakuan ke hasil, dan mana yang haram dikontrol. Mengontrol **collider** — variabel yang dipengaruhi dua sebab — justru membuka jalur bias baru. Confounder adalah penyebab bersama perlakuan dan hasil; tanpa mengendalikannya, perbandingan kelompok tercemar. Paradox Simpson menunjukkan arah hubungan bisa berbalik setelah data dipecah per kelompok, tanda klasik adanya confounding yang belum ditangani.",
+              "example": "Mengontrol 'dirawat di RS' saat meneliti obat dan penyakit bisa menciptakan hubungan semu, karena keduanya sama-sama menyebabkan rawat inap."
+            },
+            {
+              "heading": "Desain yang membuat kelompok sebanding",
+              "body": "Randomisasi pada **RCT** memutus hubungan perlakuan dengan semua confounder, teramati maupun tidak, sehingga kelompok sebanding secara desain. Bila eksperimen mustahil, **matching** dan **propensity score** menyeimbangkan kovariat teramati: peluang diobati dimodelkan, lalu unit dipasangkan atau dibobot **IPW** agar distribusinya setara. Syaratnya **positivity**: tiap tipe unit harus punya peluang nyata menerima kedua perlakuan. **Instrumental variable** memakai sumber variasi eksogen yang hanya memengaruhi hasil lewat perlakuan, dan yang teridentifikasi adalah efek pada compliers saja.",
+              "example": "Undian subsidi membuat penerima dan bukan penerima sebanding; tanpa undian, propensity score meniru keseimbangan itu dari data observasi."
+            },
+            {
+              "heading": "Ketika waktu dan ambang jadi alat",
+              "body": "**Difference-in-differences** membandingkan perubahan kelompok perlakuan melawan perubahan kontrol, dengan asumsi tren paralel. **Regression discontinuity** memanfaatkan ambang kebijakan: unit tepat di atas dan bawah cutoff nyaris identik. **Synthetic control** membangun pembanding berbobot dari banyak unit donor untuk satu wilayah yang diobati, sedangkan **fixed effects** membuang confounder tetap per unit. Untuk perlakuan berubah antarwaktu, **g-formula** dan IPW marginal structural model menangani confounder yang dipengaruhi perlakuan sebelumnya. **Causal forest** mengestimasi CATE heterogen, mediasi memecah efek langsung dan tak langsung, dan front-door serta do-calculus mengidentifikasi efek walau confounder tak teramati. Transportability menanyakan apakah efek bisa dipindah ke populasi lain.",
+              "example": "Kebijakan hanya untuk kota di atas 100 ribu penduduk: bandingkan kota 101 ribu dengan 99 ribu, bukan dengan desa kecil."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Kuliah Brady Neal menekankan intuisi **pseudo-population** di balik IPW: membobot tiap unit dengan kebalikan peluang perlakuannya menciptakan populasi semu tempat perlakuan tak lagi bergantung pada kovariat, seolah-olah panah dari kovariat ke perlakuan terhapus dari graf. Intuisi ini sekaligus menunjukkan titik rapuhnya: bila peluang diobati mendekati nol atau satu, bobot meledak dan estimasi dikuasai segelintir unit. Karena itu cek overlap dan distribusi bobot bukan formalitas. Uji placebo, negative control, dan analisis sensitivitas seperti E-value melengkapi: seberapa kuat confounder tersembunyi harus bekerja untuk membatalkan kesimpulanmu?",
+              "example": "Propensity 0,01 berarti satu unit mewakili seratus unit semu — satu data aneh bisa menyeret seluruh estimasi."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Mengapa efek kausal individu tidak pernah teramati langsung?",
+              "options": [
+                "Karena sampel selalu terlalu kecil",
+                "Karena hanya satu dari dua potential outcomes yang terjadi",
+                "Karena perlakuan selalu berubah-ubah",
+                "Karena hasil tidak bisa diukur"
+              ],
+              "answerIndex": 1,
+              "feedback": "Unit yang sama tidak bisa sekaligus diobati dan tidak diobati; counterfactual-nya selalu hilang."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Mengontrol collider dalam DAG akan…",
+              "options": [
+                "Menutup jalur backdoor",
+                "Menghilangkan confounding",
+                "Membuka jalur bias baru",
+                "Meningkatkan positivity"
+              ],
+              "answerIndex": 2,
+              "feedback": "Collider yang dikontrol membuka asosiasi semu antara dua penyebabnya."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "2 - Potential Outcomes (Week 2)",
+              "channel": "Brady Neal - Causal Inference",
+              "url": "https://www.youtube.com/watch?v=5x_pPemAVxs",
+              "durationSec": 3241,
+              "concepts": "Potential outcomes, masalah fundamental, dan asumsi identifikasi ATE."
+            },
+            {
+              "title": "6.4 - Propensity Scores and Inverse Probability Weighting (IPW)",
+              "channel": "Brady Neal - Causal Inference",
+              "url": "https://www.youtube.com/watch?v=YQDMlNIQSA8",
+              "durationSec": 686,
+              "concepts": "Propensity score dan IPW sebagai pembobotan menuju pseudo-population."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-spesialisasi-causal-mlops",
+            "qIds": [
+              "ds-sps-001",
+              "ds-sps-002",
+              "ds-sps-003",
+              "ds-sps-004",
+              "ds-sps-005",
+              "ds-sps-006",
+              "ds-sps-007",
+              "ds-sps-008",
+              "ds-sps-009",
+              "ds-sps-010",
+              "ds-sps-011",
+              "ds-sps-012",
+              "ds-sps-013",
+              "ds-sps-014",
+              "ds-sps-015",
+              "ds-sps-016",
+              "ds-sps-041",
+              "ds-sps-042",
+              "ds-sps-043",
+              "ds-sps-044",
+              "ds-sps-045",
+              "ds-sps-046",
+              "ds-sps-047",
+              "ds-sps-048"
+            ]
+          }
+        },
+        {
+          "id": "ds-sp-mlops",
+          "title": "MLOps: Deployment & Monitoring",
+          "goal": "Menjelaskan bagaimana model dijaga tetap benar, terukur, dan bisa ditarik mundur setelah tayang di produksi.",
+          "blocks": [
+            {
+              "heading": "Model produksi adalah sistem, bukan file",
+              "body": "Model yang bagus di notebook bisa gagal di produksi karena eksperimennya tak **reproducible**: data, kode, dan konfigurasi tak tercatat versinya. Praktik MLOps memversioning ketiganya sekaligus, dan **model registry** menyimpan lineage — model ini dilatih dari data apa, oleh run mana, dengan metrik berapa. Tanpa lineage, pertanyaan sederhana seperti 'model yang sedang tayang ini yang mana?' tidak bisa dijawab, dan rollback menjadi tebakan. Reproducibility juga berarti lingkungan eksekusi terkunci, bukan bergantung pada laptop satu orang.",
+              "example": "Dua model bernama sama dengan akurasi beda: registry membedakan versi, sumber data, dan siapa yang mempromosikannya."
+            },
+            {
+              "heading": "Cara model sampai ke pengguna",
+              "body": "**Batch inference** memprediksi berkala untuk banyak data sekaligus — murah dan sederhana, cocok bila jawaban tak harus seketika. **Online serving** menjawab per permintaan dengan latensi rendah, tetapi menuntut infrastruktur siaga terus. Rilis model baru sebaiknya bertahap: **canary deployment** mengirim sebagian kecil trafik ke versi baru sambil membandingkan metriknya, dan **rollback** harus disiapkan sebelum rilis, bukan dicari saat insiden. Keputusan batch versus online adalah keputusan bisnis tentang kesegaran prediksi melawan biaya dan kompleksitas operasional.",
+              "example": "Rekomendasi email mingguan cukup batch; deteksi penipuan transaksi harus online dalam milidetik."
+            },
+            {
+              "heading": "Dunia berubah, model menua",
+              "body": "**Data drift** berarti distribusi input bergeser dari data latih; **concept drift** berarti hubungan input ke label yang berubah, sehingga pola lama tak lagi berlaku. Keduanya membuat akurasi menurun diam-diam tanpa error apa pun. **Training-serving skew** adalah sepupunya: fitur saat serving dihitung berbeda dari saat training, misalnya karena kode preprocessing tak sama. Validasi data dan deteksi **schema drift** menangkap perubahan format atau rentang nilai sebelum meracuni prediksi. **Feature store** mengurangi skew dengan satu definisi fitur untuk training dan serving.",
+              "example": "Model kredit dilatih sebelum krisis; pola penghasilan pemohon berubah, prediksi tetap keluar tetapi makin meleset."
+            },
+            {
+              "heading": "Monitoring dan siklus perbaikan",
+              "body": "Monitoring produksi memantau tiga lapis: kesehatan sistem (latensi, error), kualitas input (drift, nilai hilang), dan kualitas prediksi (distribusi output, metrik bisnis, label tertunda bila tersedia). **CI/CD** untuk ML menambah **continuous training**: pipeline melatih ulang secara terjadwal atau terpicu drift, melewati gerbang evaluasi, baru dipromosikan. Di sisi biaya, **GPU serving** dioptimalkan dengan batching permintaan agar throughput naik tanpa mengorbankan latensi berlebihan. Intinya siklus tertutup: amati, putuskan, latih ulang, rilis bertahap, dan selalu bisa mundur.",
+              "example": "Alert drift naik tiga hari berturut-turut memicu retraining otomatis, tetapi promosi tetap menunggu gerbang metrik."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Demo end-to-end MLOps Google Cloud Tech menunjukkan pipeline sebagai rangkaian komponen yang saling menyerahkan artefak: dataset dibuat, training dijalankan, lalu komponen evaluasi memutuskan lanjut atau berhenti berdasarkan ambang metrik yang ditetapkan di muka, sebelum model di-deploy ke endpoint. Pelajarannya bukan nama tool-nya, melainkan disiplin gerbangnya: keputusan rilis dibuat oleh kriteria terukur di dalam pipeline, bukan oleh rasa percaya diri setelah melihat satu angka akurasi. Digabung dengan monitoring pasca-rilis, pipeline seperti ini mengubah deployment dari peristiwa sekali jadi menjadi proses yang bisa diulang dan diaudit.",
+              "example": "Ambang evaluasi 0,95 berarti pipeline menolak deploy sendiri bila metrik di bawahnya — tanpa menunggu manusia sadar."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Apa fungsi utama model registry?",
+              "options": [
+                "Mempercepat training",
+                "Mencatat versi dan lineage model",
+                "Mengompresi bobot model",
+                "Mengganti feature store"
+              ],
+              "answerIndex": 1,
+              "feedback": "Registry menyimpan versi, asal data/run, dan status promosi tiap model."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Perbedaan data drift dan concept drift adalah…",
+              "options": [
+                "Drift data soal input, concept drift soal hubungan input-label",
+                "Keduanya sama persis",
+                "Concept drift hanya soal format file",
+                "Data drift hanya terjadi di batch"
+              ],
+              "answerIndex": 0,
+              "feedback": "Input bergeser versus makna pola yang berubah; penanganannya bisa berbeda."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "End-to-end MLOps with Vertex AI",
+              "channel": "Google Cloud Tech",
+              "url": "https://www.youtube.com/watch?v=1ykDWsnL2LE",
+              "durationSec": 509,
+              "concepts": "Pipeline MLOps end-to-end dengan gerbang evaluasi sebelum deploy."
+            },
+            {
+              "title": "Monitoring (6) - Testing & Deployment - Full Stack Deep Learning",
+              "channel": "The Full Stack",
+              "url": "https://www.youtube.com/watch?v=dYqhcXOi7JM",
+              "durationSec": 590,
+              "concepts": "Monitoring model setelah deployment dalam kursus Full Stack Deep Learning."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-spesialisasi-causal-mlops",
+            "qIds": [
+              "ds-sps-017",
+              "ds-sps-018",
+              "ds-sps-019",
+              "ds-sps-020",
+              "ds-sps-021",
+              "ds-sps-022",
+              "ds-sps-023",
+              "ds-sps-024",
+              "ds-sps-049",
+              "ds-sps-050",
+              "ds-sps-051",
+              "ds-sps-052"
+            ]
+          }
+        },
+        {
+          "id": "ds-sp-bi",
+          "title": "Business Intelligence",
+          "goal": "Merancang warehouse dan dashboard yang menjawab pertanyaan bisnis dengan definisi metrik yang konsisten.",
+          "blocks": [
+            {
+              "heading": "OLTP mencatat, OLAP menganalisis",
+              "body": "Sistem transaksional **OLTP** dioptimalkan menulis banyak transaksi kecil dengan aman: normalisasi ketat, baris demi baris. Sistem analitik **OLAP** dioptimalkan membaca dan mengagregasi data besar untuk pertanyaan bisnis. Memaksa query analitik berat ke database transaksional mengganggu operasional; karena itu data dialirkan ke warehouse. Di warehouse, pemodelan dimensional menyusun **tabel fakta** berisi ukuran terukur — penjualan, jumlah, nilai — dikelilingi **tabel dimensi** berisi konteks: waktu, produk, wilayah. Susunan bintang ini disebut **star schema** dan membuat query agregasi cepat serta mudah dipahami analis.",
+              "example": "Kasir mencatat tiap struk di OLTP; laporan penjualan per wilayah per bulan dibaca dari warehouse OLAP."
+            },
+            {
+              "heading": "Dashboard adalah hierarki jawaban",
+              "body": "Dashboard yang baik menjawab pertanyaan terpenting dalam hitungan detik di bagian atas, lalu menyediakan rincian di bawahnya — **hierarki visual** yang disengaja, bukan tumpukan grafik sama penting. **KPI** harus terikat keputusan: metrik yang tidak mengubah tindakan siapa pun hanyalah dekorasi. Batasi jumlah view dan warna, beri konteks pembanding seperti periode lalu atau target, dan pastikan angka utama bisa ditelusuri ke rinciannya lewat drill-down. Dashboard dirancang untuk audiens tertentu; eksekutif dan analis operasional butuh kedalaman yang berbeda dari data yang sama.",
+              "example": "Angka pendapatan besar di atas, di bawahnya rincian per kategori, dan klik membuka rincian per toko."
+            },
+            {
+              "heading": "Memilih grafik sesuai pertanyaan",
+              "body": "Jenis grafik mengikuti jenis pertanyaan: tren waktu memakai garis, perbandingan kategori memakai bar, hubungan dua ukuran memakai scatter. **Heatmap** menonjolkan pola intensitas dua dimensi, **Sankey** menunjukkan aliran dan kebocoran antar tahap, **funnel** memperlihatkan konversi berurutan, dan **small multiples** mengulang grafik kecil yang sama untuk banyak kelompok agar polanya bisa dibandingkan adil. Pie chart hanya layak untuk sedikit bagian dari keseluruhan. Grafik yang salah jenis bisa menyembunyikan pola atau bahkan menyiratkan kesimpulan yang tidak ada di data.",
+              "example": "Konversi dari kunjungan ke pembayaran paling jelas sebagai funnel, bukan pie chart lima irisan."
+            },
+            {
+              "heading": "LOD, blend, dan satu definisi metrik",
+              "body": "**LOD expression** menghitung agregasi pada tingkat detail berbeda dari yang tampil, misalnya penjualan tiap pelanggan dibanding rata-rata wilayahnya. **Blend** menggabungkan sumber data pada level agregat setelah masing-masing diringkas, sedangkan **join** menggabungkan baris demi baris sebelum agregasi — salah pilih membuat angka mengganda. **Semantic layer** dan governance menjaga satu definisi resmi untuk metrik seperti 'pendapatan bersih' agar semua dashboard sepakat. Anotasi dan storytelling data menandai peristiwa penting pada grafik sehingga pembaca tahu mengapa garis bergerak, bukan hanya bahwa ia bergerak.",
+              "example": "Dua tim melaporkan 'pengguna aktif' berbeda karena definisinya tak pernah disepakati di semantic layer."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Webinar Tableau tentang praktik visualisasi menekankan mulai dari pertanyaan dan audiens, mengurangi kekacauan visual, dan memakai warna sebagai penekanan, bukan hiasan. Sesi dbt Labs tentang semantic layer melengkapinya dari sisi lain: masalah dua dashboard dengan angka berbeda biasanya bukan salah grafik, melainkan definisi metrik yang tersebar di banyak query. Gabungan keduanya adalah pelajaran BI modern — tampilan yang jernih tidak menyelamatkan definisi yang kacau, dan definisi yang rapi tetap butuh penyajian yang bisa dibaca manusia dalam hitungan detik.",
+              "example": "Dashboard indah dengan dua definisi 'revenue' tetap menghasilkan rapat yang memperdebatkan angka, bukan keputusan."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Tabel fakta dalam star schema berisi…",
+              "options": [
+                "Konteks seperti nama produk",
+                "Ukuran terukur seperti nilai penjualan",
+                "Definisi KPI perusahaan",
+                "Log transaksi mentah"
+              ],
+              "answerIndex": 1,
+              "feedback": "Fakta menyimpan ukuran; dimensi menyimpan konteks untuk memotong ukuran itu."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Blend berbeda dari join karena blend…",
+              "options": [
+                "Menggabungkan baris sebelum agregasi",
+                "Menggabungkan hasil agregat tiap sumber",
+                "Hanya untuk data teks",
+                "Tidak butuh kunci penghubung"
+              ],
+              "answerIndex": 1,
+              "feedback": "Blend merangkum dulu baru menggabungkan, sehingga menghindari penggandaan baris."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Talk Data to Me: Data Visualization Best Practices",
+              "channel": "Tableau",
+              "url": "https://www.youtube.com/watch?v=GnMSjSWDQNk",
+              "durationSec": 3558,
+              "concepts": "Praktik terbaik visualisasi dan desain dashboard dari Tableau."
+            },
+            {
+              "title": "Solving a $6 million problem with the dbt Semantic Layer​ (Coalesce 2025)",
+              "channel": "dbt Labs",
+              "url": "https://www.youtube.com/watch?v=rtAvm9e8J4g",
+              "durationSec": 2162,
+              "concepts": "Semantic layer sebagai satu definisi metrik untuk semua dashboard."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-spesialisasi-causal-mlops",
+            "qIds": [
+              "ds-sps-025",
+              "ds-sps-026",
+              "ds-sps-027",
+              "ds-sps-028",
+              "ds-sps-029",
+              "ds-sps-030",
+              "ds-sps-031",
+              "ds-sps-032",
+              "ds-sps-053",
+              "ds-sps-054",
+              "ds-sps-055",
+              "ds-sps-056"
+            ]
+          }
+        },
+        {
+          "id": "ds-sp-health",
+          "title": "ML Healthcare",
+          "goal": "Menilai model klinis dari sisi data, label, pergeseran antar-rumah-sakit, keadilan, dan regulasi — bukan akurasi semata.",
+          "blocks": [
+            {
+              "heading": "Data klinis kotor dengan cara khas",
+              "body": "Rekam medis elektronik dibuat untuk perawatan dan penagihan, bukan riset: banyak nilai **missing**, interval pengukuran tak beraturan, dan yang tercatat dipengaruhi proses perawatan itu sendiri — pasien yang lebih sakit diukur lebih sering. **Label** adalah keputusan desain: mendefinisikan outcome dari kode diagnosis dan jendela waktu menentukan apa yang sebenarnya dipelajari model. Bahaya terbesarnya **leakage**, memakai informasi dari masa depan yang tak akan tersedia saat prediksi dibutuhkan, membuat performa uji terlihat hebat tetapi runtuh di praktik. Privasi pasien membatasi berbagi data dan menuntut de-identifikasi yang hati-hati.",
+              "example": "Memakai kode prosedur yang baru tercatat setelah diagnosis untuk 'memprediksi' diagnosis itu adalah leakage klasik."
+            },
+            {
+              "heading": "Stratifikasi risiko dan kalibrasi",
+              "body": "**Risk stratification** mengelompokkan pasien menurut risiko outcome seperti readmisi atau mortalitas agar intervensi diarahkan ke yang paling membutuhkan. Di sini **kalibrasi** sama pentingnya dengan diskriminasi: bila model berkata risiko 20 persen, sekitar seperlima pasien seperti itu benar-benar mengalami outcome. Model yang urutan risikonya bagus tetapi angkanya meleset jauh menyesatkan keputusan klinis dan alokasi sumber daya. Diagnosis berbantuan model juga harus dinilai pada prevalensi nyata, karena nilai prediktif positif berubah drastis antara populasi skrining dan populasi rujukan.",
+              "example": "Skor risiko yang selalu dua kali lipat dari kejadian nyata membuat dokter berhenti memercayainya, sebagus apa pun ranking-nya."
+            },
+            {
+              "heading": "Pergeseran, keadilan, dan kepercayaan",
+              "body": "Model yang unggul di satu rumah sakit sering runtuh di rumah sakit lain: **dataset shift** dari perbedaan populasi, alat, kode, dan kebiasaan pencatatan. **Fairness** menuntut performa diperiksa per kelompok pasien; metrik keadilan seperti demographic parity dan equalized odds bisa saling bertabrakan dan harus dipilih sadar konteks klinisnya. **Interpretability** bukan hiasan: dokter perlu alasan yang bisa diperiksa untuk memercayai atau menolak saran model, dan penjelasan yang masuk akal belum tentu setia pada cara model bekerja. Ketiganya menentukan adopsi lebih sering daripada selisih akurasi kecil.",
+              "example": "Model sepsis dari RS akademik bisa gagal di RS daerah karena pola pengukuran vital sign-nya berbeda."
+            },
+            {
+              "heading": "Dari prediksi ke keputusan pengobatan",
+              "body": "Memprediksi risiko tidak menjawab obat apa yang harus diberikan. **NLP klinis** menggali catatan bebas dokter, dengan tantangan khas seperti negasi 'tidak ada nyeri dada' dan ketidakpastian. **Dynamic treatment regime** merumuskan aturan keputusan berurutan yang menyesuaikan pengobatan dengan respons pasien, dan **offline RL** untuk sepsis belajar policy dari data historis — berbahaya bila dievaluasi naif karena data itu lahir dari keputusan dokter sebelumnya. Di atas semuanya ada **regulasi alat medis AI**: perangkat lunak yang memengaruhi diagnosis atau terapi dinilai keamanan dan efektivitasnya, dan perubahan model sesudah izin bukan urusan sepele.",
+              "example": "Policy RL yang menyarankan dosis tak pernah diberikan dokter tak punya bukti keamanan dari data historis."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Kuliah MIT HST.956 tentang robustness to dataset shift menegaskan model klinis hidup di lingkungan yang tak stasioner: kode diagnosis berubah versi, alat dan protokol berganti, populasi bergeser antar-rumah-sakit dan antarwaktu. Karena itu validasi harus menguji pergeseran secara sengaja — pisahkan data menurut rumah sakit atau waktu, bukan acak semata — dan pemantauan pasca-deployment adalah bagian dari model, bukan tambahan. Modul fairness MIT OCW melengkapi: kriteria keadilan kelompok dan individu bisa bertentangan, sehingga pilihan metrik adalah keputusan nilai yang harus dinyatakan terang-terangan.",
+              "example": "Split acak dari RS yang sama menyembunyikan kegagalan yang baru muncul saat model pindah RS."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Leakage dalam model klinis berarti…",
+              "options": [
+                "Data pasien bocor ke publik",
+                "Memakai informasi masa depan yang tak tersedia saat prediksi",
+                "Label terlalu sedikit",
+                "Model terlalu besar"
+              ],
+              "answerIndex": 1,
+              "feedback": "Fitur dari setelah outcome membuat performa uji menipu."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Kalibrasi yang baik berarti…",
+              "options": [
+                "Akurasi selalu di atas 90 persen",
+                "Risiko terprediksi sesuai frekuensi kejadian nyata",
+                "Model bisa dijelaskan dokter",
+                "Data latih seimbang"
+              ],
+              "answerIndex": 1,
+              "feedback": "Prediksi 20 persen harus berarti kejadian sekitar 20 persen."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "24. Robustness to Dataset Shift",
+              "channel": "MIT OpenCourseWare",
+              "url": "https://www.youtube.com/watch?v=MdUnh4PaGKw",
+              "durationSec": 4516,
+              "concepts": "Dataset shift dalam ML healthcare dari kuliah MIT HST.956."
+            },
+            {
+              "title": "Fairness Criteria, Exploring Fairness in Machine Learning",
+              "channel": "MIT OpenCourseWare",
+              "url": "https://www.youtube.com/watch?v=euwc0va-7Vo",
+              "durationSec": 427,
+              "concepts": "Kriteria fairness dan ketegangannya antara level kelompok dan individu."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-spesialisasi-causal-mlops",
+            "qIds": [
+              "ds-sps-033",
+              "ds-sps-034",
+              "ds-sps-035",
+              "ds-sps-036",
+              "ds-sps-037",
+              "ds-sps-038",
+              "ds-sps-039",
+              "ds-sps-040",
+              "ds-sps-057",
+              "ds-sps-058",
+              "ds-sps-059",
+              "ds-sps-060"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

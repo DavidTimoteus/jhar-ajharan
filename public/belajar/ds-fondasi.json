@@ -1,0 +1,221 @@
+{
+  "id": "ds-fondasi",
+  "title": "Fondasi Python & Statistika",
+  "subtitle": "Perkakas bahasa dan bahasa ketidakpastian untuk data science",
+  "desc": "Dua pelajaran fondasi: Python, NumPy, dan pandas untuk mengolah data, lalu probabilitas dan inferensi untuk menalar ketidakpastiannya — dari Bayes dan CLT sampai regresi.",
+  "icon": "🐍",
+  "color": "#e8930c",
+  "version": 1,
+  "units": [
+    {
+      "id": "ds-fondasi-unit-1",
+      "title": "Fondasi Data Science",
+      "lessons": [
+        {
+          "id": "ds-fondasi-python",
+          "title": "Python & Pandas",
+          "goal": "Menguasai idiom Python yang diuji — mutabilitas, fungsi, OOP, NumPy dan pandas — sampai bisa membaca kode dan menebak keluarannya tanpa menjalankannya.",
+          "blocks": [
+            {
+              "heading": "Nama bukan kotak: mutabilitas dan koleksi",
+              "body": "Di Python, variabel adalah **nama yang menunjuk objek**, bukan kotak berisi nilai. Penugasan salinan = data untuk list hanya memberi nama kedua pada objek yang sama, sehingga append lewat satu nama terlihat lewat nama lain. List dan dict bersifat ==mutable== (berubah di tempat), sedangkan tuple, string, dan angka tidak. Salinan sungguhan perlu copy() atau irisan data[:], dan itu pun salinan dangkal: objek bersarang di dalamnya masih berbagi, berbeda dengan deepcopy. Koleksi lain punya peran khas: **set** membuang duplikat dan cocok untuk keanggotaan cepat, dict memetakan kunci ke nilai dengan get(kunci, bawaan) yang aman saat kunci absen, dan comprehension menyaring lalu mengubah dalam satu ekspresi yang terbaca dari kanan.",
+              "example": "data = [10, 20]; salinan = data; salinan.append(30) membuat data ikut menjadi [10, 20, 30], sedangkan salinan = data.copy() tidak."
+            },
+            {
+              "heading": "Fungsi: argumen, jebakan bawaan, dan pembungkus",
+              "body": "Fungsi menerima argumen posisional dan kata kunci; **__*args__** menampung sisa posisional sebagai tuple dan **__**kwargs__** sisa kata kunci sebagai dict, pola yang sama dipakai untuk meneruskan argumen apa adanya. Jebakan klasiknya adalah ==argumen bawaan mutable== seperti def f(x=[]): list itu dibuat sekali dan berbagi antar panggilan, jadi pakai None lalu buat list baru di dalam. **Decorator** adalah fungsi yang membungkus fungsi lain untuk menambah perilaku — pencatatan, pewaktuan, validasi — tanpa mengubah isi aslinya, dengan functools.wraps agar metadata tidak hilang. **Generator** memakai yield untuk menghasilkan nilai satu per satu secara malas, hemat memori untuk aliran besar, dan blok finally pada try selalu jalan untuk bersih-bersih, sukses maupun gagal.",
+              "example": "def tambah(item, keranjang=None): keranjang = [] if keranjang is None else keranjang — tiap panggilan tanpa keranjang mulai dari list kosong baru."
+            },
+            {
+              "heading": "OOP secukupnya dan perkakas harian",
+              "body": "Kelas mewarisi perilaku induknya lewat **inheritance**, dan **@property** memberi akses seperti atribut biasa sambil menyisipkan validasi pada setter, sehingga antarmuka pemakai tidak berubah saat aturan ditambah. **Dataclass** membangkitkan __init__, __repr__, dan perbandingan dari deklarasi field, cocok untuk wadah data. **ABC** dengan @abstractmethod adalah kontrak: subclass wajib mengimplementasikan method itu atau tidak bisa dibuat. Perkakas harian yang sering diuji: with sebagai context manager yang menjamin file tertutup, regex untuk pola teks, f-string untuk format angka, selisih datetime, json untuk serialisasi, sorted dengan key=lambda, serta zip dan enumerate untuk berjalan berpasangan dan berindeks tanpa penghitung manual.",
+              "example": "@dataclass class Titik: x: float; y: float — Titik(1, 2) langsung punya repr dan kesetaraan nilai tanpa kode tambahan."
+            },
+            {
+              "heading": "NumPy dan pandas: berpikir vektor dan tabel",
+              "body": "NumPy mengganti loop dengan operasi **vektor** atas array. ==Broadcasting== menyelaraskan bentuk yang berbeda: dimensi berukuran satu atau yang hilang diregangkan agar cocok, misalnya matriks ditambah vektor baris. Parameter axis menentukan arah reduksi — axis=0 meruntuhkan baris menjadi ringkasan per kolom, axis=1 per baris — dan **boolean indexing** memilih elemen yang mask-nya True. Di pandas, groupby membagi baris per kategori lalu mengagregasi, merge how='left' mempertahankan semua baris tabel kiri dan mengisi NaN untuk yang tak berpasangan, nilai hilang ditangani dengan isna, dropna, atau fillna secara sadar, dan pivot_table menyilangkan dua kategori menjadi tabel ringkasan. Asyncio untuk pekerjaan menunggu jaringan, dan scraping yang sehat memisahkan locator, parser, dan orkestrasi.",
+              "example": "df.groupby('wilayah')['penjualan'].mean() memberi rata-rata per wilayah; df.merge(ref, on='kode', how='left') tidak membuang baris df yang kodenya tak ada di ref."
+            },
+            {
+              "heading": "Pendalaman dari video: groupby sebagai cara bertanya",
+              "body": "Video Corey Schafer menunjukkan groupby bukan sekadar sintaks, melainkan cara mengubah pertanyaan analisis menjadi operasi tabel. Polanya ==split–apply–combine==: baris dipecah menurut kategori, fungsi diterapkan ke tiap kelompok, hasilnya digabung menjadi Series atau DataFrame baru. Sebelum mengelompokkan, agregasi tunggal seperti median dan describe memberi gambaran keseluruhan, dan value_counts — termasuk versi normalize untuk proporsi — menjawab sebaran kategori dengan cepat. Kekuatan sebenarnya muncul saat beberapa langkah dirangkai: hitung total responden per negara, hitung yang memakai Python per negara dengan apply, gabungkan keduanya, lalu bagi untuk mendapat persentase. Pelajarannya: susun pertanyaan majemuk dari agregasi sederhana yang bisa diperiksa satu per satu, dan waspadai apply yang lambat bila operasi vektor bawaan tersedia.",
+              "example": "Persentase pengguna Python per negara = pengguna per negara dibagi total responden per negara, dua agregasi groupby yang digabung lalu dibagi."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Apa hasil data setelah salinan = data lalu salinan.append(40), bila data awalnya [10, 20, 30]?",
+              "options": [
+                "[10, 20, 30, 40]",
+                "[10, 20, 30]",
+                "Error karena list tetap",
+                "[40]"
+              ],
+              "answerIndex": 0,
+              "feedback": "Kedua nama menunjuk list yang sama, jadi append lewat salinan mengubah objek yang juga dilihat data."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Pada array dua dimensi, np.mean(a, axis=0) menghasilkan apa?",
+              "options": [
+                "Satu angka rata-rata semua elemen",
+                "Rata-rata per kolom",
+                "Rata-rata per baris",
+                "Jumlah tiap diagonal"
+              ],
+              "answerIndex": 1,
+              "feedback": "axis=0 meruntuhkan arah baris, menyisakan satu nilai ringkasan untuk tiap kolom."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Python Pandas Tutorial (Part 8): Grouping and Aggregating - Analyzing and Exploring Your Data",
+              "channel": "Corey Schafer",
+              "url": "https://www.youtube.com/watch?v=txMdrV1Ut64",
+              "durationSec": 2945,
+              "concepts": "Split–apply–combine groupby, value_counts, agg dan apply dirangkai menjadi analisis persentase per kelompok yang bisa diperiksa bertahap."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
+              "ds-fon-001",
+              "ds-fon-002",
+              "ds-fon-003",
+              "ds-fon-004",
+              "ds-fon-005",
+              "ds-fon-006",
+              "ds-fon-007",
+              "ds-fon-008",
+              "ds-fon-009",
+              "ds-fon-010",
+              "ds-fon-011",
+              "ds-fon-012",
+              "ds-fon-013",
+              "ds-fon-014",
+              "ds-fon-015",
+              "ds-fon-016",
+              "ds-fon-017",
+              "ds-fon-018",
+              "ds-fon-019",
+              "ds-fon-020",
+              "ds-fon-041",
+              "ds-fon-042",
+              "ds-fon-043",
+              "ds-fon-044",
+              "ds-fon-045",
+              "ds-fon-046",
+              "ds-fon-047",
+              "ds-fon-048",
+              "ds-fon-049",
+              "ds-fon-050"
+            ]
+          }
+        },
+        {
+          "id": "ds-fondasi-statistika",
+          "title": "Statistika & Probabilitas",
+          "goal": "Membaca soal probabilitas dan inferensi sebagai cerita tentang ruang sampel, distribusi, dan ketidakpastian — dari Bayes sampai regresi dan uji hipotesis.",
+          "blocks": [
+            {
+              "heading": "Berpikir bersyarat: Bayes, total, dan harapan",
+              "body": "Probabilitas bersyarat mengubah ==ruang sampel==: P(A|B) hanya menghitung dunia di mana B terjadi. Hukum probabilitas total memecah kejadian menurut kasus-kasus yang saling lepas, dan **teorema Bayes** membalik arah kondisional — posterior sebanding dengan likelihood kali prior — sehingga hasil tes positif pada penyakit langka bisa tetap berarti peluang sakit yang kecil karena prior-nya mungil. **Nilai harapan** adalah rata-rata tertimbang peluang dan bersifat linear tanpa syarat independensi, alat hitung terkuat di probabilitas. Varians mengukur sebaran kuadrat; menggeser variabel tidak mengubahnya, mengalikan dengan a mengalikannya dengan a kuadrat. Independensi berarti P(A dan B) sama dengan hasil kali peluangnya, bukan sekadar terasa tidak berhubungan.",
+              "example": "Tes 99% akurat untuk penyakit berprevalensi 0,1% tetap menghasilkan banyak positif palsu; Bayes menimbang prior langka itu melawan likelihood tes."
+            },
+            {
+              "heading": "Keluarga distribusi: kenali mekanismenya",
+              "body": "Memilih distribusi adalah mengenali mekanisme datanya. **Binomial** menghitung sukses dalam n percobaan Bernoulli bebas; **Poisson** menghitung kejadian langka dalam selang waktu atau ruang dengan laju tetap, dan menjadi limit binomial saat n besar dan p kecil; **Normal** muncul sebagai akumulasi banyak pengaruh kecil, dengan aturan 68–95–99,7 dan standardisasi z. Proses Poisson memasangkan hitungan Poisson dengan waktu antar kejadian yang eksponensial dan tanpa memori. **Rantai Markov** berpindah antar state hanya bergantung pada state kini, menuju distribusi stasioner bila syaratnya terpenuhi. Fungsi pembangkit momen atau MGF adalah sidik jari distribusi: turunannya di nol memberi momen, dan MGF jumlah variabel independen adalah hasil kali MGF masing-masing.",
+              "example": "Jumlah panggilan per jam cocok dimodelkan Poisson; proporsi cacat dari 200 sampel cocok binomial; tinggi badan dewasa mendekati Normal."
+            },
+            {
+              "heading": "Dari sampel ke populasi: CLT dan inferensi",
+              "body": "Hukum bilangan besar menjamin rata-rata sampel mendekati nilai harapan saat n membesar, dan **teorema limit pusat** menambahkan bentuknya: rata-rata terstandardisasi mendekati Normal apa pun distribusi asalnya, selama varians berhingga. Ketidakpastian rata-rata diukur **standard error**, simpangan baku dibagi akar n, sehingga interval kepercayaan menyempit sebanding akar ukuran sampel — menggandakan presisi butuh empat kali data. Interval 95% berarti prosedur pembuatannya menangkap parameter benar pada 95% pengulangan, bukan peluang parameter di dalam interval yang sudah jadi. **P-value** adalah peluang data seekstrem yang teramati bila hipotesis nol benar; error tipe I adalah menolak nol yang benar, dan power naik bersama ukuran efek dan n.",
+              "example": "Standard error 2 memberi interval kira-kira estimasi ± 4; menaikkan n dari 100 ke 400 memotong lebar interval menjadi separuhnya."
+            },
+            {
+              "heading": "Regresi, korelasi, dan jebakan model",
+              "body": "Slope regresi sederhana adalah korelasi dikali rasio simpangan baku, dan **R kuadrat** adalah proporsi varians respons yang dijelaskan model — bukan bukti kausalitas, karena perancu bisa menggerakkan kedua variabel. Residual yang berpola menandakan bentuk model salah; multikolinearitas membuat koefisien goyah walau prediksi tetap baik, terdeteksi lewat VIF besar. ANOVA membandingkan rata-rata banyak kelompok lewat rasio varians antar dan dalam kelompok. Regresi logistik memodelkan log-odds, sehingga koefisien tereksponensiasi menjadi rasio odds, dan estimasinya memakai **maximum likelihood**: parameter yang membuat data teramati paling mungkin. Bias–variance, cross-validation, dan uji permutasi menjaga model jujur, sementara median lebih tahan outlier daripada mean.",
+              "example": "R kuadrat 0,8 pada data observasional tidak membuktikan X menyebabkan Y; eksperimen acak atau desain kausal yang memisahkannya."
+            },
+            {
+              "heading": "Pendalaman dari video: satu sel, dua pertanyaan",
+              "body": "Video StatQuest menurunkan Bayes dari tabel kontingensi dan menekankan hal yang sering lolos: dua probabilitas bersyarat yang berlawanan arah sebenarnya menunjuk ==sel kejadian yang sama==, yang berbeda hanyalah pengetahuan yang sudah diberikan. P(A dan B) bisa diuraikan lewat P(A|B) kali P(B) atau lewat P(B|A) kali P(A); menyamakan keduanya dan membagi menghasilkan Bayes. Cara baca yang aman adalah menyebutkan syaratnya secara eksplisit — peluang tidak suka permen diberikan sudah tahu suka soda — karena syarat itulah yang menentukan penyebutnya, yaitu total dunia yang tersisa setelah informasi diberikan. Dengan kerangka ini soal screening, spam, dan klasifikasi naif Bayes menjadi soal pembukuan: hitung selnya, tentukan dunianya, baru bagi.",
+              "example": "Dari 14 orang, 5 tidak suka permen tetapi suka soda dan 7 suka soda: peluangnya 5/7, karena dunianya menyusut ke 7 penyuka soda."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Mengapa hasil tes positif untuk penyakit sangat langka sering tetap berarti peluang sakit kecil?",
+              "options": [
+                "Karena tes selalu salah",
+                "Karena prior penyakitnya kecil sehingga positif palsu mendominasi",
+                "Karena p-value besar",
+                "Karena variansnya nol"
+              ],
+              "answerIndex": 1,
+              "feedback": "Bayes menimbang likelihood tes melawan prior yang mungil; pada populasi besar, positif palsu bisa melebihi positif benar."
+            },
+            {
+              "afterBlock": 2,
+              "prompt": "Standard error rata-rata menyusut sebanding dengan apa saat n membesar?",
+              "options": [
+                "1/n",
+                "Akar n di penyebut",
+                "n kuadrat",
+                "Tidak berubah"
+              ],
+              "answerIndex": 1,
+              "feedback": "Standard error adalah simpangan baku dibagi akar n, jadi presisi naik perlahan dan butuh empat kali data untuk separuh lebar interval."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Bayes' Theorem, Clearly Explained!!!!",
+              "channel": "StatQuest with Josh Starmer",
+              "url": "https://www.youtube.com/watch?v=9wCnvr7Xw4E",
+              "durationSec": 839,
+              "concepts": "Bayes diturunkan dari tabel kontingensi: dua arah kondisional menunjuk sel yang sama, syarat yang diberikan menentukan penyebutnya."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-fondasi-python-statistika",
+            "qIds": [
+              "ds-fon-021",
+              "ds-fon-022",
+              "ds-fon-023",
+              "ds-fon-024",
+              "ds-fon-025",
+              "ds-fon-026",
+              "ds-fon-027",
+              "ds-fon-028",
+              "ds-fon-029",
+              "ds-fon-030",
+              "ds-fon-031",
+              "ds-fon-032",
+              "ds-fon-033",
+              "ds-fon-034",
+              "ds-fon-035",
+              "ds-fon-036",
+              "ds-fon-037",
+              "ds-fon-038",
+              "ds-fon-039",
+              "ds-fon-040",
+              "ds-fon-051",
+              "ds-fon-052",
+              "ds-fon-053",
+              "ds-fon-054",
+              "ds-fon-055",
+              "ds-fon-056",
+              "ds-fon-057",
+              "ds-fon-058",
+              "ds-fon-059",
+              "ds-fon-060"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

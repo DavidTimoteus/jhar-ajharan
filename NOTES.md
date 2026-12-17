@@ -31,3 +31,11 @@
 - Build: 25 modul, JS 41.77 kB (gzip 14.92 kB), PWA precache 22 entri (~334 KiB).
 - Headless browser: beranda render 3 kartu paket → workbench soal+hint+nav+timer jalan → jawab salah menampilkan feedback benar/salah → hasil menampilkan rincian subtes + verdict + 30 pembahasan.
 - Remote check `raw/master/public/packs/index.json`: HTTP 200 (3 paket terdeteksi).
+
+## Mode Belajar (upgrade menu "Kisi & Materi", 2026-12-17)
+- Menu sidebar **Belajar** (`#/belajar`, `#/belajar/<subject>`, `#/belajar/<subject>/<lesson>`); hash lama `#/materi` & `#/kisi` diarahkan ke Belajar. Tampilan kisi lama tetap bisa dibuka dari halaman Kisi CPNS/BUMN ("Lihat kisi lengkap").
+- Mata pelajaran (11, berkelompok di katalog `public/belajar/index.json`): **Tes CAT** — Kisi CPNS (21 submateri) & Kisi BUMN (8 submateri) disintesis dari `SUBMATERI_LIST` + `submateri-index.json`; **Data Science** — delapan paket DS dipecah per subtes jadi mata pelajaran sendiri (Fondasi Python & Statistika, ML Klasik & Strategi, Deep Learning & Computer Vision, Big Data Spark & Cloud, Causal/MLOps/BI/Healthcare, LLM & Generative AI, ML Engineering & Data Engineering, Eksperimentasi & Analitik Produk), materi dari catatan studi + video YouTube kredibel yang dipelajari transkripnya (tercatat di `videoSources` tiap pelajaran), bank soal dirujuk dari paketnya via `bankRefs {packId, qIds}`; **Umum** — Bahasa Indonesia (bank sendiri). Bank soal tidak diduplikasi ke file Belajar. `assemble_packs.py` tidak menyentuh `public/belajar/`.
+- Alur pelajaran: pre-test 5 soal tanpa pembahasan -> materi (blok konsep + micro-check + diagram kisi) -> post-test 5 soal lain dengan banner pembahasan -> hasil (delta pre/post, konsep lemah, review 1/3/7 hari).
+- Soal dirombak tiap hari: benih tanggal lokal + id pelajaran (`src/lib/belajar-core.ts`, teruji di `tests/belajar-shuffle.test.mjs`); pre/post tidak tumpang tindih, posisi opsi ikut teracak.
+- Progres per sesi peserta di IndexedDB `kv` kunci `belajar-progress:<sessionId>` (ikut snapshot ekspor/impor). Review jatuh tempo tampil di Beranda + halaman Belajar.
+- Tambah mata pelajaran: tulis `public/belajar/<id>.json` (units -> lessons {blocks, microChecks, bank >= 20 soal bersumber, 5 opsi, kunci seimbang}), daftarkan di `index.json` dengan lessonCount/bankCount yang cocok, jalankan `npm run verify` (termasuk `scripts/validate_belajar.mjs`).

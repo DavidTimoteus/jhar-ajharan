@@ -6,6 +6,7 @@ import { fmtDate } from '../lib/format';
 import type { Screen } from '../lib/store';
 import { useSessionState } from '../lib/session';
 import { SUBMATERI_LIST } from '../lib/submateri';
+import { dueLessons, loadBelajarProgress, type LessonProgress } from '../lib/belajar';
 import { partitionTracks } from '../lib/tracks';
 import RadialGauge from '../components/RadialGauge';
 import TipsDrawer from '../components/TipsDrawer';
@@ -69,6 +70,7 @@ export default function HomeView({ go }: Props) {
   const [tipsFamily, setTipsFamily] = useState<'cpns' | 'bumn' | null>(null);
   const [showUpcoming, setShowUpcoming] = useState(false);
   const [showAllHistory, setShowAllHistory] = useState(false);
+  const [dueReviews, setDueReviews] = useState<LessonProgress[]>([]);
 
   useEffect(() => {
     Promise.all([loadMetas(), listAttempts(session.id)]).then(([m, a]) => {
@@ -76,6 +78,9 @@ export default function HomeView({ go }: Props) {
       setAttempts(a);
     });
     requestPersist().catch(() => {});
+    loadBelajarProgress()
+      .then((p) => setDueReviews(dueLessons(p)))
+      .catch(() => {});
   }, [session.id]);
 
   const { active: activeTracks, upcoming: upcomingTracks } = partitionTracks(metas);
@@ -226,14 +231,35 @@ export default function HomeView({ go }: Props) {
             </button>
           )}
 
+          {dueReviews.length > 0 && (
+            <button
+              type="button"
+              className="belajar-due-banner"
+              onClick={() =>
+                go({
+                  name: 'belajar',
+                  subjectId: dueReviews[0].subjectId,
+                  lessonId: dueReviews[0].lessonId,
+                })
+              }
+            >
+              <span aria-hidden="true">⏰</span>
+              <span>
+                <strong>{dueReviews.length} pelajaran menunggu review hari ini</strong>
+                <small>Ulangi sekarang supaya tidak lupa — soalnya sudah dirombak.</small>
+              </span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
+
           <div className="dash-cards-head">
             <span className="dash-section-label">Pilih jalur belajarmu</span>
             <button
               type="button"
               className="neu-mini-btn"
-              onClick={() => go({ name: 'materi' })}
+              onClick={() => go({ name: 'belajar' })}
             >
-              ◫ Kisi &amp; Materi
+              ◫ Belajar
             </button>
           </div>
 
@@ -353,9 +379,9 @@ export default function HomeView({ go }: Props) {
             <button
               type="button"
               className="btn-text-link"
-              onClick={() => go({ name: 'materi' })}
+              onClick={() => go({ name: 'belajar' })}
             >
-              Pelajari Materi →
+              Mode Belajar →
             </button>
           </div>
 
@@ -395,11 +421,11 @@ export default function HomeView({ go }: Props) {
             <button
               type="button"
               className="learning-row"
-              onClick={() => go({ name: 'materi', family: 'cpns' })}
+              onClick={() => go({ name: 'belajar', subjectId: 'kisi-cpns' })}
             >
               <span className="lr-icon" aria-hidden="true">◫</span>
               <span className="lr-copy">
-                <strong>21 Submateri CPNS</strong>
+                <strong>Belajar · Kisi CPNS</strong>
                 <span>TWK, TIU &amp; TKP dengan Lab Visual</span>
               </span>
               <RadialGauge
@@ -414,11 +440,11 @@ export default function HomeView({ go }: Props) {
             <button
               type="button"
               className="learning-row"
-              onClick={() => go({ name: 'materi', family: 'bumn' })}
+              onClick={() => go({ name: 'belajar', subjectId: 'kisi-bumn' })}
             >
               <span className="lr-icon" aria-hidden="true">⚡</span>
               <span className="lr-copy">
-                <strong>Materi RBB BUMN</strong>
+                <strong>Belajar · Kisi BUMN</strong>
                 <span>TKD, AKHLAK, B. Inggris &amp; Agility</span>
               </span>
               <RadialGauge

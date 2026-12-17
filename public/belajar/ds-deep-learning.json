@@ -1,0 +1,228 @@
+{
+  "id": "ds-deep-learning",
+  "title": "Deep Learning & Computer Vision",
+  "subtitle": "Dari neuron sampai pemahaman scene",
+  "desc": "Cara jaringan saraf belajar lewat gradien, arsitektur attention dan model generatif, lalu penerapannya pada gambar: konvolusi, deteksi, segmentasi, dan tantangan dunia nyata.",
+  "icon": "🧠",
+  "color": "#7c5cfc",
+  "version": 1,
+  "units": [
+    {
+      "id": "ds-deep-learning-unit-1",
+      "title": "Deep Learning & Computer Vision",
+      "lessons": [
+        {
+          "id": "ds-dl-deep-learning",
+          "title": "Deep Learning: Cara Jaringan Saraf Belajar",
+          "goal": "Menjelaskan aktivasi, backpropagation, optimizer, regularisasi, attention, dan model generatif, serta memilih teknik yang tepat saat training bermasalah.",
+          "blocks": [
+            {
+              "heading": "Neuron, aktivasi, dan softmax",
+              "body": "Satu neuron menghitung **jumlah berbobot** dari inputnya ditambah bias, lalu melewatkannya ke fungsi aktivasi. Tanpa aktivasi nonlinier seperti ==ReLU==, tumpukan lapisan sedalam apa pun runtuh menjadi satu persamaan lurus, sehingga batas keputusan melengkung tidak pernah terbentuk. Di lapisan akhir klasifikasi, **softmax** mengubah skor mentah tiap kelas menjadi probabilitas yang jumlahnya satu. Skor terbesar mendapat probabilitas tertinggi, tetapi softmax juga memberi tahu seberapa yakin model dibandingkan kelas lain, bukan sekadar siapa pemenangnya.",
+              "example": "ReLU meneruskan nilai positif apa adanya dan memotong nilai negatif menjadi nol; tekukan sederhana inilah yang membuat jaringan dalam mampu membentuk pola rumit."
+            },
+            {
+              "heading": "Loss, backpropagation, dan optimizer",
+              "body": "Training dimulai dari **loss** yang mengukur kesalahan, misalnya cross-entropy yang menghukum keras keyakinan salah pada kelas benar. **Backpropagation** memakai aturan rantai untuk membagi tanggung jawab kesalahan itu ke setiap bobot, menghasilkan gradien: arah menaikkan loss paling curam. Optimizer lalu melangkah berlawanan arah gradien. ==Momentum== mengakumulasi arah langkah agar tidak zig-zag di lembah sempit, sedangkan **Adam** menyesuaikan ukuran langkah per parameter dari riwayat gradiennya, sehingga parameter yang jarang berubah bisa melangkah lebih berani.",
+              "example": "Jika model yakin 99 persen pada kelas yang salah, cross-entropy jauh lebih besar daripada jika ia ragu-ragu; hukuman itu mendorong koreksi besar."
+            },
+            {
+              "heading": "Menjaga training tetap stabil dan tidak menghafal",
+              "body": "Gradien yang dikalikan berulang antarlapisan bisa mengecil sampai hilang (**vanishing gradient**) atau meledak; inisialisasi Xavier/Kaiming dan **batch normalization** menjaga skala aktivasi tetap sehat. Untuk melawan hafalan, **dropout** mematikan neuron acak saat training, **weight decay** menghukum bobot besar, dan label smoothing melunakkan target agar model tidak overconfident. Jadwal learning rate dengan warmup menaikkan langkah perlahan di awal. Pada data timpang, ==focal loss== menurunkan bobot contoh mudah agar fokus berpindah ke contoh sulit yang langka.",
+              "example": "Batch normalization dengan batch terlalu kecil berbahaya: statistik rata-rata dan variansnya berisik, sehingga normalisasi justru mengacaukan training."
+            },
+            {
+              "heading": "Attention, sekuens, dan model generatif",
+              "body": "RNN memproses sekuens berurutan sehingga gradien melemah untuk jarak jauh; gerbang **LSTM/GRU** menjaga informasi lama tetap mengalir. Transformer menggantinya dengan **attention**: tiap token membuat query, key, dan value, lalu mengambil informasi dari token yang relevan, dibantu positional encoding karena attention sendiri tidak tahu urutan. Embedding kata menempatkan makna serupa berdekatan. Di sisi generatif, VAE belajar ruang laten berdistribusi, GAN mempertemukan generator melawan discriminator, dan ==diffusion== belajar membalik proses penambahan noise bertahap. Transfer learning, pruning, distillation, quantization, dan LoRA membuat model besar bisa dipakai ulang dan dihemat.",
+              "example": "Pada kalimat 'bank sungai itu curam', attention membantu kata 'bank' mengambil konteks dari 'sungai', bukan dari kata keuangan."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Dua video 3Blue1Brown memperlihatkan jaringan sebagai ==mesin penyusun fitur bertingkat==: lapisan awal peka pada potongan kecil masukan, lapisan berikutnya menggabungkannya menjadi pola yang lebih bermakna, sampai lapisan akhir memutuskan kelas. Belajar, dalam gambaran itu, bukan sulap melainkan penurunan bertahap pada permukaan biaya: setiap contoh latih menyumbang koreksi kecil pada ribuan bobot sekaligus. Pelajaran praktisnya, arsitektur yang baik memberi struktur yang memudahkan komposisi fitur, dan data terstruktur membuat permukaan optimisasi jauh lebih ramah daripada label acak.",
+              "example": "Kenali angka tulisan tangan: goresan kecil dulu, lalu lengkungan dan loop, baru keputusan digit; hierarki yang sama muncul di CNN dan transformer."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 1,
+              "prompt": "Jaringan 50 lapisan tanpa aktivasi nonlinier pada dasarnya setara dengan apa?",
+              "options": [
+                "Satu persamaan lurus",
+                "Pohon keputusan dalam",
+                "Model probabilistik penuh",
+                "Jaringan yang menghafal data"
+              ],
+              "answerIndex": 0,
+              "feedback": "Komposisi fungsi linier tetap linier; kedalaman tanpa tekukan nonlinier tidak menambah kemampuan pola."
+            },
+            {
+              "afterBlock": 3,
+              "prompt": "Gradien lapisan awal hampir nol sehingga bobotnya nyaris tidak berubah. Masalah ini disebut?",
+              "options": [
+                "Overfitting",
+                "Vanishing gradient",
+                "Mode collapse",
+                "Data leakage"
+              ],
+              "answerIndex": 1,
+              "feedback": "Gradien yang menyusut berulang antarlapisan membuat lapisan awal berhenti belajar; residual, normalisasi, dan inisialisasi membantu."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "But what is a neural network? | Deep learning chapter 1",
+              "channel": "3Blue1Brown",
+              "url": "https://www.youtube.com/watch?v=aircAruvnKk",
+              "durationSec": 1120,
+              "concepts": "Struktur jaringan saraf, aktivasi, dan hierarki fitur dari contoh pengenalan digit."
+            },
+            {
+              "title": "Gradient descent, how neural networks learn | Deep Learning Chapter 2",
+              "channel": "3Blue1Brown",
+              "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w",
+              "durationSec": 1233,
+              "concepts": "Belajar sebagai penurunan fungsi biaya lewat gradien pada ribuan bobot."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
+              "ds-dlc-001",
+              "ds-dlc-002",
+              "ds-dlc-003",
+              "ds-dlc-004",
+              "ds-dlc-005",
+              "ds-dlc-006",
+              "ds-dlc-007",
+              "ds-dlc-008",
+              "ds-dlc-009",
+              "ds-dlc-010",
+              "ds-dlc-011",
+              "ds-dlc-012",
+              "ds-dlc-013",
+              "ds-dlc-014",
+              "ds-dlc-015",
+              "ds-dlc-016",
+              "ds-dlc-017",
+              "ds-dlc-018",
+              "ds-dlc-019",
+              "ds-dlc-020",
+              "ds-dlc-041",
+              "ds-dlc-042",
+              "ds-dlc-043",
+              "ds-dlc-044",
+              "ds-dlc-045",
+              "ds-dlc-046",
+              "ds-dlc-047",
+              "ds-dlc-048",
+              "ds-dlc-049",
+              "ds-dlc-050"
+            ]
+          }
+        },
+        {
+          "id": "ds-dl-computer-vision",
+          "title": "Computer Vision: Dari Piksel ke Pemahaman Scene",
+          "goal": "Menghitung konvolusi, membedakan tugas klasifikasi-deteksi-segmentasi, membaca metrik IoU dan mAP, dan memahami tantangan dunia nyata seperti domain shift.",
+          "blocks": [
+            {
+              "heading": "Konvolusi: kernel kecil yang berbagi bobot",
+              "body": "Lapisan konvolusi menggeser **kernel** kecil ke seluruh gambar; kernel yang sama dipakai di semua posisi sehingga pola tepi dikenali di mana pun ia muncul dengan parameter jauh lebih sedikit daripada lapisan fully connected. Ukuran output ditentukan input, kernel, padding, dan stride: ==output = (input + 2×padding − kernel) / stride + 1==. Padding menjaga informasi tepi, stride mengecilkan resolusi, dan **receptive field** adalah wilayah input yang memengaruhi satu neuron. Pooling merangkum lingkungan lokal tetapi membuang detail posisi yang persis.",
+              "example": "Input 32×32, kernel 3×3, padding 1, stride 1 menghasilkan output tetap 32×32; padding menambal penyusutan akibat kernel."
+            },
+            {
+              "heading": "Arsitektur: dalam, residual, dan augmentasi",
+              "body": "CNN klasik berkembang dari blok konvolusi seragam VGG ke **ResNet**, yang shortcut residualnya membuat lapisan cukup mempelajari koreksi terhadap identitas sehingga jaringan sangat dalam tetap bisa dilatih. Hierarki fiturnya bergerak dari tepi dan tekstur menuju bagian objek dan konsep semantik. Augmentasi seperti ==Mixup dan CutMix== mencampur gambar beserta labelnya, mengajarkan invariansi dan menghaluskan batas keputusan agar model tidak menghafal. Depthwise separable convolution memecah filter spasial dan pencampuran channel untuk model efisien seperti MobileNet.",
+              "example": "Tanpa shortcut, gradien jaringan 100 lapisan mudah hilang; dengan residual, sinyal punya jalan pintas untuk mengalir."
+            },
+            {
+              "heading": "Deteksi dan segmentasi: di mana dan yang mana",
+              "body": "Klasifikasi memberi satu label per gambar, deteksi memberi kotak plus label, dan **segmentasi instans** memberi mask per objek yang dibedakan individunya. Faster R-CNN dua tahap mengusulkan region lalu mengklasifikasikannya, sedangkan YOLO satu tahap memprediksi langsung sehingga cepat. Anchor box adalah kotak acuan berbagai skala, dan **NMS** membuang kotak duplikat yang tumpang tindih. Kualitas kotak diukur **IoU**, irisan dibagi gabungan, lalu dirata-rata menjadi ==mAP== lintas kelas dan ambang. U-Net memakai skip connection untuk detail batas, DeepLab memakai konvolusi atrous untuk konteks luas, dan keypoint estimation menandai titik sendi tubuh.",
+              "example": "Dua kotak dengan IoU 0,9 hampir pasti objek yang sama; NMS menyimpan yang skornya tertinggi dan membuang sisanya."
+            },
+            {
+              "heading": "Dunia nyata: geometri, gerak, dan pergeseran domain",
+              "body": "Gambar adalah proyeksi dunia 3D ke 2D, jadi banyak solusi 3D cocok untuk satu gambar; inilah akar kesulitan **image formation**. Feature matching mencocokkan titik khas antar gambar, optical flow menaksir gerak piksel, stereo dan depth estimation memulihkan jarak, dan SLAM memetakan lingkungan sambil melacak posisi kamera. OCR membaca teks lewat deteksi lalu pengenalan, tracking mengikuti identitas objek antarframe. Model bisa runtuh saat kamera atau cuaca berubah (**domain shift**); ==CLIP== melawan keterbatasan label dengan mencocokkan gambar dan teks sehingga kelas baru dikenali zero-shot. Super-resolution dan data wajah menuntut kehati-hatian etika biometrik: persetujuan, bias, dan privasi.",
+              "example": "Model yang akurat di foto siang hari bisa gagal total di kamera malam; akurasi leaderboard bukan bukti kesiapan deployment."
+            },
+            {
+              "heading": "Pendalaman dari video",
+              "body": "Kuliah CS231n Stanford menekankan bahwa CNN adalah ==tumpukan transformasi yang menjaga struktur spasial==: konvolusi dan pooling bergantian mengecilkan peta fitur sambil memperdalam maknanya, lalu kepala klasifikasi memutuskan. Tren desainnya bergerak ke filter kecil dan jaringan lebih dalam, bahkan membuang pooling dan lapisan fully connected yang boros parameter. Cara berpikir yang ditanamkan kuliah ini sangat praktis: selalu hitung ukuran output dan jumlah parameter tiap lapisan sebelum training, karena kesalahan dimensi dan ledakan parameter adalah kegagalan paling membosankan sekaligus paling sering.",
+              "example": "Sebelum training, tuliskan ukuran tensor tiap lapisan; satu baris hitungan menghemat berjam-jam debugging bentuk yang tidak cocok."
+            }
+          ],
+          "microChecks": [
+            {
+              "afterBlock": 0,
+              "prompt": "Input 28×28, kernel 5×5, stride 1, tanpa padding. Ukuran outputnya?",
+              "options": [
+                "28×28",
+                "24×24",
+                "23×23",
+                "32×32"
+              ],
+              "answerIndex": 1,
+              "feedback": "(28 − 5)/1 + 1 = 24; tanpa padding, kernel tidak bisa berpusat di tepi."
+            },
+            {
+              "afterBlock": 2,
+              "prompt": "Tugas memberi mask terpisah untuk setiap orang dalam foto disebut?",
+              "options": [
+                "Klasifikasi gambar",
+                "Segmentasi semantik",
+                "Segmentasi instans",
+                "Deteksi kotak"
+              ],
+              "answerIndex": 2,
+              "feedback": "Segmentasi instans membedakan individu; segmentasi semantik hanya memberi kelas per piksel."
+            }
+          ],
+          "videoSources": [
+            {
+              "title": "Lecture 5 | Convolutional Neural Networks",
+              "channel": "Stanford University School of Engineering",
+              "url": "https://www.youtube.com/watch?v=bNb2fEVKeEo",
+              "durationSec": 4136,
+              "concepts": "Mekanika lapisan konvolusi dan pooling, hitungan ukuran output, dan pola arsitektur CNN."
+            }
+          ],
+          "bankRefs": {
+            "packId": "ds-deep-learning-cv",
+            "qIds": [
+              "ds-dlc-021",
+              "ds-dlc-022",
+              "ds-dlc-023",
+              "ds-dlc-024",
+              "ds-dlc-025",
+              "ds-dlc-026",
+              "ds-dlc-027",
+              "ds-dlc-028",
+              "ds-dlc-029",
+              "ds-dlc-030",
+              "ds-dlc-031",
+              "ds-dlc-032",
+              "ds-dlc-033",
+              "ds-dlc-034",
+              "ds-dlc-035",
+              "ds-dlc-036",
+              "ds-dlc-037",
+              "ds-dlc-038",
+              "ds-dlc-039",
+              "ds-dlc-040",
+              "ds-dlc-051",
+              "ds-dlc-052",
+              "ds-dlc-053",
+              "ds-dlc-054",
+              "ds-dlc-055",
+              "ds-dlc-056",
+              "ds-dlc-057",
+              "ds-dlc-058",
+              "ds-dlc-059",
+              "ds-dlc-060"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
