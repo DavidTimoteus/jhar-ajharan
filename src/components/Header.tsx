@@ -10,12 +10,13 @@ interface Props {
   go: (s: Screen) => void;
 }
 
-type NavKey = 'home' | 'cpns' | 'bumn' | 'materi' | 'settings';
+type NavKey = 'home' | 'cpns' | 'bumn' | 'data' | 'materi' | 'settings';
 
 const NAV_ITEMS: { key: NavKey; label: string; icon: string; badge?: string }[] = [
   { key: 'home', label: 'Beranda', icon: '⌂' },
   { key: 'cpns', label: 'Tes CPNS', icon: '✦', badge: 'cpns' },
   { key: 'bumn', label: 'Tes BUMN', icon: '◈', badge: 'bumn' },
+  { key: 'data', label: 'Data Science', icon: '▦', badge: 'data' },
   { key: 'materi', label: 'Kisi & Materi', icon: '◫' },
   { key: 'settings', label: 'Bank Soal & Data', icon: '⚙' },
 ];
@@ -46,7 +47,9 @@ export default function Header({ screen, theme, onTheme, go }: Props) {
         ? 'cpns'
         : screen.family === 'bumn'
           ? 'bumn'
-          : null
+          : screen.family === 'data'
+            ? 'data'
+            : null
       : screen.name === 'home' ||
           screen.name === 'cpns' ||
           screen.name === 'bumn' ||
@@ -57,7 +60,7 @@ export default function Header({ screen, theme, onTheme, go }: Props) {
 
   const navigate = (key: NavKey) => {
     setMobileOpen(false);
-    if (key === 'cpns' || key === 'bumn') {
+    if (key === 'cpns' || key === 'bumn' || key === 'data') {
       go({ name: 'track', family: key });
     } else {
       go({ name: key });

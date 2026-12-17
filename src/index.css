@@ -65,6 +65,10 @@
   --accent-bumn-dark: #1d3862;
   --accent-bumn-soft: rgba(42, 77, 130, 0.12);
 
+  --accent-data: #b4690e;
+  --accent-data-dark: #8a4f08;
+  --accent-data-soft: rgba(180, 105, 14, 0.12);
+
   --accent: #2a3b4e;
   --accent-dark: #1e2b3a;
   --accent-soft: rgba(42, 59, 78, 0.11);

@@ -131,6 +131,10 @@
   background: var(--accent-bumn);
 }
 
+.nav-dot-data {
+  background: var(--accent-data);
+}
+
 .rail-bottom {
   display: flex;
   flex-direction: column;
