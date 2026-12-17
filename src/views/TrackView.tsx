@@ -113,12 +113,12 @@ export default function TrackView({ family, go }: Props) {
   const activePack = filtered.find((m) => m.id === selectedId) ?? filtered[0] ?? null;
 
   return (
-    <div className={`view track-page track-${family === 'bumn' ? 'bumn' : 'cpns'}`}>
+    <div className={`view track-page track-${family}`}>
       {/* Header Arena Tenang: Fokus pada jalur & aksi utama tanpa tumpukan kotak */}
       <section className="track-banner is-compact">
         <div className="track-banner-main">
           <div className="track-banner-top">
-            <span className={`pill pill-${family === 'bumn' ? 'bumn' : 'cpns'}`}>
+            <span className={`pill pill-${family}`}>
               {track.pill}
             </span>
             <div className="track-banner-actions">
@@ -224,42 +224,68 @@ export default function TrackView({ family, go }: Props) {
             </div>
           ) : (
             <div className="arena-split">
-              {/* Daftar Paket Ringkas: Hanya Judul, Jumlah Soal, Durasi & Progres */}
-              <div className="pack-list" role="listbox" aria-label={`Daftar paket ${track.shortLabel}`}>
+              {/* Jalur berliku: node per paket urut kurikulum.
+                  Selesai = ada attempt tuntas; aktif = berikutnya;
+                  node sesudahnya tampil terkunci tapi tetap bisa dibuka. */}
+              <div className="path-wrap" role="listbox" aria-label={`Jalur paket ${track.shortLabel}`}>
                 {filtered.map((meta, idx) => {
                   const selected = activePack?.id === meta.id;
                   const stats = answeredForPack(meta.id);
+                  const done = attempts.some(
+                    (a) => a.packId === meta.id && !!a.finishedAt,
+                  );
+                  const firstOpenIdx = filtered.findIndex(
+                    (m) =>
+                      !attempts.some((a) => a.packId === m.id && !!a.finishedAt),
+                  );
+                  const state = done
+                    ? 'done'
+                    : idx === firstOpenIdx
+                      ? 'active'
+                      : 'locked';
                   const pct =
                     meta.count > 0
                       ? Math.min(100, Math.round((stats.uniqueAnswered / meta.count) * 100))
                       : 0;
+                  const offset = [0, 46, 68, 46, 0, -46, -68, -46][idx % 8];
                   return (
-                    <button
-                      key={meta.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      className={`pack-row is-calm ${selected ? 'is-selected' : ''}`}
-                      onClick={() => setSelectedId(meta.id)}
-                    >
-                      <div className="pack-row-top">
-                        <span className="pack-row-index num">{String(idx + 1).padStart(2, '0')}</span>
-                        <span className="pack-row-pct num">
-                          {pct > 0 ? `${pct}%` : `${meta.durationMin ?? 60} mnt`}
+                    <div key={meta.id} className="path-step">
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        aria-label={`${meta.name}, ${meta.count} soal, ${
+                          state === 'done'
+                            ? 'selesai'
+                            : state === 'active'
+                              ? 'langkah berikutnya'
+                              : 'belum dibuka, tetap bisa dipilih'
+                        }`}
+                        className={`path-node is-${state} ${selected ? 'is-selected' : ''}`}
+                        style={{ transform: `translateX(${offset}px)` }}
+                        onClick={() => setSelectedId(meta.id)}
+                      >
+                        <span className="path-node-face" aria-hidden="true">
+                          {state === 'done' ? '✓' : state === 'active' ? '▶' : '🔒'}
                         </span>
-                      </div>
-
-                      <h3 className="pack-row-title">{meta.name}</h3>
-
-                      <div className="pack-row-meta num">
-                        <span>{meta.count} soal</span>
-                        {meta.custom && <span>· Kustom</span>}
-                      </div>
-
-                      <div className="pack-row-bar">
-                        <div className="pack-row-bar-fill" style={{ width: `${pct}%` }} />
-                      </div>
-                    </button>
+                      </button>
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className={`path-label ${selected ? 'is-selected' : ''}`}
+                        style={{ transform: `translateX(${offset}px)` }}
+                        onClick={() => setSelectedId(meta.id)}
+                      >
+                        <strong>{meta.name}</strong>
+                        <span className="num">
+                          {meta.count} soal · {meta.durationMin ?? 60} mnt
+                          {pct > 0 ? ` · ${pct}% terjawab` : ''}
+                          {state === 'locked' ? ' · belum dibuka' : ''}
+                          {meta.custom ? ' · kustom' : ''}
+                        </span>
+                      </button>
+                    </div>
                   );
                 })}
               </div>
@@ -269,7 +295,7 @@ export default function TrackView({ family, go }: Props) {
                 <aside className="pack-stage">
                   <div className="stage-header-text">
                     <div className="stage-chips">
-                      <span className={`pill pill-${family === 'bumn' ? 'bumn' : 'cpns'}`}>
+                      <span className={`pill pill-${family}`}>
                         {track.shortLabel.toUpperCase()}
                       </span>
                       <span className="stage-duration num">

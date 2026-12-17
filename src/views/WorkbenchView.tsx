@@ -247,7 +247,7 @@ export default function WorkbenchView({
 
   return (
     <div
-      className={`exam-shell track-${pack.family === 'bumn' ? 'bumn' : 'cpns'} ${
+      className={`exam-shell track-${pack.family} ${
         focusMode ? 'is-focus' : ''
       } ${showSideCompanion ? 'with-side-companion' : ''}`}
     >
@@ -264,7 +264,7 @@ export default function WorkbenchView({
             </button>
             <div className="exam-session-info">
               <div className="exam-badges">
-                <span className={`pill pill-${pack.family === 'bumn' ? 'bumn' : 'cpns'}`}>
+                <span className={`pill pill-${pack.family}`}>
                   {mode === 'simulasi' ? 'Simulasi Ujian' : 'Mode Latihan'}
                 </span>
                 {questionIds && <span className="pill pill-warn">Remidi</span>}
@@ -410,15 +410,43 @@ export default function WorkbenchView({
           </div>
 
           {mode === 'latihan' && showFeedback && answer.choice != null && (
-            <div className={`exam-feedback ${isCorrectNow ? 'is-correct' : 'is-incorrect'}`}>
-              <div className="feedback-head">
-                <strong>
-                  {isCorrectNow
-                    ? '✓ Jawaban Tepat!'
-                    : '✕ Belum tepat — simak pembahasannya'}
-                </strong>
+            <div
+              className={`feedback-banner ${isCorrectNow ? 'is-correct' : 'is-incorrect'}`}
+              role="status"
+            >
+              <div className="feedback-banner-inner">
+                <span className="feedback-mark" aria-hidden="true">
+                  {isCorrectNow ? '✓' : '✕'}
+                </span>
+                <div className="feedback-copy">
+                  <strong>
+                    {isCorrectNow
+                      ? 'Tepat. Kerja bagus.'
+                      : 'Belum tepat, tidak apa-apa. Ini pembahasannya:'}
+                  </strong>
+                  <p>
+                    <RichText text={question.explain} />
+                  </p>
+                </div>
+                {qIndex < attempt.order.length - 1 ? (
+                  <button
+                    type="button"
+                    className={`btn feedback-next ${isCorrectNow ? 'btn-primary' : 'btn-danger'}`}
+                    onClick={() => goTo(qIndex + 1)}
+                  >
+                    Lanjut
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn feedback-next ${isCorrectNow ? 'btn-primary' : 'btn-danger'}`}
+                    onClick={finish}
+                    disabled={submitting}
+                  >
+                    Lihat skor
+                  </button>
+                )}
               </div>
-              <p><RichText text={question.explain} /></p>
             </div>
           )}
 

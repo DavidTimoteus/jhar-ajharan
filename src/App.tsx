@@ -78,7 +78,9 @@ export default function App() {
       ? 'mood-cpns'
       : activeTrack === 'bumn'
         ? 'mood-bumn'
-        : 'mood-dual';
+        : activeTrack === 'data'
+          ? 'mood-data'
+          : 'mood-dual';
 
   if (isWorkbench) {
     return (

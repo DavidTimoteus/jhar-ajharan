@@ -51,7 +51,9 @@ export async function loadMetas(): Promise<PackMeta[]> {
       });
     }
   }
-  return [...metas.values()].sort((a, b) => a.name.localeCompare(b.name));
+  // Urutan katalog dipertahankan: index.json disusun sebagai urutan belajar jalur,
+  // paket kustom/impor menyusul di belakang.
+  return [...metas.values()];
 }
 
 export async function loadPack(id: string): Promise<Pack> {

@@ -112,7 +112,26 @@ export default function HomeView({ go }: Props) {
       ? Math.min(100, Math.round(((uniqueByTrack.get('bumn')?.size ?? 0) / bumnQuestions) * 100))
       : 0;
 
-  const finishedCount = attempts.filter((a) => !!a.finishedAt).length;
+  const dataQuestions = metas
+    .filter((m) => m.family === 'data')
+    .reduce((acc, m) => acc + m.count, 0);
+  const pctData =
+    dataQuestions > 0
+      ? Math.min(100, Math.round(((uniqueByTrack.get('data')?.size ?? 0) / dataQuestions) * 100))
+      : 0;
+
+  // Target harian & streak dihitung jujur dari riwayat attempt sesi ini.
+  const today = localDay(Date.now());
+  const todayAnswered = attempts
+    .filter((a) => localDay(a.startedAt) === today)
+    .reduce((acc, a) => acc + Object.keys(a.answers).length, 0);
+  const finishedPackIds = new Set(
+    attempts.filter((a) => !!a.finishedAt).map((a) => a.packId),
+  );
+  const continueAttempt =
+    attempts.find((a) => !a.finishedAt && metaById.has(a.packId)) ?? null;
+  const lastAttempt = attempts[0] ?? null;
+
   const totalMins = Math.max(
     0,
     Math.round(
@@ -134,10 +153,29 @@ export default function HomeView({ go }: Props) {
         <section className="dash-center">
           <div className="dash-header-row">
             <div>
-              <h1>RUANG BELAJAR</h1>
+              <h1 className="dash-greeting">Halo, {session.name}</h1>
               <p className="dash-subtitle">
-                Sesi <strong>{session.name}</strong> · <CountUp value={totalQuestions} /> soal aktif di {metas.length} paket
+                <CountUp value={totalQuestions} /> soal di {metas.length} paket menunggumu di jalur.
               </p>
+              <div className="dash-chips">
+                {streak > 0 && (
+                  <span className="stat-chip stat-chip-streak num">
+                    <span aria-hidden="true">🔥</span> {streak} hari beruntun
+                  </span>
+                )}
+                {todayAnswered > 0 ? (
+                  <span className="stat-chip num">
+                    Hari ini {todayAnswered} soal dijawab
+                  </span>
+                ) : lastAttempt ? (
+                  <span className="stat-chip num">
+                    Terakhir: {Object.keys(lastAttempt.answers).length}/
+                    {lastAttempt.order.length} soal · {fmtDate(lastAttempt.startedAt)}
+                  </span>
+                ) : (
+                  <span className="stat-chip">Mulai langkah pertamamu hari ini</span>
+                )}
+              </div>
             </div>
             <button
               type="button"
@@ -150,14 +188,52 @@ export default function HomeView({ go }: Props) {
             </button>
           </div>
 
+          {continueAttempt && (
+            <button
+              type="button"
+              className="continue-card"
+              onClick={() =>
+                go({
+                  name: 'workbench',
+                  packId: continueAttempt.packId,
+                  mode: continueAttempt.mode,
+                })
+              }
+            >
+              <span className="continue-node" aria-hidden="true">▶</span>
+              <span className="continue-copy">
+                <strong>Lanjut belajar</strong>
+                <span>
+                  {metaById.get(continueAttempt.packId)?.name ?? continueAttempt.packId}
+                  {' · '}
+                  {Object.keys(continueAttempt.answers).length}/
+                  {continueAttempt.order.length} soal terjawab
+                </span>
+                <span className="continue-bar">
+                  <span
+                    className="continue-fill"
+                    style={{
+                      width: `${Math.round(
+                        (Object.keys(continueAttempt.answers).length /
+                          Math.max(1, continueAttempt.order.length)) *
+                          100,
+                      )}%`,
+                    }}
+                  />
+                </span>
+              </span>
+              <span className="continue-go">Lanjut</span>
+            </button>
+          )}
+
           <div className="dash-cards-head">
-            <span className="dash-section-label">PILIH JALUR UJIAN &amp; LATIHAN</span>
+            <span className="dash-section-label">Pilih jalur belajarmu</span>
             <button
               type="button"
               className="neu-mini-btn"
               onClick={() => go({ name: 'materi' })}
             >
-              ◫ Kisi &amp; Materi →
+              ◫ Kisi &amp; Materi
             </button>
           </div>
 
@@ -171,7 +247,7 @@ export default function HomeView({ go }: Props) {
               return (
                 <article
                   key={t.config.id}
-                  className={`course-card is-${t.config.cardTone}`}
+                  className={`course-card is-${t.config.cardTone} track-${t.config.id}`}
                   onClick={() => go({ name: 'track', family: t.config.id })}
                   role="button"
                   tabIndex={0}
@@ -185,11 +261,42 @@ export default function HomeView({ go }: Props) {
                   <div className="course-body">
                     <h3>{t.config.title}</h3>
                     <p>{t.config.tagline} ({t.packCount} paket)</p>
+                    <div className="mini-path" aria-hidden="true">
+                      {(() => {
+                        const packs = metas.filter((m) => m.family === t.config.id);
+                        const shown = packs.slice(0, 8);
+                        const firstOpen = packs.findIndex(
+                          (m) => !finishedPackIds.has(m.id),
+                        );
+                        return (
+                          <>
+                            {shown.map((m, i) => (
+                              <span
+                                key={m.id}
+                                className={`mini-node ${
+                                  finishedPackIds.has(m.id)
+                                    ? 'is-done'
+                                    : i === firstOpen
+                                      ? 'is-active'
+                                      : 'is-locked'
+                                }`}
+                              >
+                                {finishedPackIds.has(m.id) ? '✓' : i === firstOpen ? '▶' : ''}
+                              </span>
+                            ))}
+                            {packs.length > shown.length && (
+                              <span className="mini-more num">+{packs.length - shown.length}</span>
+                            )}
+                          </>
+                        );
+                      })()}
+                    </div>
                     <div className="course-progress-row">
                       <div className="course-track">
-                        <div className="course-fill" style={{ width: `${Math.max(8, pct)}%` }} />
+                        <div className="course-fill" style={{ width: `${pct}%` }} />
                       </div>
-                      <span className="course-go">buka →</span>
+                      <span className="course-pct num">{pct}%</span>
+                      <span className="course-go">Buka jalur</span>
                     </div>
                   </div>
                   <div className="course-count-badge num" title={`Total soal ${t.config.shortLabel}`}>
@@ -242,7 +349,7 @@ export default function HomeView({ go }: Props) {
         {/* PANEL KANAN: Ringkasan Tenang (Tanpa Menyesaki Layar) */}
         <aside className="dash-right">
           <div className="dash-right-head">
-            <h2>RINGKASAN PROGRES</h2>
+            <h2>Ringkasan progres</h2>
             <button
               type="button"
               className="btn-text-link"
@@ -254,7 +361,7 @@ export default function HomeView({ go }: Props) {
 
           <div className="activity-dark-card">
             <div className="activity-dark-copy">
-              <span className="activity-dark-eyebrow">WAKTU &amp; KONSISTENSI</span>
+              <span className="activity-dark-eyebrow">Waktu &amp; konsistensi</span>
               <div className="activity-dark-time num">
                 {hrs} JAM {mins} MNT
               </div>
@@ -266,19 +373,19 @@ export default function HomeView({ go }: Props) {
               <div className="abar-track">
                 <div
                   className="abar-fill"
-                  style={{ height: `${Math.min(100, Math.max(25, pctCpns + 22))}%` }}
+                  style={{ height: `${Math.max(6, pctCpns)}%` }}
                 />
               </div>
               <div className="abar-track">
                 <div
                   className="abar-fill"
-                  style={{ height: `${Math.min(100, Math.max(35, finishedCount * 18 + 30))}%` }}
+                  style={{ height: `${Math.max(6, pctBumn)}%` }}
                 />
               </div>
               <div className="abar-track">
                 <div
                   className="abar-fill"
-                  style={{ height: `${Math.min(100, Math.max(20, streak * 25 + 20))}%` }}
+                  style={{ height: `${Math.max(6, pctData)}%` }}
                 />
               </div>
             </div>
