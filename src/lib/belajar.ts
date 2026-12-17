@@ -220,6 +220,16 @@ export async function loadBelajarSubject(meta: BelajarSubjectMeta): Promise<Bela
     if (!res.ok) throw new Error(`Gagal memuat mata pelajaran ${meta.title}.`);
     const raw = (await res.json()) as Omit<BelajarSubject, 'kind'>;
     subject = { ...raw, kind: 'json' };
+    // Normalisasi di batas data: pelajaran ber-bankRefs tidak punya field bank
+    // di JSON (bank-nya dirujuk dari paket). Tanpa ini lesson.bank undefined
+    // dan LessonFlow crash -> seluruh aplikasi blank.
+    for (const unit of subject.units ?? []) {
+      for (const lesson of unit.lessons ?? []) {
+        lesson.bank ??= [];
+        lesson.blocks ??= [];
+        lesson.microChecks ??= [];
+      }
+    }
   }
   subjectCache.set(meta.id, subject);
   return subject;
@@ -227,6 +237,7 @@ export async function loadBelajarSubject(meta: BelajarSubjectMeta): Promise<Bela
 
 /** Isi bank pelajaran kisi dari soal paket terpetakan (rujukan qIds, tanpa duplikasi). */
 export async function loadKisiBank(lesson: BelajarLesson): Promise<BelajarQuestion[]> {
+  lesson.bank ??= [];
   if (lesson.bank.length > 0) return lesson.bank;
   let refs: { packId: string; qIds: string[] }[] = [];
   if (lesson.bankRefs) {

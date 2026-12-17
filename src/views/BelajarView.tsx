@@ -71,8 +71,22 @@ export default function BelajarView({ initialSubjectId, initialLessonId, go }: P
     return (
       <div className="view">
         <div className="empty-state">
-          <p>{error}</p>
-          <button type="button" className="btn btn-primary" onClick={() => go({ name: 'home' })}>
+          <p>
+            Materi Belajar belum bisa dimuat di perangkat ini. Biasanya karena koneksi
+            terputus atau cache aplikasi lama. Coba muat ulang; bila masih gagal, tutup
+            lalu buka lagi aplikasinya agar versi terbaru terambil.
+          </p>
+          <p>
+            <small>Detail: {error}</small>
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}
+          >
+            Coba muat ulang
+          </button>{' '}
+          <button type="button" className="btn btn-secondary" onClick={() => go({ name: 'home' })}>
             Ke Beranda
           </button>
         </div>
@@ -284,7 +298,7 @@ function LessonFlow({
   onDone: (p: BelajarProgress) => void;
   onBack: () => void;
 }) {
-  const [bankReady, setBankReady] = useState(lesson.bank.length > 0);
+  const [bankReady, setBankReady] = useState((lesson.bank?.length ?? 0) > 0);
   const [phase, setPhase] = useState<Phase>('pre');
   const [cursor, setCursor] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -294,7 +308,7 @@ function LessonFlow({
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (lesson.bank.length === 0) {
+    if ((lesson.bank?.length ?? 0) === 0) {
       loadKisiBank(lesson)
         .then(() => setBankReady(true))
         .catch(() => setBankReady(true));
@@ -302,7 +316,7 @@ function LessonFlow({
   }, [lesson]);
 
   const daily = useMemo(
-    () => (bankReady ? pickDaily(lesson.bank, lesson.id, localDateKey()) : { pre: [], post: [] }),
+    () => (bankReady ? pickDaily(lesson.bank ?? [], lesson.id, localDateKey()) : { pre: [], post: [] }),
     [bankReady, lesson],
   );
   const questions: DailyQuestion[] = phase === 'pre' ? daily.pre : daily.post;
@@ -382,7 +396,7 @@ function LessonFlow({
       </header>
 
       {!bankReady && <p className="loading">Menyiapkan bank soal pelajaran…</p>}
-      {bankReady && lesson.bank.length < 2 && (
+      {bankReady && (lesson.bank?.length ?? 0) < 2 && (
         <div className="empty-state">
           <p>Bank soal pelajaran ini belum tersedia di perangkat (mungkin paketnya belum terunduh).</p>
           <button type="button" className="btn btn-primary" onClick={() => setPhase('materi')}>
