@@ -1,0 +1,2130 @@
+{
+  "id": "ds-llm-genai",
+  "name": "Data Science · LLM & Generative AI",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original LLM & generative AI berbasis paper landmark dan dokumentasi resmi: transformer, pretraining & scaling, prompting & decoding, fine-tuning/RLHF/DPO, RAG & embedding, inferensi efisien, dan evaluasi.",
+  "source": "Soal original disusun dari sumber primer terverifikasi: paper Attention Is All You Need (Vaswani et al. 2017), GPT-3 (Brown et al. 2020), InstructGPT (Ouyang et al. 2022), RAG (Lewis et al. 2020), LoRA (Hu et al. 2022), DPO (Rafailov et al. 2023), Chinchilla (Hoffmann et al. 2022), FlashAttention (Dao et al. 2022), vLLM (Kwon et al. 2023), HELM & MMLU, kursus Stanford CS224N/CS25, dan dokumentasi resmi Hugging Face. Bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "llm",
+        "name": "LLM & Transformer",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 90
+      },
+      {
+        "id": "genai",
+        "name": "Generative AI Terapan",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 90
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-llm-001",
+      "subtest": "llm",
+      "topic": "token-bukan-kata",
+      "stem": "Sebuah model bahasa memproses kata langka \"ketidakberdayaan\" yang tidak pernah muncul persis seperti itu saat pelatihan. Bagaimana model umumnya menangani kata tersebut?",
+      "options": [
+        "Dipecah menjadi beberapa subword yang dikenal, misalnya potongan awalan, akar, dan akhiran",
+        "Diganti token khusus tidak dikenal lalu seluruh kalimat dibuang",
+        "Dihapus dari kalimat karena tidak ada di kamus kata utuh",
+        "Diubah menjadi satu token baru yang ditambahkan permanen ke kosakata",
+        "Diterjemahkan dulu ke bahasa Inggris agar dikenal model"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat prinsip subword: kata langka disusun dari potongan yang sering muncul."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang membuang informasi; model modern dirancang agar kata asing tetap terbaca."
+        },
+        {
+          "lens": "logika",
+          "text": "Tokenisasi subword membuat kata apa pun tersusun dari unit yang dikenal, jadi makna potongannya masih bisa dimanfaatkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jebakan umum: mengira satu token selalu sama dengan satu kata utuh."
+        }
+      ],
+      "explain": "Tokenizer subword memecah kata langka menjadi potongan yang dikenal sehingga tidak perlu token tidak dikenal. Jawaban A.",
+      "targetSec": 50,
+      "source": "Sennrich et al. 2016, Neural Machine Translation of Rare Words with Subword Units",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-002",
+      "subtest": "llm",
+      "topic": "bpe-merge",
+      "stem": "Dalam pelatihan Byte Pair Encoding (BPE), langkah yang diulang-ulang sampai ukuran kosakata target tercapai adalah …",
+      "options": [
+        "Menghapus pasangan simbol yang paling jarang muncul",
+        "Menggabungkan pasangan simbol bersebelahan yang paling sering muncul menjadi simbol baru",
+        "Mengacak urutan kata agar kosakata lebih beragam",
+        "Mengganti semua kata panjang dengan singkatan tiga huruf",
+        "Menghitung frekuensi dokumen untuk tiap kata"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Nama metodenya memberi petunjuk: pair encoding bekerja pada pasangan tersering."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi yang menghapus atau mengacak bertentangan dengan tujuan membangun unit yang sering dipakai."
+        },
+        {
+          "lens": "logika",
+          "text": "BPE mulai dari karakter, lalu berulang menggabungkan pasangan bersebelahan tersering; tiap penggabungan menambah satu entri kosakata."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan TF-IDF yang memang menghitung frekuensi dokumen."
+        }
+      ],
+      "explain": "BPE berulang kali menggabungkan pasangan simbol bersebelahan yang paling sering muncul. Jawaban B.",
+      "targetSec": 45,
+      "source": "Sennrich et al. 2016, Neural Machine Translation of Rare Words with Subword Units",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-003",
+      "subtest": "llm",
+      "topic": "open-vocabulary",
+      "stem": "Keunggulan utama tokenisasi subword dibanding kosakata kata utuh yang tetap adalah …",
+      "options": [
+        "Model tidak lagi membutuhkan data pelatihan",
+        "Semua kata menjadi tepat satu token",
+        "Kata yang belum pernah dilihat tetap dapat direpresentasikan sebagai gabungan subword, tanpa token tidak dikenal",
+        "Panjang sekuens selalu lebih pendek daripada jumlah kata",
+        "Model otomatis memahami semua bahasa tanpa pelatihan tambahan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya open-vocabulary: kosakata terbuka untuk kata baru."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi yang menjanjikan satu token per kata atau tanpa pelatihan jelas berlebihan."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena unit dasarnya potongan kata sampai karakter, kata baru apa pun bisa disusun dari potongan yang ada."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Sekuens subword justru sering lebih panjang dari jumlah kata, bukan lebih pendek."
+        }
+      ],
+      "explain": "Subword memberi representasi untuk kata yang belum pernah dilihat tanpa token tidak dikenal. Jawaban C.",
+      "targetSec": 50,
+      "source": "Sennrich et al. 2016, Neural Machine Translation of Rare Words with Subword Units",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-004",
+      "subtest": "llm",
+      "topic": "wordpiece-cls-sep",
+      "stem": "Pada BERT, token khusus yang diletakkan di awal sekuens dan representasinya sering dipakai untuk tugas klasifikasi kalimat adalah …",
+      "options": [
+        "[MASK]",
+        "[PAD]",
+        "[UNK]",
+        "[CLS]",
+        "[SEP]"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Token awal ini memang disiapkan sebagai ringkasan seluruh sekuens."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Token untuk menutup celah kata yang disembunyikan dan token pemisah punya peran lain."
+        },
+        {
+          "lens": "logika",
+          "text": "Token ringkasan di awal sekuens mengumpulkan konteks lewat attention dan dipakai sebagai representasi kalimat untuk klasifikasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Token pemisah antar kalimat sering tertukar dengan token ringkasan di awal."
+        }
+      ],
+      "explain": "Representasi [CLS] di awal sekuens dipakai untuk klasifikasi kalimat pada BERT. Jawaban D.",
+      "targetSec": 45,
+      "source": "Devlin et al. 2019, BERT: Pre-training of Deep Bidirectional Transformers",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-005",
+      "subtest": "llm",
+      "topic": "hitung-token",
+      "stem": "Aturan praktis dokumentasi OpenAI: teks bahasa Inggris rata-rata sekitar 4 karakter per token. Sebuah dokumen berisi 2.000 karakter. Perkiraan jumlah tokennya adalah …",
+      "options": [
+        "50 token",
+        "200 token",
+        "2.000 token",
+        "8.000 token",
+        "Sekitar 500 token"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bagi jumlah karakter dengan 4: 2.000 ÷ 4 = 500."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Hasil harus lebih kecil dari jumlah karakter; buang opsi yang sama besar atau lebih besar."
+        },
+        {
+          "lens": "logika",
+          "text": "Satu token rata-rata menampung sekitar 4 karakter bahasa Inggris, jadi 2.000 karakter kira-kira 500 token."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka 4 karakter per token adalah rata-rata bahasa Inggris; bahasa lain dan kode bisa berbeda."
+        }
+      ],
+      "explain": "2.000 ÷ 4 = sekitar 500 token. Jawaban E.",
+      "targetSec": 45,
+      "source": "Dokumentasi resmi OpenAI, tutorial embeddings untuk web QA",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-006",
+      "subtest": "llm",
+      "topic": "positional-encoding",
+      "stem": "Mengapa Transformer membutuhkan positional encoding atau mekanisme posisi sejenis?",
+      "options": [
+        "Karena attention sendiri tidak peka urutan: tanpa info posisi, model tidak tahu kata mana yang datang lebih dulu",
+        "Agar model bisa membaca teks dari kanan ke kiri saja",
+        "Untuk mengurangi jumlah parameter model",
+        "Supaya kosakata menjadi lebih kecil",
+        "Agar pelatihan tidak membutuhkan GPU"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Attention menimbang semua token sekaligus; urutan harus disuntikkan secara eksplisit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi soal ukuran kosakata dan perangkat keras tidak berhubungan dengan urutan kata."
+        },
+        {
+          "lens": "logika",
+          "text": "Self-attention bersifat tidak peka terhadap permutasi, sehingga informasi posisi ditambahkan ke embedding token."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan kira urutan otomatis terbaca hanya karena teks dimasukkan berurutan."
+        }
+      ],
+      "explain": "Tanpa info posisi, attention tidak membedakan urutan kata. Jawaban A.",
+      "targetSec": 55,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-007",
+      "subtest": "llm",
+      "topic": "peran-qkv",
+      "stem": "Dalam self-attention, peran Query, Key, dan Value secara berurutan paling tepat digambarkan sebagai …",
+      "options": [
+        "Query menyimpan jawaban akhir, Key mengunci bobot, Value menghitung loss",
+        "Query menyatakan yang dicari token ini, Key menyatakan ciri yang ditawarkan token lain untuk dicocokkan, Value adalah isi yang diambil bila cocok",
+        "Query adalah data latih, Key adalah label, Value adalah prediksi",
+        "Ketiganya salinan identik dari embedding tanpa transformasi",
+        "Query untuk encoder, Key untuk decoder, Value untuk lapisan keluaran"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Analoginya pencarian: yang dicari, label penanda, lalu isi yang diambil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang mencampuradukkan dengan data latih dan label; ketiganya hasil transformasi linear dari masukan yang sama."
+        },
+        {
+          "lens": "logika",
+          "text": "Skor attention berasal dari kecocokan Query dengan Key, lalu dipakai menimbang Value."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Q, K, V bukan tiga data berbeda; ketiganya proyeksi berbeda dari representasi yang sama."
+        }
+      ],
+      "explain": "Query mencari, Key dicocokkan, Value adalah isi yang ditimbang. Jawaban B.",
+      "targetSec": 60,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-008",
+      "subtest": "llm",
+      "topic": "scaling-akar-dk",
+      "stem": "Skor attention dibagi dengan akar dimensi key (√d_k) sebelum softmax. Tujuan utamanya adalah …",
+      "options": [
+        "Membuat semua skor menjadi bilangan bulat",
+        "Menghapus kebutuhan multi-head attention",
+        "Menjaga besar skor tetap stabil agar softmax tidak jenuh dan gradien tidak mengecil saat dimensi besar",
+        "Mempercepat tokenisasi teks masukan",
+        "Menjamin skor terbesar selalu bernilai satu"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hasil kali titik membesar seiring dimensi; pembagian ini menormalkannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi soal tokenisasi dan bilangan bulat tidak terkait mekanisme attention."
+        },
+        {
+          "lens": "logika",
+          "text": "Tanpa penskalaan, varians skor membesar dengan d_k sehingga softmax jenuh di satu token dan gradien mengecil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Penskalaan bukan normalisasi hasil akhir; softmax tetap yang membuat bobot berjumlah satu."
+        }
+      ],
+      "explain": "Pembagian √d_k mencegah softmax jenuh saat dimensi key besar. Jawaban C.",
+      "targetSec": 60,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-009",
+      "subtest": "llm",
+      "topic": "multi-head",
+      "stem": "Manfaat utama multi-head attention dibanding satu attention besar adalah …",
+      "options": [
+        "Jumlah token yang diproses menjadi lebih sedikit",
+        "Model tidak lagi memerlukan lapisan feed-forward",
+        "Pelatihan menjadi tidak membutuhkan data berlabel sama sekali",
+        "Model dapat memperhatikan hubungan berbeda secara paralel, misalnya sintaksis dan rujukan kata, dalam ruang representasi terpisah",
+        "Keluaran model selalu deterministik"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Beberapa kepala berarti beberapa sudut pandang hubungan antar token sekaligus."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang menjanjikan pengurangan token atau hilangnya komponen lain."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap head belajar pola hubungan berbeda pada subruang berbeda, lalu hasilnya digabungkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Multi-head bukan berarti model mengulang perhitungan yang sama persis beberapa kali."
+        }
+      ],
+      "explain": "Beberapa head menangkap jenis hubungan berbeda secara paralel. Jawaban D.",
+      "targetSec": 55,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-010",
+      "subtest": "llm",
+      "topic": "causal-mask",
+      "stem": "Pada decoder autoregresif seperti GPT, causal mask berfungsi untuk …",
+      "options": [
+        "Menyembunyikan kata kasar dari keluaran model",
+        "Mempercepat pembacaan dokumen panjang",
+        "Menghapus token yang jarang muncul dari kosakata",
+        "Menandai akhir kalimat untuk tokenizer",
+        "Mencegah token melihat token masa depan saat memprediksi token berikutnya"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model bahasa dilatih menebak kata berikutnya; jawabannya tidak boleh bocor."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi penyaringan kata dan kecepatan baca bukan fungsi mask dalam attention."
+        },
+        {
+          "lens": "logika",
+          "text": "Mask menutup posisi masa depan sehingga prediksi token berikutnya hanya memakai konteks sebelumnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa mask, pelatihan next-token menjadi curang karena model mengintip jawaban."
+        }
+      ],
+      "explain": "Causal mask mencegah token mengintip masa depan. Jawaban E.",
+      "targetSec": 50,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-011",
+      "subtest": "llm",
+      "topic": "encoder-vs-decoder",
+      "stem": "Pasangan arsitektur dan tugas yang paling tepat adalah …",
+      "options": [
+        "Encoder-only seperti BERT kuat untuk pemahaman dan klasifikasi, decoder-only seperti GPT kuat untuk pembangkitan teks",
+        "Encoder-only seperti BERT unggul untuk membangkitkan teks bebas panjang",
+        "Decoder-only seperti GPT tidak bisa dipakai untuk klasifikasi teks sama sekali",
+        "Encoder-decoder hanya bisa dipakai untuk data gambar",
+        "Ketiganya identik, hanya berbeda nama"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat arah attention: dua arah untuk memahami, satu arah untuk membangkitkan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi yang menyatakan decoder tidak bisa klasifikasi terlalu mutlak; bisa, hanya bukan keunggulan alaminya."
+        },
+        {
+          "lens": "logika",
+          "text": "BERT membaca konteks dua arah cocok untuk pemahaman; GPT membangkitkan token demi token cocok untuk generasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar: BERT bukan model pembangkit teks bebas."
+        }
+      ],
+      "explain": "Encoder-only untuk pemahaman, decoder-only untuk pembangkitan. Jawaban A.",
+      "targetSec": 55,
+      "source": "Devlin et al. 2019 (BERT); Brown et al. 2020 (GPT-3)",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-012",
+      "subtest": "llm",
+      "topic": "kompleksitas-attention",
+      "stem": "Kompleksitas attention standar tumbuh kuadratik terhadap panjang sekuens. Jika panjang konteks digandakan dari 4.000 menjadi 8.000 token, beban komputasi attention kira-kira menjadi …",
+      "options": [
+        "Tetap sama",
+        "Empat kali lipat",
+        "Dua kali lipat",
+        "Tiga kali lipat",
+        "Delapan kali lipat"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kuadratik artinya faktor pengali dikuadratkan: 2² = 4."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi linear dua kali; itu pola pertumbuhan linear, bukan kuadratik."
+        },
+        {
+          "lens": "logika",
+          "text": "Matriks skor attention berukuran n × n, sehingga menggandakan n melipatgandakan entri menjadi empat kali."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Inilah alasan konteks sangat panjang mahal dan memicu teknik seperti FlashAttention."
+        }
+      ],
+      "explain": "2² = 4, jadi beban attention menjadi empat kali lipat. Jawaban B.",
+      "targetSec": 50,
+      "source": "Vaswani et al. 2017, Attention Is All You Need",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-013",
+      "subtest": "llm",
+      "topic": "flashattention",
+      "stem": "Pernyataan yang benar tentang FlashAttention adalah …",
+      "options": [
+        "Mengaproksimasi attention sehingga hasil sedikit berubah demi kecepatan",
+        "Menghapus matriks attention dari model",
+        "Menghitung attention secara eksak tetapi hemat memori dengan tiling antara SRAM dan HBM, tanpa mematerialisasi matriks n × n",
+        "Hanya bekerja untuk sekuens pendek",
+        "Membutuhkan data latih tambahan khusus"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya IO-aware: yang dihemat adalah lalu lintas memori, bukan ketepatan hasil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi aproksimasi; keunggulan metode ini justru hasil matematisnya sama."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan memproses blok kecil di SRAM cepat, FlashAttention menghindari menulis matriks skor raksasa ke HBM."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan kira semua teknik attention cepat pasti mengorbankan ketepatan."
+        }
+      ],
+      "explain": "FlashAttention eksak dan hemat memori lewat tiling SRAM/HBM. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dao et al. 2022, FlashAttention",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-014",
+      "subtest": "llm",
+      "topic": "mixture-of-experts",
+      "stem": "Pada model Mixture of Experts (MoE), pernyataan yang paling tepat adalah …",
+      "options": [
+        "Semua parameter selalu aktif untuk setiap token",
+        "Model terdiri dari banyak model utuh yang dirata-rata keluarannya",
+        "Expert dipilih acak tanpa mekanisme router",
+        "Parameter total besar, tetapi hanya sebagian expert aktif untuk tiap token sehingga komputasi per token lebih hemat",
+        "MoE menghilangkan kebutuhan pretraining"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bedakan parameter total yang disimpan dengan parameter aktif yang dihitung."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi perata-rataan model utuh menggambarkan ensemble, bukan MoE."
+        },
+        {
+          "lens": "logika",
+          "text": "Router memilih sedikit expert per token, jadi kapasitas total besar tanpa biaya komputasi sebesar model dense setara."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Parameter aktif yang kecil bukan berarti modelnya kecil di memori."
+        }
+      ],
+      "explain": "MoE: parameter total besar, yang aktif per token hanya sebagian. Jawaban D.",
+      "targetSec": 60,
+      "source": "Princeton COS 597G, Understanding Large Language Models",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-015",
+      "subtest": "llm",
+      "topic": "next-token-prediction",
+      "stem": "Tujuan pelatihan utama model bahasa decoder-only saat pretraining adalah …",
+      "options": [
+        "Mengklasifikasikan sentimen kalimat",
+        "Menerjemahkan teks ke semua bahasa sekaligus",
+        "Menghafal jawaban benchmark evaluasi",
+        "Mengelompokkan dokumen ke dalam topik",
+        "Memprediksi token berikutnya dari token-token sebelumnya"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu tujuan sederhana pada teks raksasa melahirkan kemampuan bahasa yang luas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Tugas sentimen dan topik adalah tugas hilir, bukan tujuan pretraining dasar."
+        },
+        {
+          "lens": "logika",
+          "text": "Model dilatih memaksimalkan peluang token berikutnya; dari sini ia belajar tata bahasa, fakta, dan pola penalaran."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pretraining bukan menghafal benchmark; itu justru kontaminasi evaluasi."
+        }
+      ],
+      "explain": "Pretraining decoder-only adalah prediksi token berikutnya. Jawaban E.",
+      "targetSec": 45,
+      "source": "Brown et al. 2020, Language Models are Few-Shot Learners",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-016",
+      "subtest": "llm",
+      "topic": "masked-language-model",
+      "stem": "Dalam pretraining BERT dengan Masked Language Model, sekitar 15% token dipilih untuk diprediksi. Dari token terpilih itu, perlakuan 80/10/10 berarti …",
+      "options": [
+        "80% diganti token mask, 10% diganti token acak, 10% dibiarkan apa adanya",
+        "80% dihapus, 10% digandakan, 10% diterjemahkan",
+        "80% data untuk latih, 10% validasi, 10% uji",
+        "80% token berupa kata, 10% angka, 10% tanda baca",
+        "80% kalimat dibalik urutannya"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rasio ini menjaga model tidak hanya bergantung pada token mask yang tak pernah muncul saat pemakaian."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi pembagian data latih/validasi/uji adalah jebakan angka yang mirip."
+        },
+        {
+          "lens": "logika",
+          "text": "Token terpilih sebagian besar dimask, sebagian kecil diganti acak atau dibiarkan, agar representasi tetap robust."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka 15% adalah porsi token yang dipilih, bukan yang semuanya dimask."
+        }
+      ],
+      "explain": "80% dimask, 10% diganti acak, 10% dibiarkan. Jawaban A.",
+      "targetSec": 55,
+      "source": "Devlin et al. 2019, BERT: Pre-training of Deep Bidirectional Transformers",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-017",
+      "subtest": "llm",
+      "topic": "perplexity-hitung",
+      "stem": "Perplexity adalah eksponensial dari loss rata-rata. Jika loss sebuah model bahasa adalah 2,3 (log natural), perplexity-nya kira-kira …",
+      "options": [
+        "2,3",
+        "Sekitar 10",
+        "23",
+        "Sekitar 100",
+        "0,43"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung e pangkat 2,3; e pangkat 2,3 kira-kira 10."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Perplexity selalu minimal satu dan lebih besar dari loss-nya pada rentang ini."
+        },
+        {
+          "lens": "logika",
+          "text": "Perplexity dapat dibaca sebagai jumlah pilihan efektif yang dihadapi model di tiap token; makin kecil makin baik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan akurasi persen; perplexity bukan persentase."
+        }
+      ],
+      "explain": "e^2,3 ≈ 10, jadi perplexity sekitar 10. Jawaban B.",
+      "targetSec": 55,
+      "source": "Kaplan et al. 2020, Scaling Laws; Stanford CS224N",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-018",
+      "subtest": "llm",
+      "topic": "scaling-laws",
+      "stem": "Temuan inti scaling laws Kaplan dkk. adalah …",
+      "options": [
+        "Model yang lebih besar selalu lebih buruk",
+        "Loss berhenti membaik setelah satu miliar parameter",
+        "Loss model bahasa mengikuti pola power law yang mulus terhadap jumlah parameter, data, dan komputasi",
+        "Data tidak berpengaruh asalkan model cukup besar",
+        "Komputasi pelatihan tidak berhubungan dengan kualitas model"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya power law: hubungan teratur yang bisa diekstrapolasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi mutlak yang meniadakan peran data atau komputasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Loss turun mengikuti hukum pangkat terhadap parameter, data, dan compute, sehingga hasil skala besar bisa diprediksi dari eksperimen kecil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Scaling law bukan jaminan tanpa batas; alokasi optimalnya kemudian direvisi Chinchilla."
+        }
+      ],
+      "explain": "Loss mengikuti power law terhadap parameter, data, dan komputasi. Jawaban C.",
+      "targetSec": 55,
+      "source": "Kaplan et al. 2020, Scaling Laws for Neural Language Models",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-019",
+      "subtest": "llm",
+      "topic": "chinchilla-hitung",
+      "stem": "Aturan Chinchilla menyarankan sekitar 20 token pelatihan per parameter agar compute-optimal. Untuk model 7 miliar parameter, jumlah token pelatihan yang disarankan kira-kira …",
+      "options": [
+        "7 miliar token",
+        "35 miliar token",
+        "70 miliar token",
+        "140 miliar token",
+        "1,4 triliun token"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalikan parameter dengan 20: 7 × 20 = 140, dengan satuan miliar token."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang sama dengan jumlah parameter; itu rasio satu banding satu."
+        },
+        {
+          "lens": "logika",
+          "text": "Chinchilla menunjukkan banyak model lama terlalu besar untuk data latihnya; model dan token perlu diskalakan seimbang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka 1,4 triliun adalah token Chinchilla 70B, bukan untuk model 7B."
+        }
+      ],
+      "explain": "7 miliar × 20 = 140 miliar token. Jawaban D.",
+      "targetSec": 50,
+      "source": "Hoffmann et al. 2022, Training Compute-Optimal Large Language Models (Chinchilla)",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-020",
+      "subtest": "llm",
+      "topic": "in-context-learning",
+      "stem": "Seorang analis memberi model tiga contoh pasangan pertanyaan-jawaban di dalam prompt, lalu pertanyaan baru, dan model menjawab dengan pola yang sama tanpa pelatihan ulang. Fenomena ini disebut …",
+      "options": [
+        "Fine-tuning",
+        "Distilasi model",
+        "Kuantisasi",
+        "Pretraining lanjutan",
+        "In-context learning (few-shot)"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Belajarnya terjadi di dalam konteks prompt, bukan lewat perubahan bobot."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Fine-tuning dan pretraining mengubah bobot; di sini bobot tidak berubah sama sekali."
+        },
+        {
+          "lens": "logika",
+          "text": "Contoh di prompt mengondisikan perilaku model saat inferensi, temuan sentral paper GPT-3."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Contoh di prompt bukan data latih dalam arti gradien; ia hanya konteks."
+        }
+      ],
+      "explain": "Itu in-context learning few-shot. Jawaban E.",
+      "targetSec": 50,
+      "source": "Brown et al. 2020, Language Models are Few-Shot Learners",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-021",
+      "subtest": "llm",
+      "topic": "context-window",
+      "stem": "Context window sebuah LLM paling tepat dipahami sebagai …",
+      "options": [
+        "Jumlah total token masukan ditambah keluaran yang dapat diproses model dalam satu kali jalan",
+        "Ukuran berkas model di disk",
+        "Jumlah pengguna yang bisa dilayani bersamaan",
+        "Kecepatan model menghasilkan token per detik",
+        "Jumlah bahasa yang dikuasai model"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ini soal kapasitas memori kerja per permintaan, dihitung dalam token."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi ukuran berkas dan kecepatan adalah metrik lain yang tidak terkait batas konteks."
+        },
+        {
+          "lens": "logika",
+          "text": "Prompt, dokumen, riwayat percakapan, dan jawaban yang dibangkitkan semuanya memakan jatah context window."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Context window besar tidak otomatis berarti semua isinya dipakai sama baiknya."
+        }
+      ],
+      "explain": "Context window adalah batas token masukan plus keluaran per proses. Jawaban A.",
+      "targetSec": 45,
+      "source": "Brown et al. 2020, Language Models are Few-Shot Learners",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-022",
+      "subtest": "llm",
+      "topic": "kv-cache-hitung",
+      "stem": "Sebuah model 32 layer dengan dimensi model 4.096 menyimpan KV cache FP16 (2 byte). Per token per layer tersimpan K dan V masing-masing 4.096 nilai. Ukuran KV cache untuk satu sekuens 4.096 token kira-kira …",
+      "options": [
+        "2 MB",
+        "2 GB",
+        "64 MB",
+        "512 MB",
+        "16 GB"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung bertahap: 2 × 4.096 nilai × 2 byte × 32 layer = 512 KB per token; kali 4.096 token menghasilkan orde gigabita."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi megabyte kecil; KV cache model besar memang rakus memori."
+        },
+        {
+          "lens": "logika",
+          "text": "KV cache tumbuh linear terhadap panjang sekuens, jumlah layer, dan ukuran batch, sehingga membatasi batch serving."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lupa faktor dua untuk K dan V adalah kesalahan hitung paling umum."
+        }
+      ],
+      "explain": "512 KB per token × 4.096 token = 2 GB. Jawaban B.",
+      "targetSec": 70,
+      "source": "Kwon et al. 2023, Efficient Memory Management for LLM Serving with PagedAttention",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-023",
+      "subtest": "llm",
+      "topic": "pagedattention",
+      "stem": "Gagasan utama PagedAttention pada vLLM adalah …",
+      "options": [
+        "Menghapus KV cache agar memori bebas",
+        "Memampatkan bobot model menjadi 4-bit",
+        "Mengelola KV cache dalam blok-blok seperti paging memori virtual sistem operasi, sehingga fragmentasi nyaris hilang dan blok bisa dibagi antar sekuens",
+        "Menjalankan model hanya di CPU",
+        "Membagi prompt menjadi potongan yang dikirim ke pengguna"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Analoginya langsung dari sistem operasi: halaman memori dan tabel blok."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kuantisasi bobot adalah teknik berbeda; PagedAttention mengurus cache, bukan bobot."
+        },
+        {
+          "lens": "logika",
+          "text": "Alokasi blok non-kontigu plus copy-on-write membuat memori KV terpakai efisien dan throughput naik beberapa kali."
+        },
+        {
+          "lens": "jebakan",
+          "text": "PagedAttention tidak mengubah hasil model; ia mengubah manajemen memori serving."
+        }
+      ],
+      "explain": "PagedAttention menerapkan paging ala OS pada KV cache. Jawaban C.",
+      "targetSec": 60,
+      "source": "Kwon et al. 2023, Efficient Memory Management for LLM Serving with PagedAttention",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-024",
+      "subtest": "llm",
+      "topic": "kuantisasi-memori-hitung",
+      "stem": "Model 7 miliar parameter dalam FP16 (2 byte per parameter) membutuhkan sekitar 14 GB hanya untuk bobot. Jika bobot dikuantisasi ke 4-bit, kebutuhan memorinya kira-kira menjadi …",
+      "options": [
+        "14 GB, tidak berubah",
+        "7 GB",
+        "1,75 GB",
+        "3,5 GB",
+        "28 GB"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Empat bit adalah setengah byte; kalikan 7 miliar dengan 0,5 byte."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bandingkan dengan patokan FP16 14 GB: 4-bit adalah seperempatnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Kuantisasi bobot menurunkan bit per parameter sehingga model besar muat di GPU lebih kecil, dengan sedikit risiko penurunan kualitas."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memori total saat jalan juga mencakup KV cache dan aktivasi, bukan bobot saja."
+        }
+      ],
+      "explain": "7 miliar parameter × 0,5 byte = 3,5 GB. Jawaban D.",
+      "targetSec": 55,
+      "source": "Frantar et al. 2023 (GPTQ); Lin et al. 2024 (AWQ)",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-025",
+      "subtest": "llm",
+      "topic": "gptq-vs-awq",
+      "stem": "Perbedaan pendekatan GPTQ dan AWQ dalam kuantisasi bobot LLM adalah …",
+      "options": [
+        "GPTQ hanya untuk gambar, AWQ hanya untuk teks",
+        "Keduanya melatih ulang model dari awal",
+        "AWQ membutuhkan label manusia, GPTQ tidak",
+        "GPTQ menaikkan presisi bobot, AWQ menurunkannya",
+        "GPTQ memakai informasi Hessian dan data kalibrasi untuk mengkuantisasi bobot lapis demi lapis, sedangkan AWQ melindungi sekitar 1% bobot salient berdasarkan magnitudo aktivasi dengan penskalaan per kanal"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu berbasis kelengkungan Hessian, satu berbasis aktivasi yang menonjol."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya kuantisasi pasca-pelatihan; tidak ada yang melatih ulang dari awal."
+        },
+        {
+          "lens": "logika",
+          "text": "GPTQ meminimalkan galat keluaran layer memakai Hessian, AWQ menjaga bobot penting menurut aktivasi tanpa backprop."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Keduanya weight-only; jangan tertukar dengan kuantisasi aktivasi."
+        }
+      ],
+      "explain": "GPTQ berbasis Hessian dan kalibrasi, AWQ melindungi bobot salient dari aktivasi. Jawaban E.",
+      "targetSec": 65,
+      "source": "Frantar et al. 2023 (GPTQ); Lin et al. 2024 (AWQ)",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-026",
+      "subtest": "llm",
+      "topic": "temperature",
+      "stem": "Menaikkan temperature saat decoding terutama berpengaruh …",
+      "options": [
+        "Membuat distribusi token berikutnya lebih rata sehingga keluaran lebih beragam dan acak",
+        "Membuat model menjawab lebih cepat",
+        "Menambah pengetahuan baru ke dalam bobot model",
+        "Memperpanjang context window",
+        "Menghapus kebutuhan prompt yang jelas"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Temperature membagi logit: makin besar, perbedaan peluang antar token makin mengecil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Temperature tidak mengubah bobot, kecepatan dasar, atau kapasitas konteks."
+        },
+        {
+          "lens": "logika",
+          "text": "Temperature rendah mendekati greedy yang deterministik; temperature tinggi memberi peluang lebih besar ke token yang kurang mungkin."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Temperature tinggi bukan berarti lebih kreatif secara terarah; ia juga menaikkan risiko ngawur."
+        }
+      ],
+      "explain": "Temperature tinggi meratakan distribusi dan menaikkan keberagaman. Jawaban A.",
+      "targetSec": 50,
+      "source": "Stanford CS224N; Princeton COS 597G",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-027",
+      "subtest": "llm",
+      "topic": "top-k-top-p",
+      "stem": "Perbedaan top-k dan top-p (nucleus) sampling adalah …",
+      "options": [
+        "Top-k untuk teks, top-p untuk gambar",
+        "Top-k memilih dari k token berpeluang tertinggi, sedangkan top-p memilih himpunan token terkecil yang peluang kumulatifnya mencapai p",
+        "Top-p selalu memilih tepat satu token",
+        "Top-k mengubah bobot model, top-p tidak",
+        "Keduanya identik hanya beda nama"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu batasnya jumlah token tetap, satu batasnya massa peluang kumulatif."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang mengaitkan dengan modalitas atau perubahan bobot."
+        },
+        {
+          "lens": "logika",
+          "text": "Top-p menyesuaikan ukuran kandidat dengan keyakinan model: saat distribusi tajam kandidat sedikit, saat rata kandidat banyak."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Nilai p adalah ambang peluang kumulatif, bukan jumlah token."
+        }
+      ],
+      "explain": "Top-k berbasis jumlah, top-p berbasis peluang kumulatif. Jawaban B.",
+      "targetSec": 55,
+      "source": "Stanford CS224N; Princeton COS 597G",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-028",
+      "subtest": "llm",
+      "topic": "greedy-decoding",
+      "stem": "Untuk tugas ekstraksi data terstruktur yang menuntut jawaban konsisten dan dapat direproduksi, strategi decoding yang paling masuk akal adalah …",
+      "options": [
+        "Temperature sangat tinggi agar jawaban bervariasi",
+        "Top-p sebesar mungkin tanpa batas",
+        "Greedy atau temperature mendekati nol agar token berpeluang tertinggi yang dipilih",
+        "Mengacak urutan prompt setiap kali",
+        "Memperpanjang jawaban semaksimal mungkin"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tugas terstruktur butuh kestabilan, bukan keberagaman."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi yang menambah keacakan bertentangan dengan kebutuhan reproduksibilitas."
+        },
+        {
+          "lens": "logika",
+          "text": "Greedy memilih token paling mungkin di tiap langkah sehingga keluaran nyaris deterministik untuk prompt yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Deterministik tidak sama dengan selalu benar; validasi format tetap perlu."
+        }
+      ],
+      "explain": "Greedy atau temperature rendah untuk konsistensi. Jawaban C.",
+      "targetSec": 50,
+      "source": "Stanford CS224N; Princeton COS 597G",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-029",
+      "subtest": "llm",
+      "topic": "parameter-embedding-hitung",
+      "stem": "Sebuah model memiliki kosakata 32.000 token dan dimensi embedding 4.096. Jumlah parameter pada matriks embedding tokennya adalah …",
+      "options": [
+        "Sekitar 36 ribu",
+        "Sekitar 4 juta",
+        "Sekitar 32 juta",
+        "Sekitar 131 juta",
+        "Sekitar 1,3 miliar"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalikan kosakata dengan dimensi: 32.000 × 4.096 = 131.072.000."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang hanya menjumlahkan kedua angka."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap token punya vektor embedding sendiri, jadi parameter embedding adalah hasil kali ukuran kosakata dan dimensi model."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pada model kecil, matriks embedding bisa menjadi porsi parameter yang besar."
+        }
+      ],
+      "explain": "32.000 × 4.096 ≈ 131 juta parameter. Jawaban D.",
+      "targetSec": 55,
+      "source": "Vaswani et al. 2017, Attention Is All You Need; Stanford CS224N",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-030",
+      "subtest": "llm",
+      "topic": "next-sentence-prediction",
+      "stem": "Selain Masked Language Model, BERT asli juga dilatih dengan Next Sentence Prediction, yaitu tugas …",
+      "options": [
+        "Menebak kata terakhir sebuah novel",
+        "Mengurutkan paragraf berdasarkan panjangnya",
+        "Menerjemahkan kalimat ke bahasa lain",
+        "Menghitung jumlah kata dalam kalimat",
+        "Menentukan apakah kalimat kedua benar-benar kelanjutan kalimat pertama atau kalimat acak"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tugas biner ini melatih pemahaman hubungan antar kalimat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang tidak melibatkan pasangan kalimat."
+        },
+        {
+          "lens": "logika",
+          "text": "Pasangan kalimat berurutan asli dilabeli IsNext, pasangan acak dilabeli NotNext, membantu tugas seperti QA dan inferensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Penelitian lanjutan mempertanyakan manfaat NSP, tetapi itulah desain BERT asli."
+        }
+      ],
+      "explain": "NSP menebak apakah kalimat kedua kelanjutan yang sebenarnya. Jawaban E.",
+      "targetSec": 50,
+      "source": "Devlin et al. 2019, BERT: Pre-training of Deep Bidirectional Transformers",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-031",
+      "subtest": "genai",
+      "topic": "chain-of-thought",
+      "stem": "Chain-of-thought prompting bekerja dengan cara …",
+      "options": [
+        "Memberi contoh yang menyertakan langkah penalaran antara sebelum jawaban akhir, sehingga model meniru pola bernalar langkah demi langkah",
+        "Meminta model menjawab secepat mungkin tanpa berpikir",
+        "Menghubungkan beberapa model dalam rantai server",
+        "Mengulang pertanyaan yang sama berkali-kali",
+        "Melatih ulang model dengan data rantai pasok"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Contohnya berisi jalan pikir, bukan hanya jawaban akhir."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi harfiah soal rantai server dan rantai pasok."
+        },
+        {
+          "lens": "logika",
+          "text": "Exemplar berisi input, langkah penalaran, lalu output; model besar meniru struktur itu pada soal baru."
+        },
+        {
+          "lens": "jebakan",
+          "text": "CoT bukan sekadar prompt panjang; kuncinya langkah antara yang eksplisit."
+        }
+      ],
+      "explain": "CoT memberi contoh langkah penalaran sebelum jawaban. Jawaban A.",
+      "targetSec": 55,
+      "source": "Wei et al. 2022, Chain-of-Thought Prompting Elicits Reasoning in LLMs",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-032",
+      "subtest": "genai",
+      "topic": "cot-emergent",
+      "stem": "Temuan paper chain-of-thought tentang skala model adalah …",
+      "options": [
+        "CoT membantu semua ukuran model sama besar",
+        "Manfaat CoT muncul terutama pada model besar; pada model kecil langkah penalaran yang keliru bisa menurunkan hasil",
+        "Model kecil selalu lebih baik dengan CoT",
+        "CoT hanya bekerja untuk bahasa Inggris",
+        "CoT menggantikan kebutuhan data latih"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kemampuan ini digambarkan sebagai emergent: muncul di skala besar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi yang menyamaratakan semua ukuran bertentangan dengan temuan paper."
+        },
+        {
+          "lens": "logika",
+          "text": "Pada PaLM 540B, CoT menaikkan GSM8K dari 17,9% menjadi 56,9%; model kecil belum tentu mampu bernalar runtut."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Angka benchmark adalah konteks; konsepnya adalah ketergantungan pada skala."
+        }
+      ],
+      "explain": "CoT bermanfaat terutama pada model besar. Jawaban B.",
+      "targetSec": 60,
+      "source": "Wei et al. 2022, Chain-of-Thought Prompting Elicits Reasoning in LLMs",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-033",
+      "subtest": "genai",
+      "topic": "zero-vs-few-shot-prompt",
+      "stem": "Tim layanan publik ingin model mengklasifikasikan pengaduan warga ke kategori tetap. Memberi beberapa contoh berlabel di prompt terutama berguna untuk …",
+      "options": [
+        "Mengubah bobot model secara permanen",
+        "Menghapus kebutuhan validasi hasil",
+        "Menunjukkan format dan batas kategori yang diharapkan tanpa pelatihan ulang",
+        "Mempercepat GPU",
+        "Menjamin jawaban selalu benar"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Contoh di prompt adalah spesifikasi perilaku yang paling konkret."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Contoh tidak mengubah bobot dan tidak menjamin kebenaran."
+        },
+        {
+          "lens": "logika",
+          "text": "Few-shot menambatkan format keluaran dan definisi kategori, mengurangi tafsir bebas model."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Contoh yang tidak mewakili kasus nyata bisa menyesatkan; pilih yang representatif."
+        }
+      ],
+      "explain": "Contoh berlabel menunjukkan format dan batas kategori. Jawaban C.",
+      "targetSec": 50,
+      "source": "Brown et al. 2020, Language Models are Few-Shot Learners",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-034",
+      "subtest": "genai",
+      "topic": "rag-vs-finetuning-fakta",
+      "stem": "Sebuah instansi punya peraturan yang sering berubah dan jawaban chatbot wajib merujuk dokumen terbaru. Pendekatan yang paling tepat adalah …",
+      "options": [
+        "Fine-tuning berkala agar fakta peraturan masuk ke bobot model",
+        "Menaikkan temperature agar model mengingat peraturan",
+        "Memperbesar model tanpa data tambahan",
+        "RAG: dokumen terbaru diindeks dan diambil saat menjawab, sehingga pembaruan cukup mengganti indeks",
+        "Meminta pengguna menghafal peraturan sendiri"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Fakta yang berubah lebih aman disimpan di luar bobot, di indeks yang bisa diganti."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Fine-tuning menanam fakta ke bobot dan cepat basi; temperature tidak menambah pengetahuan."
+        },
+        {
+          "lens": "logika",
+          "text": "RAG memisahkan memori parametrik dari memori non-parametrik berupa indeks dokumen yang mudah diperbarui dan disitasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Fine-tuning tetap berguna untuk gaya dan format, bukan sebagai gudang fakta berubah."
+        }
+      ],
+      "explain": "RAG dengan indeks dokumen terbaru adalah pilihan tepat. Jawaban D.",
+      "targetSec": 60,
+      "source": "Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-035",
+      "subtest": "genai",
+      "topic": "lora-konsep",
+      "stem": "Inti metode LoRA adalah …",
+      "options": [
+        "Melatih ulang seluruh bobot model dengan learning rate kecil",
+        "Menghapus sebagian layer model",
+        "Menambah data latih sintetis",
+        "Mengkuantisasi model ke 4-bit",
+        "Membekukan bobot awal dan melatih matriks rank rendah A dan B sehingga perubahan bobot ΔW = BA"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perubahan bobot diwakili dua matriks kurus hasil kali."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kuantisasi dan penghapusan layer adalah teknik kompresi lain."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena ΔW ber-rank rendah, parameter terlatih jauh lebih sedikit dan adapter kecil mudah disimpan serta diganti."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Rank rendah adalah asumsi yang bekerja baik untuk adaptasi, bukan untuk melatih model dari nol."
+        }
+      ],
+      "explain": "LoRA melatih ΔW = BA ber-rank rendah dengan base beku. Jawaban E.",
+      "targetSec": 55,
+      "source": "Hu et al. 2022, LoRA: Low-Rank Adaptation of Large Language Models",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-036",
+      "subtest": "genai",
+      "topic": "lora-parameter-hitung",
+      "stem": "Satu matriks bobot berukuran 4.096 × 4.096 diadaptasi dengan LoRA rank r = 8. Jumlah parameter terlatih adapter untuk matriks itu adalah …",
+      "options": [
+        "65.536",
+        "8",
+        "4.096",
+        "1.048.576",
+        "16.777.216"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Adapter terdiri dari matriks 4.096 × 8 dan 8 × 4.096: totalnya 8 × (4.096 + 4.096)."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Angka terbesar adalah parameter matriks penuh; adapter jauh lebih kecil."
+        },
+        {
+          "lens": "logika",
+          "text": "Parameter LoRA adalah r × (d + k), jauh di bawah d × k untuk rank kecil; di sini 256 kali lebih sedikit."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan hanya menghitung satu matriks; adapter punya dua matriks."
+        }
+      ],
+      "explain": "8 × 8.192 = 65.536 parameter terlatih. Jawaban A.",
+      "targetSec": 65,
+      "source": "Hu et al. 2022, LoRA: Low-Rank Adaptation of Large Language Models",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-037",
+      "subtest": "genai",
+      "topic": "hyperparameter-lora",
+      "stem": "Dalam konfigurasi LoRA, parameter r, lora_alpha, dan target_modules berturut-turut menentukan …",
+      "options": [
+        "Jumlah GPU, kecepatan jaringan, dan nama berkas",
+        "Rank adapter, skala kontribusi adapter, dan layer mana saja yang diberi adapter",
+        "Jumlah epoch, ukuran batch, dan learning rate",
+        "Panjang konteks, temperature, dan top-p",
+        "Ukuran kosakata, dimensi embedding, dan jumlah head"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ketiganya adalah kenop utama adapter pada dokumentasi PEFT."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Opsi epoch dan temperature adalah kenop pelatihan/decoding lain."
+        },
+        {
+          "lens": "logika",
+          "text": "Rank mengatur kapasitas adapter, alpha mengatur skala ΔW, target_modules memilih matriks yang diadaptasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Rank lebih besar tidak selalu lebih baik; ia menambah parameter dan risiko overfit."
+        }
+      ],
+      "explain": "r rank, alpha skala, target_modules layer sasaran. Jawaban B.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi Hugging Face PEFT",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-038",
+      "subtest": "genai",
+      "topic": "qlora",
+      "stem": "QLoRA memungkinkan fine-tuning model besar di GPU terbatas dengan cara …",
+      "options": [
+        "Menghapus separuh data latih",
+        "Menjalankan pelatihan hanya di CPU",
+        "Membekukan base model terkuantisasi 4-bit NF4 dan melatih adapter LoRA 16-bit di atasnya",
+        "Mengecilkan context window menjadi 128 token",
+        "Mengganti model dengan versi yang lebih kecil"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Base model dikompresi, yang dilatih hanya adapter kecilnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang mengubah data atau mengganti model; intinya kompresi base plus adapter."
+        },
+        {
+          "lens": "logika",
+          "text": "NF4, double quantization, dan paged optimizers membuat fine-tuning 65B muat di satu GPU 48GB pada paper aslinya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Gradien tetap mengalir lewat base terkuantisasi menuju adapter."
+        }
+      ],
+      "explain": "QLoRA: base 4-bit beku plus adapter LoRA. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dettmers et al. 2023, QLoRA: Efficient Finetuning of Quantized LLMs",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-039",
+      "subtest": "genai",
+      "topic": "sft-instruction-tuning",
+      "stem": "Tahap pertama pipeline InstructGPT, yaitu supervised fine-tuning (SFT), bertujuan …",
+      "options": [
+        "Mengumpulkan ranking jawaban dari penilai manusia",
+        "Menjalankan PPO dengan penalti KL",
+        "Mengkuantisasi model hasil akhir",
+        "Mengajari model mengikuti instruksi dari contoh demonstrasi jawaban yang ditulis manusia",
+        "Membangun indeks dokumen untuk RAG"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Urutannya: demonstrasi dulu, baru preferensi, baru optimasi RL."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ranking dan PPO adalah tahap kedua dan ketiga pipeline."
+        },
+        {
+          "lens": "logika",
+          "text": "SFT melatih model meniru jawaban demonstrasi yang membantu dan mengikuti instruksi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "SFT saja belum cukup menyelaraskan preferensi; itu peran tahap berikutnya."
+        }
+      ],
+      "explain": "SFT mengajari mengikuti instruksi dari demonstrasi manusia. Jawaban D.",
+      "targetSec": 55,
+      "source": "Ouyang et al. 2022, Training language models to follow instructions with human feedback",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-040",
+      "subtest": "genai",
+      "topic": "rlhf-pipeline",
+      "stem": "Urutan pipeline RLHF pada InstructGPT yang benar adalah …",
+      "options": [
+        "PPO dulu, lalu SFT, lalu reward model",
+        "Reward model, lalu pretraining, lalu tokenisasi",
+        "SFT, lalu kuantisasi, lalu RAG",
+        "Ranking manusia, lalu BPE, lalu PPO",
+        "SFT, lalu reward model dilatih dari ranking manusia, lalu PPO mengoptimalkan model dengan penalti KL terhadap model SFT"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tiga tahap: demonstrasi, model penilai, optimasi kebijakan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang urutan yang menaruh PPO sebelum ada model penilai."
+        },
+        {
+          "lens": "logika",
+          "text": "Penalti KL menjaga model hasil RL tidak menyimpang terlalu jauh dari model SFT."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Reward model menilai jawaban, bukan menghasilkan jawaban untuk pengguna."
+        }
+      ],
+      "explain": "SFT → reward model → PPO berpenalti KL. Jawaban E.",
+      "targetSec": 60,
+      "source": "Ouyang et al. 2022, Training language models to follow instructions with human feedback",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-041",
+      "subtest": "genai",
+      "topic": "reward-model-ranking",
+      "stem": "Reward model dalam RLHF dilatih terutama dari data berupa …",
+      "options": [
+        "Ranking manusia atas beberapa jawaban model untuk prompt yang sama, mana yang lebih disukai",
+        "Dokumen mentah dari internet",
+        "Kunci jawaban ujian pilihan ganda",
+        "Log kecepatan server",
+        "Terjemahan antar bahasa"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Manusia membandingkan jawaban, bukan menulis semua jawaban ideal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Data pretraining dan kunci ujian bukan bahan reward model."
+        },
+        {
+          "lens": "logika",
+          "text": "Dari pasangan jawaban yang diperingkat, reward model belajar memberi skor lebih tinggi ke jawaban yang disukai manusia."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kualitas ranking menentukan kualitas reward; penilai yang tidak konsisten melemahkan sinyal."
+        }
+      ],
+      "explain": "Reward model belajar dari ranking preferensi manusia. Jawaban A.",
+      "targetSec": 55,
+      "source": "Ouyang et al. 2022, Training language models to follow instructions with human feedback",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-042",
+      "subtest": "genai",
+      "topic": "dpo-vs-rlhf",
+      "stem": "Keunggulan utama DPO dibanding RLHF klasik adalah …",
+      "options": [
+        "Tidak membutuhkan data preferensi sama sekali",
+        "Mengoptimalkan model langsung dari pasangan jawaban chosen/rejected dengan loss klasifikasi, tanpa reward model eksplisit dan tanpa sampling PPO",
+        "Menghapus kebutuhan model referensi",
+        "Melatih model dari nol lebih cepat",
+        "Menjamin model tidak pernah berhalusinasi"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Judul papernya: model bahasa diam-diam adalah reward model."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "DPO tetap butuh data preferensi dan model referensi; buang opsi yang meniadakannya."
+        },
+        {
+          "lens": "logika",
+          "text": "DPO menurunkan tujuan RLHF menjadi loss sederhana pada pasangan preferensi, dengan beta mengontrol kekuatan penalti KL implisit."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lebih sederhana bukan berarti bebas risiko; kualitas data preferensi tetap menentukan."
+        }
+      ],
+      "explain": "DPO langsung dari pasangan preferensi tanpa reward model eksplisit. Jawaban B.",
+      "targetSec": 65,
+      "source": "Rafailov et al. 2023, Direct Preference Optimization",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-043",
+      "subtest": "genai",
+      "topic": "alignment-bukan-ukuran",
+      "stem": "Temuan InstructGPT yang menunjukkan alignment tidak sama dengan ukuran model adalah …",
+      "options": [
+        "Model 175B selalu lebih disukai daripada model kecil",
+        "Model kecil tidak bisa mengikuti instruksi",
+        "InstructGPT 1,3B lebih disukai penilai manusia daripada GPT-3 175B yang belum diselaraskan",
+        "Ukuran model tidak berpengaruh pada kemampuan apa pun",
+        "RLHF membuat model menjadi lebih besar"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model seratus kali lebih kecil bisa menang setelah diselaraskan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi mutlak bahwa yang terbesar selalu menang."
+        },
+        {
+          "lens": "logika",
+          "text": "Pretraining memberi kemampuan, alignment mengarahkan kemampuan itu mengikuti maksud pengguna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Temuan ini soal preferensi manusia, bukan semua metrik kemampuan."
+        }
+      ],
+      "explain": "InstructGPT 1,3B mengalahkan GPT-3 175B dalam preferensi manusia. Jawaban C.",
+      "targetSec": 55,
+      "source": "Ouyang et al. 2022, Training language models to follow instructions with human feedback",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-044",
+      "subtest": "genai",
+      "topic": "rag-pipeline",
+      "stem": "Urutan pipeline RAG yang benar untuk menjawab pertanyaan dari dokumen instansi adalah …",
+      "options": [
+        "Generate jawaban dulu, lalu cari dokumen pendukungnya",
+        "Dokumen dilatihkan ke bobot model setiap ada pertanyaan",
+        "Pertanyaan di-embed lalu langsung menjadi jawaban",
+        "Dokumen dipecah menjadi chunk, di-embed, diindeks; saat ada pertanyaan, chunk relevan diambil lalu diberikan ke model sebagai konteks untuk menjawab",
+        "Chunk disimpan tanpa indeks lalu dibaca semua setiap kali"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dua fase: pengindeksan dokumen dan pengambilan saat bertanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menjawab dulu baru mencari bukti adalah resep halusinasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Retriever mengambil potongan relevan dari indeks vektor, generator menyusun jawaban berpijak potongan itu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kualitas RAG sangat ditentukan kualitas chunking dan retrieval, bukan generator saja."
+        }
+      ],
+      "explain": "Chunk → embed → indeks → retrieve → generate. Jawaban D.",
+      "targetSec": 60,
+      "source": "Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-045",
+      "subtest": "genai",
+      "topic": "cosine-similarity-hitung",
+      "stem": "Embedding pertanyaan adalah vektor (1, 0) dan embedding sebuah dokumen adalah (1, 1). Cosine similarity keduanya kira-kira …",
+      "options": [
+        "0",
+        "0,5",
+        "1",
+        "1,414",
+        "Sekitar 0,707"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hasil kali titiknya 1; panjang vektornya 1 dan √2; jadi 1 ÷ √2 ≈ 0,707."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Cosine similarity berada antara −1 dan 1; buang opsi di atas satu."
+        },
+        {
+          "lens": "logika",
+          "text": "Cosine mengukur kesamaan arah vektor, bukan jarak mentah; makin dekat ke satu makin mirip secara semantik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan lupa membagi dengan panjang kedua vektor."
+        }
+      ],
+      "explain": "1 ÷ √2 ≈ 0,707. Jawaban E.",
+      "targetSec": 60,
+      "source": "Karpukhin et al. 2020, Dense Passage Retrieval",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-046",
+      "subtest": "genai",
+      "topic": "dense-vs-bm25",
+      "stem": "Perbedaan dense retrieval seperti DPR dibanding pencarian kata kunci BM25 adalah …",
+      "options": [
+        "Dense retrieval mencocokkan makna lewat embedding, sehingga bisa menemukan dokumen relevan walau kata-katanya berbeda dari pertanyaan",
+        "BM25 memahami sinonim lebih baik daripada embedding",
+        "Dense retrieval tidak membutuhkan indeks",
+        "BM25 memakai jaringan saraf dual-encoder",
+        "Keduanya selalu memberi hasil identik"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu mencocokkan kata persis, satu mencocokkan makna."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Dual-encoder adalah ciri DPR, bukan BM25."
+        },
+        {
+          "lens": "logika",
+          "text": "DPR meng-embed pertanyaan dan passage secara terpisah lalu membandingkan dot product-nya; BM25 menghitung kecocokan istilah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dense retrieval bisa meleset pada istilah persis seperti kode dan nomor; hibrida sering dipakai."
+        }
+      ],
+      "explain": "Dense retrieval mencocokkan makna, BM25 mencocokkan kata. Jawaban A.",
+      "targetSec": 60,
+      "source": "Karpukhin et al. 2020, Dense Passage Retrieval for Open-Domain QA",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-047",
+      "subtest": "genai",
+      "topic": "in-batch-negatives",
+      "stem": "Dalam pelatihan retriever DPR, in-batch negatives berarti …",
+      "options": [
+        "Dokumen negatif diambil dari batch lain di server berbeda",
+        "Passage jawaban milik pertanyaan lain dalam batch yang sama dipakai sebagai contoh negatif",
+        "Semua contoh negatif dihapus dari pelatihan",
+        "Batch dibuat tanpa label sama sekali",
+        "Negatif berarti gradien dibalik tandanya"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Negatifnya gratis: jawaban pertanyaan tetangga di batch yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang menghapus negatif; kontras justru inti pelatihannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Selain in-batch negatives, DPR memakai hard negative dari BM25 agar model belajar membedakan dokumen mirip tapi salah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Negatif yang terlalu mudah membuat retriever tidak belajar membedakan yang mirip."
+        }
+      ],
+      "explain": "Passage milik pertanyaan lain dalam batch jadi negatif. Jawaban B.",
+      "targetSec": 60,
+      "source": "Karpukhin et al. 2020, Dense Passage Retrieval for Open-Domain QA",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-048",
+      "subtest": "genai",
+      "topic": "chunking-dokumen",
+      "stem": "Pertimbangan utama saat menentukan ukuran chunk dokumen untuk RAG adalah …",
+      "options": [
+        "Chunk sebesar mungkin selalu terbaik",
+        "Chunk harus tepat satu kata",
+        "Chunk terlalu kecil kehilangan konteks, chunk terlalu besar mengencerkan relevansi dan memakan jatah konteks; perlu keseimbangan, sering dengan overlap",
+        "Ukuran chunk tidak berpengaruh pada jawaban",
+        "Chunk hanya boleh berisi judul dokumen"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada trade-off konteks utuh melawan ketepatan pengambilan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi ekstrem satu kata dan sebesar mungkin."
+        },
+        {
+          "lens": "logika",
+          "text": "Chunk yang pas memuat satu gagasan utuh; overlap menjaga kalimat di perbatasan tidak terpotong maknanya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ukuran chunk ideal bergantung jenis dokumen; uji dengan pertanyaan nyata."
+        }
+      ],
+      "explain": "Keseimbangan konteks dan relevansi, sering dengan overlap. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi OpenAI, tutorial embeddings untuk web QA",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-049",
+      "subtest": "genai",
+      "topic": "hallucination-grounding",
+      "stem": "Cara paling mendasar mengurangi halusinasi jawaban chatbot dokumen adalah …",
+      "options": [
+        "Menaikkan temperature agar jawaban lebih yakin",
+        "Memperpanjang jawaban agar terlihat meyakinkan",
+        "Menghapus semua dokumen sumber",
+        "Meminta model menjawab hanya berpijak pada dokumen terambil, menyertakan sitasi, dan mengaku tidak tahu bila dokumen tidak memuat jawabannya",
+        "Mengganti model setiap hari"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Grounding berarti jawaban terikat bukti yang bisa diperiksa."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Temperature tinggi dan jawaban panjang justru memperparah karangan."
+        },
+        {
+          "lens": "logika",
+          "text": "Instruksi berpijak dokumen plus sitasi membuat klaim dapat diverifikasi dan memberi jalan keluar saat bukti tidak ada."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Sitasi pun harus diperiksa; model bisa mengutip potongan yang tidak mendukung klaimnya."
+        }
+      ],
+      "explain": "Jawaban berpijak dokumen terambil dengan sitasi. Jawaban D.",
+      "targetSec": 60,
+      "source": "Lewis et al. 2020 (RAG); Princeton COS 597G",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-050",
+      "subtest": "genai",
+      "topic": "embedding-model-sama",
+      "stem": "Mengapa model embedding untuk pertanyaan dan untuk dokumen harus sama dalam pencarian semantik?",
+      "options": [
+        "Agar berkas indeks lebih kecil",
+        "Agar pertanyaan bisa dijawab tanpa model bahasa",
+        "Karena aturan lisensi mewajibkannya",
+        "Supaya tokenisasi menjadi lebih cepat",
+        "Karena vektor dari model berbeda hidup di ruang yang tidak sebanding, sehingga perbandingan kemiripannya tidak bermakna"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kemiripan hanya bermakna bila kedua vektor diukur dengan penggaris yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi lisensi dan kecepatan; ini soal geometri ruang vektor."
+        },
+        {
+          "lens": "logika",
+          "text": "Embedding query dan dokumen harus berasal dari model yang sama agar dot product atau cosine-nya dapat dibandingkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengganti model embedding berarti mengindeks ulang seluruh dokumen."
+        }
+      ],
+      "explain": "Ruang vektor harus sama agar kemiripan bermakna. Jawaban E.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi OpenAI, tutorial embeddings untuk web QA",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-051",
+      "subtest": "genai",
+      "topic": "mmlu-desain",
+      "stem": "MMLU sebagai benchmark LLM dirancang sebagai …",
+      "options": [
+        "Soal pilihan ganda empat opsi lintas 57 subjek, diuji zero/few-shot, dengan baseline acak 25%",
+        "Ujian esai terbuka dinilai manusia",
+        "Tes kecepatan mengetik model",
+        "Kumpulan percakapan layanan pelanggan",
+        "Ujian pemrograman dengan eksekusi kode"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat tiga ciri: banyak subjek, pilihan ganda, tanpa fine-tuning khusus."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi esai dan eksekusi kode; itu benchmark jenis lain."
+        },
+        {
+          "lens": "logika",
+          "text": "MMLU mengukur pengetahuan dan penalaran luas; GPT-3 awal mencapai 43,9% dan estimasi ahli sekitar 89,8%."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skor pilihan ganda tidak sama dengan kemampuan memakai pengetahuan di dunia nyata."
+        }
+      ],
+      "explain": "Pilihan ganda 57 subjek, baseline acak 25%. Jawaban A.",
+      "targetSec": 55,
+      "source": "Hendrycks et al. 2021, Measuring Massive Multitask Language Understanding",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-052",
+      "subtest": "genai",
+      "topic": "helm-multi-metrik",
+      "stem": "Gagasan utama HELM dalam evaluasi LLM adalah …",
+      "options": [
+        "Cukup satu angka akurasi untuk menilai model",
+        "Menilai model secara holistik lintas banyak skenario dan metrik seperti kalibrasi, robustness, bias, toksisitas, dan efisiensi, bukan akurasi saja",
+        "Merahasiakan seluruh soal evaluasi selamanya",
+        "Menilai model hanya dari ukuran parameternya",
+        "Mengganti evaluasi manusia dengan satu benchmark pilihan ganda"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya saja holistic: banyak sisi, bukan satu angka."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi satu angka; justru itu yang dikritik HELM."
+        },
+        {
+          "lens": "logika",
+          "text": "HELM menstandardisasi evaluasi puluhan model pada belasan skenario inti dan tujuh kelompok metrik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Model akurat tetapi bias atau boros bisa gagal untuk pemakaian nyata."
+        }
+      ],
+      "explain": "Evaluasi holistik multi-skenario dan multi-metrik. Jawaban B.",
+      "targetSec": 60,
+      "source": "Liang et al. 2023, Holistic Evaluation of Language Models (HELM)",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-053",
+      "subtest": "genai",
+      "topic": "tool-calling",
+      "stem": "Dalam function/tool calling, pembagian peran yang benar adalah …",
+      "options": [
+        "Model mengeksekusi sendiri kode di server pengguna",
+        "Pengguna menulis JSON mentah untuk setiap pertanyaan",
+        "Model mengembalikan usulan panggilan terstruktur berisi nama tool dan argumen sesuai skema, lalu aplikasi yang mengeksekusinya dan mengembalikan hasilnya ke model",
+        "Tool memilih model mana yang akan menjawab",
+        "Model mengakses basis data tanpa perantara aplikasi"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model mengusulkan, aplikasi yang menjalankan dan mengawasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi model mengeksekusi sendiri; itu melewati kontrol aplikasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Definisi tool memakai skema JSON; hasil eksekusi dikembalikan sebagai tool_result untuk disusun menjadi jawaban."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Argumen dari model tetap harus divalidasi aplikasi sebelum dieksekusi."
+        }
+      ],
+      "explain": "Model mengusulkan panggilan, aplikasi mengeksekusi. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Anthropic, Tool use",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-054",
+      "subtest": "genai",
+      "topic": "prompt-injection",
+      "stem": "Prompt injection adalah serangan di mana …",
+      "options": [
+        "Pengguna menyuntikkan virus ke GPU",
+        "Model menolak semua pertanyaan pengguna",
+        "Server kehabisan memori karena prompt panjang",
+        "Teks dari dokumen atau hasil tool yang tidak tepercaya menyisipkan instruksi agar model mengabaikan instruksi sistem dan melakukan hal lain",
+        "Tokenizer mengubah kata menjadi token"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Serangannya lewat teks yang dibaca model, bukan lewat jaringan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi virus dan memori; ini soal batas kepercayaan instruksi."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena model membaca instruksi dan data dalam aliran teks yang sama, konten tak tepercaya harus diperlakukan sebagai data, bukan perintah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "RAG dan tool use memperluas permukaan serangan ini karena model membaca teks luar."
+        }
+      ],
+      "explain": "Instruksi sisipan dari konten tak tepercaya. Jawaban D.",
+      "targetSec": 60,
+      "source": "Princeton COS 597G; Dokumentasi resmi Anthropic, Tool use",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-055",
+      "subtest": "genai",
+      "topic": "lost-in-the-middle",
+      "stem": "Temuan lost in the middle berimplikasi langsung pada RAG, yaitu …",
+      "options": [
+        "Semua dokumen harus digabung menjadi satu paragraf",
+        "Konteks panjang selalu membuat jawaban lebih baik",
+        "Urutan dokumen tidak pernah berpengaruh",
+        "Model hanya membaca dokumen terakhir",
+        "Dokumen relevan sebaiknya tidak terkubur di tengah konteks panjang karena model cenderung lebih memakai informasi di awal dan akhir"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kurva pemakaian konteks berbentuk U: awal dan akhir kuat, tengah lemah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi yang menyatakan urutan tidak berpengaruh."
+        },
+        {
+          "lens": "logika",
+          "text": "Menaruh chunk paling relevan di posisi menonjol dan membatasi jumlah chunk membantu jawaban berpijak bukti."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Context window besar bukan jaminan seluruh isinya dipakai merata."
+        }
+      ],
+      "explain": "Info di tengah konteks rawan terlewat. Jawaban E.",
+      "targetSec": 60,
+      "source": "Liu et al. 2023, Lost in the Middle: How Language Models Use Long Contexts",
+      "key": 4
+    },
+    {
+      "id": "ds-llm-056",
+      "subtest": "genai",
+      "topic": "peft-vs-full-finetuning",
+      "stem": "Dibanding full fine-tuning, pendekatan PEFT seperti LoRA umumnya …",
+      "options": [
+        "Melatih jauh lebih sedikit parameter, lebih hemat memori, dan adapter mudah diganti-ganti untuk banyak tugas",
+        "Selalu menghasilkan kualitas jauh lebih tinggi",
+        "Tidak membutuhkan data latih",
+        "Mengubah arsitektur model secara permanen",
+        "Hanya bisa dipakai untuk model gambar"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Yang dilatih hanya tambahan kecil; base model tetap beku."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Klaim selalu lebih baik terlalu mutlak; kualitasnya menyaingi, bukan pasti mengalahkan."
+        },
+        {
+          "lens": "logika",
+          "text": "Satu base model bisa melayani banyak adapter tugas, dan risiko merusak pengetahuan awal lebih kecil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "PEFT tetap butuh data latih berkualitas; hemat parameter bukan hemat data."
+        }
+      ],
+      "explain": "Parameter terlatih sedikit, hemat memori, adapter fleksibel. Jawaban A.",
+      "targetSec": 55,
+      "source": "Hu et al. 2022 (LoRA); Dokumentasi resmi Hugging Face PEFT",
+      "key": 0
+    },
+    {
+      "id": "ds-llm-057",
+      "subtest": "genai",
+      "topic": "dataset-preferensi",
+      "stem": "Format data yang dibutuhkan pelatihan DPO adalah …",
+      "options": [
+        "Dokumen mentah tanpa label",
+        "Pasangan untuk prompt yang sama: jawaban chosen yang disukai dan jawaban rejected yang tidak disukai",
+        "Soal pilihan ganda dengan kunci jawaban",
+        "Log token dari server produksi",
+        "Gambar beserta keterangan teks"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "DPO belajar dari perbandingan dua jawaban untuk prompt yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi data mentah; tanpa pasangan preferensi tidak ada sinyal DPO."
+        },
+        {
+          "lens": "logika",
+          "text": "Dokumentasi TRL memakai format prompt, chosen, rejected untuk trainer DPO."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pasangan yang bedanya hanya gaya permukaan memberi sinyal yang lemah."
+        }
+      ],
+      "explain": "Pasangan chosen dan rejected untuk prompt yang sama. Jawaban B.",
+      "targetSec": 55,
+      "source": "Rafailov et al. 2023 (DPO); Dokumentasi resmi Hugging Face TRL",
+      "key": 1
+    },
+    {
+      "id": "ds-llm-058",
+      "subtest": "genai",
+      "topic": "merge-lora",
+      "stem": "Setelah pelatihan LoRA selesai, adapter dapat digabungkan (merge) ke bobot base. Keuntungannya adalah …",
+      "options": [
+        "Model menjadi dua kali lebih besar",
+        "Model tidak lagi membutuhkan tokenizer",
+        "Inferensi berjalan seperti model biasa tanpa latensi tambahan dari adapter terpisah",
+        "Kualitas jawaban otomatis menjadi sempurna",
+        "Context window menjadi tak terbatas"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "ΔW ditambahkan permanen ke W sehingga tidak ada cabang tambahan saat inferensi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Merge tidak mengubah ukuran arsitektur maupun context window."
+        },
+        {
+          "lens": "logika",
+          "text": "Berbeda dengan adapter yang menempel sebagai modul ekstra, LoRA ter-merge tidak menambah langkah komputasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Setelah merge, mengganti tugas berarti memuat bobot hasil gabungan lain."
+        }
+      ],
+      "explain": "Merge menghilangkan latensi tambahan adapter. Jawaban C.",
+      "targetSec": 55,
+      "source": "Hu et al. 2022, LoRA: Low-Rank Adaptation of Large Language Models",
+      "key": 2
+    },
+    {
+      "id": "ds-llm-059",
+      "subtest": "genai",
+      "topic": "rag-update-indeks",
+      "stem": "Keunggulan arsitektur RAG untuk pengetahuan yang berubah adalah …",
+      "options": [
+        "Model otomatis tahu semua peristiwa terbaru",
+        "Dokumen lama tidak perlu dihapus",
+        "Indeks tidak pernah perlu dibangun ulang sebagian",
+        "Pengetahuan baru cukup dimasukkan dengan memperbarui indeks dokumen, tanpa melatih ulang model",
+        "Jawaban selalu bebas kesalahan"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Memori non-parametrik bisa diganti tanpa menyentuh bobot."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Model tidak otomatis tahu peristiwa terbaru; ia membaca dari indeks."
+        },
+        {
+          "lens": "logika",
+          "text": "Paper RAG memisahkan memori parametrik model dari indeks dense yang dapat diperbarui kapan saja."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dokumen usang yang tidak dibersihkan dari indeks tetap bisa terambil dan menyesatkan."
+        }
+      ],
+      "explain": "Perbarui indeks, tanpa melatih ulang model. Jawaban D.",
+      "targetSec": 55,
+      "source": "Lewis et al. 2020, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "key": 3
+    },
+    {
+      "id": "ds-llm-060",
+      "subtest": "genai",
+      "topic": "kontaminasi-evaluasi",
+      "stem": "Kontaminasi data evaluasi terjadi ketika …",
+      "options": [
+        "Server evaluasi kehabisan disk",
+        "Pengguna memberi prompt yang terlalu panjang",
+        "Model menjawab dalam bahasa yang salah",
+        "Dataset latih berisi duplikat internal saja",
+        "Soal benchmark ikut masuk ke data pelatihan sehingga skor model terlihat lebih tinggi dari kemampuan sebenarnya pada soal baru"
+      ],
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model seperti sudah melihat soal ujian sebelum ujian dimulai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang opsi teknis server dan bahasa; ini soal kebocoran soal uji."
+        },
+        {
+          "lens": "logika",
+          "text": "Evaluasi yang kredibel menjaga soal uji terpisah dari data latih dan memakai penilaian preferensi manusia sebagai pelengkap."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Skor benchmark tinggi tanpa audit kontaminasi patut dicurigai."
+        }
+      ],
+      "explain": "Soal uji bocor ke data latih menggelembungkan skor. Jawaban E.",
+      "targetSec": 60,
+      "source": "Liang et al. 2023 (HELM); Ouyang et al. 2022 (InstructGPT)",
+      "key": 4
+    }
+  ]
+}

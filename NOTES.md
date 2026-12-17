@@ -11,7 +11,7 @@
 - **Tema:** default ikut sistem (`prefers-color-scheme`), override manual via localStorage `ja-theme` (system/light/dark).
 
 ## Jalur Data Science (family `data`, 2026-12-17)
-- 5 paket original @60 soal (total 300): `ds-fondasi-python-statistika` (python/stats), `ds-ml-klasik-strategi` (ml/strategi), `ds-deep-learning-cv` (dl/cv), `ds-big-data-spark-cloud` (spark/cloud/sql), `ds-spesialisasi-causal-mlops` (causal/mlops/bi/health). Semua binary 5/0, kunci seimbang 12/12/12/12/12 per paket, soal hitung terverifikasi programatik.
+- 8 paket original @60 soal (total 480): `ds-fondasi-python-statistika` (python/stats), `ds-ml-klasik-strategi` (ml/strategi), `ds-deep-learning-cv` (dl/cv), `ds-big-data-spark-cloud` (spark/cloud/sql), `ds-spesialisasi-causal-mlops` (causal/mlops/bi/health), `ds-llm-genai` (llm/genai), `ds-ml-engineering` (pytorch/dataeng/mlops), `ds-eksperimentasi-analitik` (eksperimen/metrik). Tiga paket terakhir berbasis sumber primer terverifikasi (paper landmark, dokumentasi resmi, buku Kohavi dkk.) dengan atribusi `source` per soal. Semua binary 5/0, kunci seimbang 12/12/12/12/12 per paket, soal hitung terverifikasi programatik.
 - Sumber kebenaran: JSON di `public/packs/ds-*.json`; `scripts/bank_data_science.py` memuatnya kembali ke `assemble_packs.py` agar katalog tidak kehilangan paket saat regenerasi. Ubah soal = sunting JSON + naikkan `version` + validator skill + `npm run verify`.
 - Validator skill menerima family track terdaftar (cpns, bumn, toefl, toeic, programming, data). Label subtes jalur data hidup di `src/lib/tracks.ts`.
 

@@ -552,5 +552,51 @@
       "health"
     ],
     "note": "60 soal original spesialisasi data science: causal inference (24), MLOps (12), BI & visualisasi (12), dan ML healthcare (12)."
+  },
+  {
+    "id": "ds-llm-genai",
+    "name": "Data Science · LLM & Generative AI",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-llm-genai.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "llm",
+      "genai"
+    ],
+    "note": "60 soal original LLM & generative AI berbasis paper landmark dan dokumentasi resmi: transformer, pretraining & scaling, prompting & decoding, fine-tuning/RLHF/DPO, RAG & embedding, inferensi efisien, dan evaluasi."
+  },
+  {
+    "id": "ds-ml-engineering",
+    "name": "Data Science · ML Engineering & Data Engineering",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-ml-engineering.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "pytorch",
+      "dataeng",
+      "mlops"
+    ],
+    "note": "60 soal original ML engineering berbasis dokumentasi resmi dan paper ternama: PyTorch & training, data engineering (dbt, Airflow, Spark), dan MLOps/serving produksi."
+  },
+  {
+    "id": "ds-eksperimentasi-analitik",
+    "name": "Data Science · Eksperimentasi & Analitik Produk",
+    "family": "data",
+    "version": 1,
+    "updatedAt": "2026-12-17T00:00:00.000Z",
+    "file": "ds-eksperimentasi-analitik.json",
+    "count": 60,
+    "durationMin": 75,
+    "subtests": [
+      "eksperimen",
+      "metrik"
+    ],
+    "note": "60 soal original eksperimentasi dan analitik produk berbasis buku dan paper ternama: desain A/B testing, validitas & diagnosis, analisis statistik, dan metrik keputusan produk."
   }
 ]

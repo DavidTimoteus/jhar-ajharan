@@ -1,0 +1,2130 @@
+{
+  "id": "ds-eksperimentasi-analitik",
+  "name": "Data Science · Eksperimentasi & Analitik Produk",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original eksperimentasi dan analitik produk berbasis buku dan paper ternama: desain A/B testing, validitas & diagnosis, analisis statistik, dan metrik keputusan produk.",
+  "source": "Soal original disusun dari sumber primer terverifikasi: Trustworthy Online Controlled Experiments (Kohavi, Tang & Xu, Cambridge UP 2020), CUPED (Deng et al., WSDM 2013), sample ratio mismatch (Fabijan et al., KDD 2019), always-valid inference (Johari et al., Operations Research 2022), Benjamini-Hochberg (JRSS-B 1995), dokumentasi resmi statsmodels/SciPy/scikit-learn. Bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "eksperimen",
+        "name": "Eksperimentasi & A/B Testing",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 108
+      },
+      {
+        "id": "metrik",
+        "name": "Metrik & Analitik Produk",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 72
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-eks-001",
+      "subtest": "eksperimen",
+      "topic": "unit-randomisasi-user",
+      "stem": "Sebuah aplikasi layanan publik menguji tampilan beranda baru. Agar pengalaman tiap pengguna konsisten setiap kali membuka aplikasi, unit randomisasi yang paling tepat adalah ...",
+      "options": [
+        "Pengguna (user), sehingga satu orang selalu masuk kelompok yang sama",
+        "Sesi kunjungan, sehingga orang yang sama bisa berganti kelompok tiap membuka aplikasi",
+        "Halaman yang dibuka, sehingga tiap halaman diacak sendiri-sendiri",
+        "Jam kunjungan, sehingga kelompok berganti mengikuti waktu akses",
+        "Perangkat jaringan, sehingga kelompok mengikuti alamat IP yang berubah-ubah"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan siapa yang mengalami perlakuan berulang kali: orangnya, bukan kunjungannya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang membuat orang yang sama bisa melihat dua versi bergantian."
+        },
+        {
+          "lens": "logika",
+          "text": "Unit randomisasi menentukan siapa yang konsisten menerima perlakuan dan bagaimana varians dihitung. Untuk perubahan pengalaman pengguna, unitnya pengguna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengacak per sesi membuat satu orang tercampur di dua kelompok dan mengotori pengukuran."
+        }
+      ],
+      "explain": "Randomisasi per pengguna menjaga konsistensi pengalaman dan membuat analisis per pengguna sah. Randomisasi per sesi hanya cocok untuk perubahan yang tidak punya efek ingatan antar sesi. Jawaban A.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-002",
+      "subtest": "eksperimen",
+      "topic": "unit-randomisasi-session-masalah",
+      "stem": "Tim mengacak per sesi untuk menguji fitur yang efeknya menempel pada akun pengguna (misalnya lencana pencapaian). Masalah utama desain ini adalah ...",
+      "options": [
+        "Jumlah sesi selalu lebih sedikit daripada jumlah pengguna",
+        "Pengguna yang sama bisa menerima perlakuan dan kontrol bergantian sehingga efek tercampur",
+        "Sesi tidak bisa dicatat oleh sistem logging",
+        "Pengguna tidak akan pernah membuka aplikasi dua kali",
+        "Hasilnya otomatis menjadi signifikan secara statistik"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanya: apakah perlakuan menempel pada orang atau pada kunjungan sesaat?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan yang menyebut pencatatan dan signifikansi otomatis tidak masuk akal secara desain."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila perlakuan mengubah keadaan akun, sesi berikutnya dari orang yang sama sudah terkontaminasi walau masuk kelompok kontrol."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira unit randomisasi bebas dipilih tanpa memikirkan efek ingatan antar kunjungan."
+        }
+      ],
+      "explain": "Efek yang menempel pada akun membuat sesi-sesi satu pengguna tidak independen. Unit randomisasi harus sejajar dengan unit yang mengalami dan mengingat perlakuan, yaitu pengguna. Jawaban B.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-003",
+      "subtest": "eksperimen",
+      "topic": "konsistensi-assignment-hashing",
+      "stem": "Platform eksperimen besar memakai hashing ID pengguna untuk menentukan kelompok. Tujuan utama cara ini adalah ...",
+      "options": [
+        "Agar pengguna tidak bisa menebak kelompoknya dari nama fitur",
+        "Agar semua pengguna pasti masuk kelompok perlakuan",
+        "Assignment konsisten dan dapat direproduksi tanpa menyimpan tabel pemetaan raksasa",
+        "Agar hasil eksperimen selalu positif",
+        "Agar server tidak perlu mencatat data apa pun"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya: orang yang sama harus selalu jatuh ke kelompok yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menjanjikan hasil positif atau tanpa pencatatan, itu bukan fungsi hashing."
+        },
+        {
+          "lens": "logika",
+          "text": "Hash ID yang stabil membuat assignment deterministik: ID sama, hasil hash sama, kelompok sama, di server mana pun."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira hashing adalah soal keamanan atau menyembunyikan fitur dari pengguna."
+        }
+      ],
+      "explain": "Hashing ID memberi assignment yang konsisten, cepat, dan terdistribusi merata tanpa tabel lookup. Inilah pola infrastruktur eksperimen skala besar seperti di Google. Jawaban C.",
+      "targetSec": 55,
+      "source": "Tang et al. 2010, Overlapping Experiment Infrastructure (KDD)"
+    },
+    {
+      "id": "ds-eks-004",
+      "subtest": "eksperimen",
+      "topic": "oec-definisi",
+      "stem": "Dalam kerangka Kohavi dkk., OEC (Overall Evaluation Criterion) adalah ...",
+      "options": [
+        "Rata-rata semua metrik yang tersedia di dashboard",
+        "Metrik yang dipilih sesudah melihat hasil agar terlihat paling bagus",
+        "Jumlah total pengguna yang ikut eksperimen",
+        "Metrik keputusan tunggal yang disepakati sebelum eksperimen untuk menilai sukses atau gagal",
+        "Nilai p terkecil dari semua metrik yang diuji"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "OEC dipilih sebelum tes jalan, bukan sesudah hasil keluar."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang memilih metrik setelah melihat hasil, itu cherry-picking."
+        },
+        {
+          "lens": "logika",
+          "text": "OEC adalah satu kriteria keputusan yang mencerminkan tujuan jangka panjang, ditetapkan di muka agar keputusan ship tidak digeser-geser."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengganti metrik keputusan di tengah jalan karena hasil metrik awal tidak menyenangkan."
+        }
+      ],
+      "explain": "OEC ditetapkan sebelum eksperimen sebagai metrik keputusan utama. Memilih metrik sesudah melihat hasil membuka peluang false positive dan keputusan yang bias. Jawaban D.",
+      "targetSec": 55,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-005",
+      "subtest": "eksperimen",
+      "topic": "oec-salah-arah",
+      "stem": "Di Bing, sebuah perubahan membuat jumlah kueri per pengguna naik dan sempat dianggap sukses, padahal ternyata hasil pencarian memburuk sehingga pengguna terpaksa mencari ulang. Pelajaran utamanya adalah ...",
+      "options": [
+        "Jumlah kueri selalu berbanding lurus dengan kepuasan pengguna",
+        "Eksperimen pencarian tidak perlu metrik keputusan",
+        "Kenaikan aktivitas apa pun pasti berarti produk membaik",
+        "Pengguna yang mencari ulang adalah pengguna paling puas",
+        "Metrik keputusan harus benar-benar mencerminkan nilai bagi pengguna, bukan sekadar aktivitas"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Aktivitas naik bisa berarti pengguna senang, bisa juga berarti pengguna kesulitan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menyamakan aktivitas dengan kepuasan secara membabi buta."
+        },
+        {
+          "lens": "logika",
+          "text": "Metrik yang mudah naik karena pengalaman memburuk adalah metrik keputusan yang salah arah; OEC harus selaras dengan nilai jangka panjang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Merayakan kenaikan metrik tanpa bertanya kenapa metrik itu naik."
+        }
+      ],
+      "explain": "Kasus klasik Kohavi dkk.: kueri per pengguna naik karena hasil buruk memaksa pencarian ulang. OEC yang baik tidak bisa naik justru ketika pengalaman pengguna memburuk. Jawaban E.",
+      "targetSec": 65,
+      "source": "Kohavi et al. 2012, Five Puzzling Outcomes Explained (KDD)"
+    },
+    {
+      "id": "ds-eks-006",
+      "subtest": "eksperimen",
+      "topic": "power-empat-besaran",
+      "stem": "Dalam power analysis uji dua kelompok, empat besaran yang saling mengunci adalah ...",
+      "options": [
+        "Effect size, ukuran sampel, alpha, dan power",
+        "Effect size, warna tombol, alpha, dan durasi iklan",
+        "Ukuran sampel, jumlah fitur, beta, dan churn",
+        "Alpha, beta, gamma, dan delta",
+        "Power, revenue, retensi, dan akuisisi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tiga besaran diketahui, satu bisa dihitung; itulah pola solve_power."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang mencampur metrik bisnis ke dalam rumus power."
+        },
+        {
+          "lens": "logika",
+          "text": "Power analysis menghubungkan effect size, n, alpha (peluang false positive), dan power (peluang mendeteksi efek nyata)."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menjalankan eksperimen tanpa menghitung power lalu heran hasilnya tidak signifikan."
+        }
+      ],
+      "explain": "Dokumentasi statsmodels menunjukkan solve_power: dari empat besaran effect size, n, alpha, dan power, tiga yang diketahui menentukan yang keempat. Jawaban A.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi statsmodels, power analysis"
+    },
+    {
+      "id": "ds-eks-007",
+      "subtest": "eksperimen",
+      "topic": "power-hitung-effect-size",
+      "stem": "Rata-rata waktu penyelesaian layanan kelompok perlakuan lebih cepat 4 menit dari kontrol, dengan simpangan baku gabungan 20 menit. Effect size Cohen d-nya adalah ...",
+      "options": [
+        "0,02",
+        "0,2",
+        "0,5",
+        "2,0",
+        "5,0"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cohen d = selisih rata-rata dibagi simpangan baku: 4 dibagi 20."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Hasil bagi bilangan kecil dengan bilangan besar pasti di bawah 1, buang yang di atas 1."
+        },
+        {
+          "lens": "logika",
+          "text": "Effect size menstandarkan selisih ke satuan simpangan baku agar bisa dibandingkan antar metrik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membalik pembagian menjadi simpangan baku dibagi selisih."
+        }
+      ],
+      "explain": "d = 4 ÷ 20 = 0,2. Menurut konvensi Cohen ini efek kecil, sehingga butuh sampel besar untuk mendeteksinya dengan power memadai. Jawaban B.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi statsmodels, power analysis"
+    },
+    {
+      "id": "ds-eks-008",
+      "subtest": "eksperimen",
+      "topic": "mde-definisi",
+      "stem": "MDE (minimum detectable effect) dalam perencanaan eksperimen berarti ...",
+      "options": [
+        "Efek terbesar yang pernah tercatat di eksperimen sebelumnya",
+        "Efek yang pasti akan terjadi bila fitur dirilis",
+        "Efek terkecil yang dirancang untuk bisa dideteksi eksperimen dengan power dan alpha yang dipilih",
+        "Selisih hasil yang membuat nilai p persis 0,5",
+        "Rata-rata efek semua eksperimen dalam satu kuartal"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "MDE adalah batas kepekaan alat ukur eksperimenmu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang memperlakukan MDE sebagai ramalan hasil."
+        },
+        {
+          "lens": "logika",
+          "text": "MDE ditentukan oleh n, varians, alpha, dan power; efek nyata di bawah MDE kemungkinan besar lolos tak terdeteksi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menganggap hasil tidak signifikan berarti efeknya nol, padahal efeknya mungkin di bawah MDE."
+        }
+      ],
+      "explain": "MDE adalah efek terkecil yang bisa dideteksi secara andal oleh desain eksperimen. Hasil tidak signifikan dengan MDE besar tidak membuktikan tidak ada efek. Jawaban C.",
+      "targetSec": 55,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-009",
+      "subtest": "eksperimen",
+      "topic": "mde-n-hubungan",
+      "stem": "Sebuah eksperimen diperbesar sampelnya menjadi 4 kali lipat, hal lain tetap. MDE-nya menjadi kira-kira ...",
+      "options": [
+        "Seperempat dari semula",
+        "Sama seperti semula",
+        "Dua kali semula",
+        "Setengah dari semula",
+        "Empat kali semula"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Galat baku menyusut sebanding akar n: akar 4 sama dengan 2."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "MDE bergerak berlawanan arah dengan n, buang pilihan yang naik atau tetap."
+        },
+        {
+          "lens": "logika",
+          "text": "SE sebanding 1 dibagi akar n, jadi n empat kali lipat membuat SE dan MDE menjadi setengahnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira MDE menyusut sebanding n, bukan akar n."
+        }
+      ],
+      "explain": "Karena galat baku sebanding 1/√n, memperbesar n 4 kali lipat memotong MDE menjadi setengah. Inilah sebabnya mengejar efek sangat kecil jadi sangat mahal. Jawaban D.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi statsmodels, power analysis"
+    },
+    {
+      "id": "ds-eks-010",
+      "subtest": "eksperimen",
+      "topic": "alokasi-tidak-seimbang",
+      "stem": "Eksperimen dialokasikan 90% kontrol dan 10% perlakuan untuk mengurangi risiko. Dibanding alokasi 50/50 dengan total sampel sama, akibatnya adalah ...",
+      "options": [
+        "Power naik karena kontrolnya lebih besar",
+        "Power tetap sama karena total sampel sama",
+        "Nilai p otomatis menjadi lebih kecil",
+        "Varians kedua kelompok menjadi nol",
+        "Power menurun karena kelompok kecil membatasi ketepatan estimasi selisih"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ketepatan selisih dibatasi kelompok yang paling kecil."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Total sama bukan berarti ketepatan sama; buang pilihan itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Varians selisih rata-rata adalah jumlah varians per kelompok dibagi n masing-masing; alokasi timpang memperbesar suku kelompok kecil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira memperbesar satu kelompok selalu membantu, padahal yang kecil yang jadi botol leher."
+        }
+      ],
+      "explain": "Alokasi 50/50 memaksimalkan power untuk total n tetap. Alokasi timpang boleh demi keamanan rilis, tapi harganya adalah power yang lebih rendah atau durasi lebih lama. Jawaban E.",
+      "targetSec": 65,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-011",
+      "subtest": "eksperimen",
+      "topic": "aa-test",
+      "stem": "Tujuan utama menjalankan A/A test (kedua kelompok menerima versi yang sama) adalah ...",
+      "options": [
+        "Memvalidasi platform: hasil signifikan seharusnya muncul sekitar alpha persen dari waktu",
+        "Membuktikan fitur baru lebih baik dari fitur lama",
+        "Menghemat sampel untuk eksperimen berikutnya",
+        "Melatih pengguna agar terbiasa dengan tampilan baru",
+        "Menguji apakah server kuat menampung trafik"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kedua kelompok identik, jadi perbedaan signifikan adalah alarm palsu yang terukur."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang membandingkan fitur, karena tidak ada fitur berbeda di uji dua kelompok identik."
+        },
+        {
+          "lens": "logika",
+          "text": "uji dua kelompok identik memeriksa assignment, logging, dan analisis: bila false positive jauh di atas alpha, platformnya yang bermasalah."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melewatkan uji dua kelompok identik lalu mempercayai semua hasil eksperimen begitu saja."
+        }
+      ],
+      "explain": "Pada A/A test tidak ada efek nyata, jadi proporsi hasil signifikan harus mendekati alpha. Penyimpangan besar menandakan bug platform, bukan temuan produk. Jawaban A.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-012",
+      "subtest": "eksperimen",
+      "topic": "peeking-false-positive",
+      "stem": "Seorang analis memeriksa nilai p setiap hari dan menghentikan eksperimen begitu p di bawah 0,05. Masalah statistiknya adalah ...",
+      "options": [
+        "Nilai p menjadi terlalu konservatif",
+        "Peluang false positive membengkak jauh di atas 5% karena pengujian berulang",
+        "Sampel menjadi terlalu besar untuk dianalisis",
+        "Efek nyata menjadi tidak mungkin terdeteksi",
+        "Kelompok kontrol berubah menjadi kelompok perlakuan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Setiap intipan adalah kesempatan baru bagi kebetulan untuk terlihat signifikan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang arahnya terbalik: peeking membuat terlalu mudah signifikan, bukan terlalu sulit."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai p klasik hanya valid pada ukuran sampel yang ditetapkan di muka; berhenti saat terlihat bagus menggelembungkan error tipe I."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira berhenti lebih awal saat signifikan adalah efisiensi, padahal itu bias seleksi waktu."
+        }
+      ],
+      "explain": "Johari dkk. menunjukkan monitoring terus-menerus dengan aturan berhenti naif membuat false positive jauh melebihi alpha nominal. Solusinya sequential testing yang always-valid atau durasi tetap. Jawaban B.",
+      "targetSec": 65,
+      "source": "Johari et al. 2022, Always Valid Inference (Operations Research)"
+    },
+    {
+      "id": "ds-eks-013",
+      "subtest": "eksperimen",
+      "topic": "sequential-always-valid",
+      "stem": "Always-valid inference dalam konteks A/B testing memungkinkan ...",
+      "options": [
+        "Menghentikan eksperimen kapan pun tanpa konsekuensi statistik apa pun",
+        "Menghapus kebutuhan ukuran sampel minimum",
+        "Memantau hasil terus-menerus sambil menjaga peluang false positive tetap terkendali",
+        "Membuat semua eksperimen pasti signifikan",
+        "Mengganti randomisasi dengan tebakan analis"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya: valid di setiap waktu pemantauan, bukan bebas aturan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menjanjikan signifikansi pasti."
+        },
+        {
+          "lens": "logika",
+          "text": "Metode sequential seperti always-valid p-value dan confidence sequence dirancang agar error tetap terkendali walau dilihat berkali-kali, dengan harga sampel sedikit lebih besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memakai nilai p biasa untuk keputusan berhenti sewaktu-waktu."
+        }
+      ],
+      "explain": "Always-valid inference memberi p-value dan interval yang sah pada waktu berhenti mana pun, menukar sedikit power demi kebebasan memantau terus-menerus. Jawaban C.",
+      "targetSec": 60,
+      "source": "Johari et al. 2022, Always Valid Inference (Operations Research)"
+    },
+    {
+      "id": "ds-eks-014",
+      "subtest": "eksperimen",
+      "topic": "cuped-kovariat",
+      "stem": "CUPED mengurangi varians metrik eksperimen dengan cara ...",
+      "options": [
+        "Membuang pengguna dengan nilai metrik ekstrem",
+        "Menambah jumlah kelompok perlakuan",
+        "Mengacak ulang pengguna di tengah eksperimen",
+        "Memakai data pra-eksperimen pengguna yang sama sebagai kovariat penyesuai",
+        "Memakai data sesudah perlakuan sebagai penyesuai"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kovariatnya berasal dari masa sebelum eksperimen dimulai."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang memakai data sesudah perlakuan, itu justru bias."
+        },
+        {
+          "lens": "logika",
+          "text": "CUPED menyesuaikan metrik dengan kovariat pra-eksperimen yang berkorelasi, sehingga sebagian varians antar pengguna terjelaskan dan sensitivitas naik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira CUPED adalah teknik membuang outlier."
+        }
+      ],
+      "explain": "Paper Deng dkk. menunjukkan penyesuaian kovariat pra-eksperimen memangkas varians secara besar di Bing tanpa mengubah estimasi efek, karena kovariatnya tidak terpengaruh perlakuan. Jawaban D.",
+      "targetSec": 60,
+      "source": "Deng et al. 2013, CUPED (WSDM)"
+    },
+    {
+      "id": "ds-eks-015",
+      "subtest": "eksperimen",
+      "topic": "cuped-reduksi-varians-hitung",
+      "stem": "Korelasi metrik pra-eksperimen dengan metrik selama eksperimen adalah 0,7. Dengan CUPED, varians yang tersisa kira-kira ...",
+      "options": [
+        "30% dari varians semula",
+        "70% dari varians semula",
+        "49% dari varians semula",
+        "93% dari varians semula",
+        "51% dari varians semula"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Varians sisa = 1 dikurangi kuadrat korelasi: 1 dikurangi 0,49."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kuadratkan dulu korelasinya sebelum mengurangkan dari 1."
+        },
+        {
+          "lens": "logika",
+          "text": "Reduksi varians CUPED sebanding kuadrat korelasi kovariat dengan metrik; korelasi 0,7 memangkas sekitar 49% varians."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengurangkan korelasi langsung tanpa menguadratkan."
+        }
+      ],
+      "explain": "1 − 0,7² = 1 − 0,49 = 0,51. Varians tersisa 51%, setara hampir menggandakan ukuran sampel efektif. Jawaban E.",
+      "targetSec": 65,
+      "source": "Deng et al. 2013, CUPED (WSDM)"
+    },
+    {
+      "id": "ds-eks-016",
+      "subtest": "eksperimen",
+      "topic": "cuped-kovariat-terpengaruh-treatment",
+      "stem": "Kenapa kovariat CUPED wajib berasal dari periode sebelum eksperimen, bukan selama eksperimen?",
+      "options": [
+        "Kovariat selama eksperimen bisa terpengaruh perlakuan sehingga penyesuaian membuang sebagian efek nyata",
+        "Data sebelum eksperimen selalu lebih bersih formatnya",
+        "Server hanya menyimpan data lama",
+        "Kovariat lama membuat nilai p selalu kecil",
+        "Aturan perusahaan melarang data baru"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Penyesuai tidak boleh ikut berubah karena perlakuan yang sedang diukur."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang alasan administratif; ini soal bias estimasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Menyesuaikan dengan variabel pasca-perlakuan menyerap efek perlakuan ke kovariat dan mengecilkan estimasi efek secara bias."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memakai metrik selama eksperimen sebagai kovariat karena korelasinya paling tinggi."
+        }
+      ],
+      "explain": "Kovariat pra-eksperimen tidak mungkin terpengaruh perlakuan, jadi penyesuaian hanya membuang varians, bukan efek. Kovariat pasca-perlakuan melanggar syarat ini. Jawaban A.",
+      "targetSec": 60,
+      "source": "Deng et al. 2013, CUPED (WSDM)"
+    },
+    {
+      "id": "ds-eks-017",
+      "subtest": "eksperimen",
+      "topic": "srm-deteksi-chi-square",
+      "stem": "Eksperimen dirancang 50/50 untuk 10.000 pengguna, tetapi tercatat 5.200 kontrol dan 4.800 perlakuan. Uji chi-square menghasilkan nilai sekitar 16. Kesimpulan yang tepat adalah ...",
+      "options": [
+        "Rasio ini wajar dan hasil boleh langsung dipakai untuk keputusan",
+        "Terjadi sample ratio mismatch yang harus diselidiki sebelum hasil dipercaya",
+        "Kelompok perlakuan pasti lebih baik karena lebih sedikit",
+        "Sampel harus ditambah sampai rasionya seimbang sendiri",
+        "Nilai chi-square 16 berarti efeknya besar"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Selisih 400 dari harapan 5.000/5.000 terlalu besar untuk kebetulan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang langsung memakai hasil tanpa memeriksa rasio."
+        },
+        {
+          "lens": "logika",
+          "text": "Chi-square 16 pada 1 derajat bebas memberi p di bawah 0,001, ambang alarm SRM menurut Fabijan dkk.; assignment atau logging kemungkinan bias."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menganggap selisih rasio kecil secara persen pasti tidak penting."
+        }
+      ],
+      "explain": "SRM menandakan bias seleksi dalam assignment atau pencatatan. Hasil eksperimen dengan SRM tidak boleh dipercaya sampai penyebabnya ditemukan. Jawaban B.",
+      "targetSec": 70,
+      "source": "Fabijan et al. 2019, Diagnosing Sample Ratio Mismatch (KDD)"
+    },
+    {
+      "id": "ds-eks-018",
+      "subtest": "eksperimen",
+      "topic": "srm-penyebab",
+      "stem": "Menurut taksonomi Fabijan dkk., penyebab sample ratio mismatch yang umum meliputi ...",
+      "options": [
+        "Pengguna terlalu menyukai fitur baru",
+        "Cuaca buruk selama eksperimen berjalan",
+        "Bug assignment, logging yang hilang di satu kelompok, redirect, dan filter bot yang tidak simetris",
+        "Metrik keputusan yang terlalu ambisius",
+        "Jumlah hari eksperimen yang ganjil"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "SRM adalah masalah pipa data dan assignment, bukan selera pengguna."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang penyebab yang tidak berhubungan dengan pencatatan atau pembagian kelompok."
+        },
+        {
+          "lens": "logika",
+          "text": "Taksonomi 25 penyebab SRM berkisar pada assignment, pengalihan halaman, logging, dan penyaringan trafik yang berbeda antar kelompok."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menyalahkan perilaku pengguna atas rasio yang timpang."
+        }
+      ],
+      "explain": "Fabijan dkk. memetakan penyebab SRM dari ribuan eksperimen: kebanyakan berasal dari implementasi dan instrumentasi, bukan perilaku pengguna. Jawaban C.",
+      "targetSec": 60,
+      "source": "Fabijan et al. 2019, Diagnosing Sample Ratio Mismatch (KDD)"
+    },
+    {
+      "id": "ds-eks-019",
+      "subtest": "eksperimen",
+      "topic": "srm-ambang-0001",
+      "stem": "Kenapa alarm SRM memakai ambang p di bawah 0,001, bukan 0,05 seperti uji biasa?",
+      "options": [
+        "Karena 0,001 adalah angka keberuntungan statistik",
+        "Karena chi-square tidak bisa menghasilkan p di bawah 0,05",
+        "Karena SRM hanya penting bila sangat langka",
+        "Karena pemeriksaan dilakukan di sangat banyak eksperimen, ambang longgar akan membanjiri tim dengan alarm palsu",
+        "Karena ambang 0,05 dilarang untuk data pengguna"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Banyak eksperimen diperiksa setiap hari; alarm palsu harus ditekan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang alasan mistis dan larangan yang tidak ada."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan ribuan eksperimen, ambang 0,05 menghasilkan sekitar 5% alarm palsu; ambang 0,001 menjaga alarm tetap berarti sambil menangkap bias nyata."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memakai ambang yang sama untuk semua jenis pemeriksaan tanpa memikirkan skala."
+        }
+      ],
+      "explain": "Fabijan dkk. merekomendasikan p di bawah 0,001 sebagai ambang SRM agar tingkat alarm palsu rendah pada skala platform besar. Jawaban D.",
+      "targetSec": 60,
+      "source": "Fabijan et al. 2019, Diagnosing Sample Ratio Mismatch (KDD)"
+    },
+    {
+      "id": "ds-eks-020",
+      "subtest": "eksperimen",
+      "topic": "novelty-effect",
+      "stem": "Fitur baru menunjukkan lonjakan klik besar di minggu pertama lalu meluruh ke tingkat biasa. Pola ini paling mungkin adalah ...",
+      "options": [
+        "Primacy effect: pengguna menolak perubahan",
+        "Sample ratio mismatch",
+        "Carryover effect dari eksperimen lain",
+        "Efek jangka panjang yang permanen",
+        "Novelty effect: pengguna mencoba karena baru, bukan karena lebih baik"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Lonjakan awal yang meluruh adalah ciri rasa penasaran sesaat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang arahnya menolak perubahan; di sini pengguna justru mencoba-coba."
+        },
+        {
+          "lens": "logika",
+          "text": "Novelty effect membuat efek awal melebih-lebihkan efek jangka panjang; durasi cukup dan analisis tren waktu membantu membedakannya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menghentikan eksperimen di minggu pertama dan merilis berdasarkan lonjakan awal."
+        }
+      ],
+      "explain": "Hohnhold dkk. dan Kohavi dkk. menekankan efek awal bisa menipu; keputusan rilis perlu menunggu perilaku stabil atau memakai desain post-period. Jawaban E.",
+      "targetSec": 60,
+      "source": "Hohnhold, O'Brien & Tang 2015 (KDD)"
+    },
+    {
+      "id": "ds-eks-021",
+      "subtest": "eksperimen",
+      "topic": "primacy-effect",
+      "stem": "Pengguna lama awalnya lebih lambat memakai tata letak baru karena kebiasaan lama, lalu membaik setelah terbiasa. Pola ini disebut ...",
+      "options": [
+        "Primacy effect: kebiasaan lama menekan hasil awal perlakuan",
+        "Novelty effect: rasa penasaran menaikkan hasil awal",
+        "Interference antar pengguna",
+        "False discovery rate",
+        "Regression to the mean murni"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Di sini hasil awal justru tertekan oleh kebiasaan, kebalikan novelty."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang novelty karena arah efek awalnya berlawanan."
+        },
+        {
+          "lens": "logika",
+          "text": "Primacy effect membuat perlakuan terlihat lebih buruk di awal; eksperimen terlalu pendek bisa membunuh perubahan yang sebenarnya baik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menilai perubahan antarmuka hanya dari hari-hari pertama."
+        }
+      ],
+      "explain": "Primacy effect adalah pasangan novelty effect: pembelajaran pengguna membuat efek berubah seiring waktu, jadi durasi dan tren efek harus diperiksa. Jawaban A.",
+      "targetSec": 60,
+      "source": "Hohnhold, O'Brien & Tang 2015 (KDD)"
+    },
+    {
+      "id": "ds-eks-022",
+      "subtest": "eksperimen",
+      "topic": "interference-sutva",
+      "stem": "Di jejaring sosial, pengguna kontrol tetap melihat konten dari teman yang masuk kelompok perlakuan. Asumsi yang dilanggar adalah ...",
+      "options": [
+        "Asumsi normalitas distribusi metrik",
+        "SUTVA: hasil satu unit tidak boleh dipengaruhi perlakuan unit lain",
+        "Asumsi varians kedua kelompok sama",
+        "Asumsi sampel cukup besar",
+        "Asumsi metrik berdistribusi Poisson"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perlakuan bocor ke kontrol lewat hubungan antar pengguna."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang asumsi distribusi; masalahnya adalah tumpahan perlakuan antar unit."
+        },
+        {
+          "lens": "logika",
+          "text": "Interference atau spillover melanggar SUTVA sehingga selisih kelompok tidak lagi mengukur efek perlakuan murni."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengacak per pengguna di produk yang sangat jejaring tanpa memikirkan tumpahan."
+        }
+      ],
+      "explain": "Ugander dkk. memformalkan interference di graf sosial; solusinya antara lain cluster randomization agar tumpahan terjadi di dalam cluster yang sama. Jawaban B.",
+      "targetSec": 65,
+      "source": "Ugander et al. 2013, Graph Cluster Randomization (KDD)"
+    },
+    {
+      "id": "ds-eks-023",
+      "subtest": "eksperimen",
+      "topic": "cluster-randomization-marketplace",
+      "stem": "Di marketplace dua sisi, mengacak per pengguna membuat penjual dan pembeli dari kelompok berbeda saling bertransaksi dan mengaburkan efek. Desain yang dipakai Airbnb untuk mengurangi bias ini adalah ...",
+      "options": [
+        "Mengacak per transaksi agar lebih granular",
+        "Menghapus separuh pengguna dari analisis",
+        "Cluster randomization: mengacak kelompok wilayah atau komunitas sebagai satu unit",
+        "Menjalankan eksperimen hanya satu hari",
+        "Memakai metrik yang berbeda untuk tiap kelompok"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Unit acak diperbesar agar interaksi pasar terjadi di dalam unit yang sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang memperkecil unit acak, itu memperparah tumpahan."
+        },
+        {
+          "lens": "logika",
+          "text": "Holtz dkk. menunjukkan bias interference di marketplace bisa mencapai 20% lebih dari estimasi efek; cluster randomization menekannya dengan harga varians lebih besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengabaikan interference karena sampelnya besar."
+        }
+      ],
+      "explain": "Cluster randomization menukar ketepatan statistik dengan validitas: tumpahan antar kelompok berkurang karena pasar lokal menerima perlakuan yang sama. Jawaban C.",
+      "targetSec": 65,
+      "source": "Holtz et al. 2025, Marketplace Interference (Management Science)"
+    },
+    {
+      "id": "ds-eks-024",
+      "subtest": "eksperimen",
+      "topic": "overlapping-layer-domain",
+      "stem": "Infrastruktur layer dan domain dari Google memungkinkan banyak eksperimen berjalan bersamaan karena ...",
+      "options": [
+        "Semua eksperimen memakai pengguna yang persis sama",
+        "Hanya satu eksperimen boleh berjalan dalam satu waktu",
+        "Pengguna dibagi permanen ke satu tim produk",
+        "Eksperimen di layer berbeda memakai pengacakan ortogonal sehingga tidak saling mengacaukan",
+        "Hasil eksperimen digabung menjadi satu metrik"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya ortogonal: acakan satu layer tidak berkorelasi dengan layer lain."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang membatasi satu eksperimen, justru kebalikan tujuannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Tang dkk. membagi trafik ke layer-layer dengan pengacakan independen; eksperimen yang berpotensi berinteraksi ditaruh di layer yang sama."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menjalankan semua eksperimen pada pembagian trafik yang sama tanpa struktur."
+        }
+      ],
+      "explain": "Arsitektur layer/domain membuat ribuan eksperimen bisa tumpang tindih secara aman, dengan interaksi yang dikelola secara eksplisit. Jawaban D.",
+      "targetSec": 60,
+      "source": "Tang et al. 2010, Overlapping Experiment Infrastructure (KDD)"
+    },
+    {
+      "id": "ds-eks-025",
+      "subtest": "eksperimen",
+      "topic": "interaction-effect",
+      "stem": "Dua eksperimen berjalan bersamaan dan efek gabungannya tidak sama dengan jumlah efek masing-masing. Fenomena ini disebut ...",
+      "options": [
+        "Sample ratio mismatch",
+        "Novelty effect",
+        "Peeking problem",
+        "Guardrail breach",
+        "Interaction effect antar perlakuan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Efek satu perubahan bergantung pada ada tidaknya perubahan lain."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang istilah diagnosis data; ini soal efek yang tidak aditif."
+        },
+        {
+          "lens": "logika",
+          "text": "Interaksi membuat hasil eksperimen bersamaan tidak bisa dijumlahkan begitu saja; layer yang sama atau analisis interaksi diperlukan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengasumsikan semua efek selalu aditif."
+        }
+      ],
+      "explain": "Konsensus summit eksperimen menempatkan interaksi antar eksperimen sebagai tantangan skala; infrastruktur layer membantu mengelolanya. Jawaban E.",
+      "targetSec": 55,
+      "source": "Gupta, Kohavi, Tang, Xu et al. 2019, Top Challenges (SIGKDD Explorations)"
+    },
+    {
+      "id": "ds-eks-026",
+      "subtest": "eksperimen",
+      "topic": "multiple-testing-bonferroni",
+      "stem": "Analis menguji 20 metrik sekunder masing-masing pada alpha 0,05 tanpa koreksi. Peluang minimal satu false positive kira-kira ...",
+      "options": [
+        "64%",
+        "5%",
+        "20%",
+        "40%",
+        "95%"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Peluang bersih semua = 0,95 pangkat 20, lalu kurangkan dari 1."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Peluangnya jauh di atas 5% karena ada 20 kesempatan salah."
+        },
+        {
+          "lens": "logika",
+          "text": "1 − 0,95²⁰ ≈ 0,64. Tanpa koreksi, menguji banyak metrik hampir menjamin ada yang terlihat signifikan karena kebetulan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melaporkan metrik sekunder yang signifikan tanpa menyebut berapa banyak yang diuji."
+        }
+      ],
+      "explain": "Inilah masalah multiple testing yang dijawab koreksi Bonferroni (alpha dibagi jumlah tes) atau pengendalian FDR ala Benjamini–Hochberg. Jawaban A.",
+      "targetSec": 70,
+      "source": "Benjamini & Hochberg 1995 (JRSS-B)"
+    },
+    {
+      "id": "ds-eks-027",
+      "subtest": "eksperimen",
+      "topic": "fdr-benjamini-hochberg",
+      "stem": "Dibanding Bonferroni, prosedur Benjamini–Hochberg mengendalikan ...",
+      "options": [
+        "Peluang satu pun false positive secara mutlak",
+        "False discovery rate: proporsi temuan signifikan yang sebenarnya palsu",
+        "Ukuran sampel minimum eksperimen",
+        "Varians metrik pra-eksperimen",
+        "Rasio sampel antar kelompok"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "FDR mengendalikan proporsi kesalahan di antara temuan, bukan peluang satu kesalahan pun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang definisi family-wise error rate, itu wilayah Bonferroni."
+        },
+        {
+          "lens": "logika",
+          "text": "BH mengurutkan nilai p dan menerima temuan sampai batas bertingkat, memberi power lebih besar daripada Bonferroni dengan jaminan FDR."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira semua koreksi multiple testing itu sama konservatifnya."
+        }
+      ],
+      "explain": "Benjamini dan Hochberg 1995 memperkenalkan pengendalian FDR yang kini standar untuk pengujian banyak hipotesis sekaligus. Jawaban B.",
+      "targetSec": 60,
+      "source": "Benjamini & Hochberg 1995 (JRSS-B)"
+    },
+    {
+      "id": "ds-eks-028",
+      "subtest": "eksperimen",
+      "topic": "guardrail-metric",
+      "stem": "Sebuah fitur menaikkan konversi tetapi membuat waktu muat halaman dan keluhan pengguna memburuk melewati batas yang disepakati. Dalam kerangka eksperimen, metrik waktu muat dan keluhan itu berperan sebagai ...",
+      "options": [
+        "OEC utama pengganti konversi",
+        "Metrik sekunder untuk dilaporkan bila bagus saja",
+        "Guardrail metrics: metrik yang tidak boleh memburuk melewati ambang walau metrik utama naik",
+        "Kovariat CUPED",
+        "Unit randomisasi cadangan"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Guardrail adalah pagar pengaman keputusan rilis."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menjadikannya metrik utama; perannya membatasi, bukan menentukan sukses."
+        },
+        {
+          "lens": "logika",
+          "text": "Guardrail metrics menjaga agar kemenangan metrik utama tidak dibayar kerusakan di sisi lain seperti performa, kepercayaan, atau pendapatan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Merilis hanya karena metrik utama naik tanpa memeriksa pagar pengaman."
+        }
+      ],
+      "explain": "Kohavi dkk. menekankan OEC didampingi guardrail; pelanggaran guardrail adalah alasan menahan rilis meski OEC membaik. Jawaban C.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-029",
+      "subtest": "eksperimen",
+      "topic": "ramp-up",
+      "stem": "Praktik ramp-up dalam peluncuran fitur berarti ...",
+      "options": [
+        "Merilis ke semua pengguna sekaligus di jam sibuk",
+        "Mengacak ulang pengguna setiap hari",
+        "Menambah fitur baru setiap minggu tanpa pengukuran",
+        "Menaikkan porsi pengguna perlakuan bertahap sambil memantau metrik dan insiden",
+        "Mengganti metrik keputusan di tengah jalan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bertahap dan terpantau adalah inti ramp-up."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang rilis sekaligus; ramp-up justru lawannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Ramp-up membatasi paparan risiko: mulai kecil, periksa guardrail dan SRM, lalu naikkan porsi bila aman."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menganggap ramp-up hanya soal teknis server, bukan validitas data."
+        }
+      ],
+      "explain": "Kohavi dkk. merekomendasikan ramp-up untuk menangkap bug dan efek buruk sebelum menjangkau semua pengguna. Jawaban D.",
+      "targetSec": 55,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-030",
+      "subtest": "eksperimen",
+      "topic": "long-term-post-period",
+      "stem": "Untuk mengukur efek jangka panjang perubahan iklan, Google memakai desain post-period, yaitu ...",
+      "options": [
+        "Menghentikan eksperimen lebih awal dari rencana",
+        "Mengulang eksperimen yang sama tahun berikutnya",
+        "Membuang data minggu pertama eksperimen",
+        "Mengacak ulang pengguna setiap periode",
+        "Sesudah periode eksperimen, kedua kelompok diberi pengalaman sama lalu perbedaan perilaku sesudahnya diukur"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Efek yang tersisa sesudah perlakuan disamakan adalah efek belajar jangka panjang."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan membuang data; desain ini justru menambah periode pengukuran."
+        },
+        {
+          "lens": "logika",
+          "text": "Hohnhold dkk. menunjukkan pembelajaran pengguna membuat efek jangka pendek berbeda dari jangka panjang; post-period memisahkan keduanya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menganggap efek dua minggu pertama adalah efek selamanya."
+        }
+      ],
+      "explain": "Desain post-period mengukur perbedaan yang menetap setelah pengalaman disamakan, menangkap user learning seperti kebutaan iklan. Jawaban E.",
+      "targetSec": 65,
+      "source": "Hohnhold, O'Brien & Tang 2015 (KDD)"
+    },
+    {
+      "id": "ds-eks-031",
+      "subtest": "eksperimen",
+      "topic": "segmentasi-simpson-eksperimen",
+      "stem": "Per segmen perangkat, kontrol menang di mobile (90% lawan 80%) dan desktop (20% lawan 10%), tetapi total perlakuan menang 73,6% lawan 26,4% karena komposisi segmen kedua kelompok sangat berbeda. Penjelasan yang tepat adalah ...",
+      "options": [
+        "Paradoks Simpson: bobot segmen yang berbeda membalik kesimpulan total",
+        "Perlakuan memang lebih baik di semua segmen",
+        "Angka total selalu lebih benar daripada angka segmen",
+        "Segmen mobile harus dibuang dari analisis",
+        "Ini bukti sample ratio mismatch pasti terjadi"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan komposisi: kelompok mana yang didominasi segmen berkonversi tinggi?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang kesimpulan bahwa total selalu benar; di sini total menipu karena bobot."
+        },
+        {
+          "lens": "logika",
+          "text": "Ketika komposisi segmen antar kelompok timpang, agregat bisa berlawanan arah dengan setiap segmen; periksa bobot dan penyebab ketimpangannya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melaporkan hanya angka total tanpa memeriksa segmen penting."
+        }
+      ],
+      "explain": "Paradoks Simpson dalam eksperimen menuntut pemeriksaan komposisi segmen dan kemungkinan bias assignment per segmen sebelum menyimpulkan. Jawaban A.",
+      "targetSec": 70,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-032",
+      "subtest": "eksperimen",
+      "topic": "bayesian-probability-best",
+      "stem": "Dalam A/B testing Bayesian, probability to be best menyatakan ...",
+      "options": [
+        "Peluang data ini muncul bila tidak ada efek sama sekali",
+        "Peluang posterior bahwa varian perlakuan lebih baik daripada kontrol berdasarkan data dan prior",
+        "Peluang eksperimen akan signifikan minggu depan",
+        "Proporsi pengguna yang menyukai fitur baru",
+        "Nilai p yang dibalik tandanya"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ini peluang tentang parameternya, bukan tentang datanya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang definisi nilai p; Bayesian menjawab pertanyaan yang berbeda."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan prior dan likelihood, posterior memberi peluang perlakuan unggul dan expected loss, konsep yang dipopulerkan praktik industri Bayesian."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menyamakan probability to be best dengan 1 dikurangi nilai p."
+        }
+      ],
+      "explain": "Pendekatan Bayesian melaporkan peluang varian terbaik dan kerugian yang diharapkan; ini konsep praktik industri, bukan hukum statistik yang menggantikan desain yang baik. Jawaban B.",
+      "targetSec": 60,
+      "source": "Kamalbasha & Eugster 2020, Bayesian A/B Testing (preprint arXiv, konsep)"
+    },
+    {
+      "id": "ds-eks-033",
+      "subtest": "eksperimen",
+      "topic": "triggered-analysis-dilusi",
+      "stem": "Hanya 10% pengguna yang benar-benar melihat fitur baru (triggered), dan pada mereka konversi naik 5% relatif. Efek keseluruhan pada semua pengguna kira-kira ...",
+      "options": [
+        "Naik 5% relatif",
+        "Naik 50% relatif",
+        "Naik 0,5% relatif",
+        "Turun 0,5% relatif",
+        "Tetap 0% karena mayoritas tidak melihat"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Efek keseluruhan = porsi terpicu dikali efek pada yang terpicu."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Efeknya terdilusi oleh 90% yang tidak terpapar; buang angka 5% utuh."
+        },
+        {
+          "lens": "logika",
+          "text": "0,10 × 5% = 0,5%. Analisis triggered memusatkan pada pengguna yang terpapar agar sinyal tidak terdilusi, dengan syarat pemicunya tidak bias."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menilai fitur hanya dari metrik semua pengguna lalu menyimpulkan tidak ada efek."
+        }
+      ],
+      "explain": "Triggered analysis menaikkan sensitivitas dengan menganalisis pengguna yang benar-benar terpapar, selama definisi trigger tidak dipengaruhi perlakuan secara bias. Jawaban C.",
+      "targetSec": 65,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-034",
+      "subtest": "eksperimen",
+      "topic": "twymans-law",
+      "stem": "Hasil eksperimen menunjukkan kenaikan metrik utama 40% dalam semalam, jauh di atas semua eksperimen sebelumnya. Sikap yang sesuai Twyman's law adalah ...",
+      "options": [
+        "Langsung rilis ke semua pengguna sebelum pesaing meniru",
+        "Mengumumkan kemenangan ke seluruh perusahaan",
+        "Menghentikan semua eksperimen lain",
+        "Curiga dulu: hasil yang terlalu mengejutkan kemungkinan besar disebabkan kesalahan data atau implementasi",
+        "Mengganti metrik utama agar kenaikannya terlihat lebih besar"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Semakin mengejutkan hasilnya, semakin besar peluang itu kesalahan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang reaksi merayakan; hukum ini justru menyuruh memeriksa."
+        },
+        {
+          "lens": "logika",
+          "text": "Twyman's law: angka yang terlihat menarik atau berbeda biasanya salah; periksa SRM, logging, dan segmentasi sebelum percaya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mempercayai hasil spektakuler tanpa audit data."
+        }
+      ],
+      "explain": "Kohavi dkk. menempatkan Twyman's law sebagai pengingat diagnosis: audit dulu, rayakan kemudian. Jawaban D.",
+      "targetSec": 55,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-035",
+      "subtest": "eksperimen",
+      "topic": "welch-vs-student",
+      "stem": "Membandingkan rata-rata dua kelompok dengan varians yang jelas berbeda dan ukuran sampel tidak sama, pilihan uji t yang lebih aman menurut dokumentasi SciPy adalah ...",
+      "options": [
+        "Uji t Student yang mengasumsikan varians sama",
+        "Uji chi-square untuk rata-rata",
+        "Korelasi Pearson antar kelompok",
+        "Uji normalitas Shapiro saja",
+        "Uji t Welch (equal_var=False) yang tidak mengasumsikan varians sama"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Varians berbeda adalah alasan keberadaan Welch."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang uji untuk data kategorik; ini soal rata-rata."
+        },
+        {
+          "lens": "logika",
+          "text": "Welch menyesuaikan derajat bebas untuk varians tak sama dan umumnya lebih kokoh daripada Student bila asumsi varians sama ragu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memakai Student secara default tanpa memeriksa varians."
+        }
+      ],
+      "explain": "Dokumentasi SciPy membedakan ttest_ind Student dan Welch; Welch adalah pilihan aman bawaan untuk dua sampel independen. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi SciPy, scipy.stats"
+    },
+    {
+      "id": "ds-eks-036",
+      "subtest": "eksperimen",
+      "topic": "ci-vs-pvalue-keputusan",
+      "stem": "Hasil eksperimen: efek +0,3% dengan interval kepercayaan 95% dari −0,1% sampai +0,7%, nilai p = 0,14. Keputusan yang paling dapat dipertahankan adalah ...",
+      "options": [
+        "Belum cukup bukti; data masih cocok dengan efek nol sampai positif moderat, pertimbangkan durasi atau biaya peluang",
+        "Fitur terbukti tidak berpengaruh sama sekali",
+        "Fitur terbukti menaikkan metrik 0,3% secara pasti",
+        "Nilai p 0,14 berarti peluang efek nol adalah 14%",
+        "Interval harus dibuang karena tidak signifikan"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Interval menunjukkan rentang efek yang cocok dengan data, bukan vonis nol."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang tafsir nilai p sebagai peluang hipotesis nol benar."
+        },
+        {
+          "lens": "logika",
+          "text": "CI memberi tahu besar efek yang masih masuk akal; keputusan ship menimbang rentang itu, biaya, dan risiko, bukan hanya lewat tidaknya ambang 0,05."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menyimpulkan tidak ada efek dari hasil tidak signifikan."
+        }
+      ],
+      "explain": "Kohavi dkk. dan literatur sequential menekankan keputusan berbasis interval dan konteks bisnis, bukan pemujaan ambang nilai p. Jawaban A.",
+      "targetSec": 65,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-037",
+      "subtest": "metrik",
+      "topic": "input-vs-output-metric",
+      "stem": "Dalam analitik produk, perbedaan input metric dan output metric adalah ...",
+      "options": [
+        "Input metric selalu lebih penting daripada output metric",
+        "Input metric adalah tuas yang bisa digerakkan tim, output metric adalah hasil akhir yang dipengaruhi banyak tuas",
+        "Output metric bisa diubah langsung dengan satu fitur",
+        "Input metric diukur sesudah output metric terjadi",
+        "Keduanya hanya berbeda nama, isinya sama"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tanya: mana yang bisa digerakkan langsung, mana yang merupakan hasil?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menyamakan keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Tim menggerakkan input seperti aktivasi dan frekuensi pakai; output seperti pendapatan dan retensi adalah hasil gabungan banyak input. Ini konsep praktik analitik, bukan temuan riset."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengejar output metric tanpa memetakan tuas inputnya."
+        }
+      ],
+      "explain": "Memisahkan input dan output membantu memilih eksperimen: uji tuas input, nilai dampaknya pada output dan guardrail. Jawaban B.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-038",
+      "subtest": "metrik",
+      "topic": "north-star-definisi",
+      "stem": "North Star Metric dalam praktik analitik produk paling tepat dipahami sebagai ...",
+      "options": [
+        "Metrik yang terbukti secara ilmiah paling benar untuk semua produk",
+        "Jumlah total unduhan aplikasi sejak diluncurkan",
+        "Satu metrik penuntun yang dianggap mewakili nilai inti yang diterima pengguna",
+        "Metrik dengan nilai terbesar di dashboard",
+        "Pengganti resmi OEC dalam literatur eksperimen"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ini konsep praktisi untuk fokus tim, bukan hukum ilmiah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang klaim terbukti ilmiah; sumber peta menandai konsep ini tanpa paper primer."
+        },
+        {
+          "lens": "logika",
+          "text": "North Star adalah konsep praktisi untuk menyelaraskan tim; padanan kredibelnya dalam literatur eksperimen adalah OEC dari Kohavi dkk."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengutip North Star seolah temuan riset peer-reviewed."
+        }
+      ],
+      "explain": "Pakai North Star sebagai alat fokus definisi, dan OEC terukur untuk keputusan eksperimen yang sesungguhnya. Jawaban C.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-039",
+      "subtest": "metrik",
+      "topic": "funnel-konversi-hitung",
+      "stem": "Funnel layanan digital: 10.000 pengunjung, 2.000 mulai formulir, 500 menyelesaikan formulir, 100 membayar. Konversi keseluruhan dari pengunjung sampai membayar adalah ...",
+      "options": [
+        "5%",
+        "10%",
+        "20%",
+        "1%",
+        "25%"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Konversi keseluruhan = tahap akhir dibagi tahap awal: 100 dibagi 10.000."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Jangan menjumlahkan konversi antar tahap."
+        },
+        {
+          "lens": "logika",
+          "text": "Konversi ujung ke ujung sama dengan hasil kali konversi tiap tahap."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengambil konversi tahap terakhir sebagai konversi keseluruhan."
+        }
+      ],
+      "explain": "Funnel dibaca dua cara: konversi tiap tahap untuk menemukan kebocoran, dan konversi ujung ke ujung untuk hasil akhir. Jawaban D.",
+      "targetSec": 60,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-040",
+      "subtest": "metrik",
+      "topic": "funnel-drop-terbesar",
+      "stem": "Dari funnel yang sama (10.000 → 2.000 → 500 → 100), tahap dengan kehilangan pengguna terbanyak secara jumlah adalah ...",
+      "options": [
+        "Mulai formulir ke selesai formulir, kehilangan 1.500 orang",
+        "Selesai formulir ke membayar, kehilangan 400 orang",
+        "Semua tahap kehilangan jumlah yang sama",
+        "Tidak ada kehilangan karena konversinya positif",
+        "Pengunjung ke mulai formulir, kehilangan 8.000 orang"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Hitung selisih mutlak tiap tahap, bukan hanya persennya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Persen dan jumlah mutlak bisa menunjuk tahap yang berbeda."
+        },
+        {
+          "lens": "logika",
+          "text": "Kehilangan mutlak terbesar ada di tahap pertama (8.000), walau persen konversi tahapnya mirip tahap lain; prioritas perbaikan menimbang keduanya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Hanya melihat persen konversi tanpa volume pengguna."
+        }
+      ],
+      "explain": "Analisis funnel yang baik memeriksa volume dan laju sekaligus sebelum menentukan tahap yang diperbaiki. Jawaban E.",
+      "targetSec": 60,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-041",
+      "subtest": "metrik",
+      "topic": "cohort-retention-hitung",
+      "stem": "Kohort 1.000 pengguna baru pada 1 Desember; 250 di antaranya masih aktif pada hari ke-7. Retensi hari ke-7 kohort ini adalah ...",
+      "options": [
+        "25%",
+        "2,5%",
+        "7%",
+        "75%",
+        "250%"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Retensi = yang masih aktif dibagi ukuran kohort awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Penyebutnya kohort awal, bukan pengguna aktif hari itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Kohort mengikat pengguna pada waktu mulai yang sama agar retensi bisa dibandingkan antar generasi pengguna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menghitung retensi dari total pengguna aktif yang campur banyak kohort."
+        }
+      ],
+      "explain": "Analisis kohort memisahkan perilaku generasi pengguna; retensi hari ke-7 sebesar 25% adalah definisi hitungan standar. Jawaban A.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-042",
+      "subtest": "metrik",
+      "topic": "retention-curve-bentuk",
+      "stem": "Kurva retensi kohort yang sehat untuk produk berlangganan umumnya berbentuk ...",
+      "options": [
+        "Naik terus tanpa batas",
+        "Turun curam di awal lalu melandai menuju dataran pengguna setia",
+        "Datar sempurna sejak hari pertama",
+        "Turun lurus sampai nol dalam seminggu untuk semua produk",
+        "Berbentuk acak tanpa pola yang bisa dibaca"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Sebagian pengguna pergi cepat; sisanya yang bertahan cenderung menetap."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang bentuk yang mustahil untuk kohort tertutup: retensi kohort tidak bisa naik melebihi awalnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Penurunan awal mencerminkan pengguna yang tidak cocok; dataran sesudahnya mencerminkan inti pengguna yang mendapat nilai."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menilai retensi hanya dari hari pertama."
+        }
+      ],
+      "explain": "Bentuk kurva retensi adalah alat diagnosis definisi: kemiringan awal dan tinggi dataran sama-sama penting. Jawaban B.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-043",
+      "subtest": "metrik",
+      "topic": "dau-mau-stickiness",
+      "stem": "Sebuah aplikasi punya DAU 300.000 dan MAU 1.000.000. Rasio stickiness DAU/MAU-nya adalah ...",
+      "options": [
+        "3%",
+        "33%",
+        "30%",
+        "70%",
+        "300%"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Stickiness = pengguna harian dibagi pengguna bulanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "DAU selalu lebih kecil atau sama dengan MAU, jadi hasilnya di bawah 100%."
+        },
+        {
+          "lens": "logika",
+          "text": "Rasio ini setara proporsi hari aktif rata-rata pengguna bulanan dalam sebulan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membalik pembagian menjadi MAU dibagi DAU."
+        }
+      ],
+      "explain": "Rasio DAU/MAU adalah definisi stickiness yang umum; tafsirnya harus disesuaikan dengan pola pakai alami produk. Jawaban C.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-044",
+      "subtest": "metrik",
+      "topic": "churn-hitung",
+      "stem": "Layanan berlangganan mulai bulan dengan 10.000 pelanggan dan kehilangan 400 pelanggan selama bulan itu. Churn rate bulanannya adalah ...",
+      "options": [
+        "0,4%",
+        "40%",
+        "96%",
+        "4%",
+        "400%"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Churn = pelanggan hilang dibagi pelanggan awal periode."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "96% adalah retensinya, bukan churn-nya."
+        },
+        {
+          "lens": "logika",
+          "text": "Churn dan retensi adalah dua sisi koin yang sama dalam satu periode."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menukar churn dengan retensi."
+        }
+      ],
+      "explain": "Churn dan retensi adalah dua sisi koin yang sama; definisi periode dan penyebut harus konsisten agar bisa dibandingkan. Jawaban D.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-045",
+      "subtest": "metrik",
+      "topic": "ltv-hitung",
+      "stem": "Pelanggan rata-rata membayar Rp50.000 per bulan, margin kotor 80%, dan bertahan rata-rata 20 bulan. LTV (nilai seumur pelanggan) kasarnya adalah ...",
+      "options": [
+        "Rp80.000",
+        "Rp400.000",
+        "Rp1.000.000",
+        "Rp8.000.000",
+        "Rp800.000"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "LTV = pendapatan bulanan × margin × umur pelanggan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Jangan lupa margin: yang dihitung nilai kotor, bukan omzet mentah."
+        },
+        {
+          "lens": "logika",
+          "text": "50.000 × 0,8 × 20 = 800.000. Ini hitungan kasar definisi; LTV serius memakai diskonto dan kurva retensi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengalikan omzet tanpa margin sehingga LTV terlihat lebih besar."
+        }
+      ],
+      "explain": "LTV sederhana adalah pendapatan per periode dikali margin dikali umur rata-rata pelanggan. Jawaban E.",
+      "targetSec": 60,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-046",
+      "subtest": "metrik",
+      "topic": "cac-ltv-ratio",
+      "stem": "Biaya akuisisi sebulan Rp500 juta menghasilkan 5.000 pelanggan baru, dan LTV per pelanggan Rp800.000. CAC dan rasio LTV/CAC adalah ...",
+      "options": [
+        "CAC Rp100.000 dan rasio LTV/CAC = 8",
+        "CAC Rp10.000 dan rasio 80",
+        "CAC Rp1.000.000 dan rasio 0,8",
+        "CAC Rp100.000 dan rasio 0,125",
+        "CAC Rp500.000 dan rasio 1,6"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "CAC = total biaya dibagi pelanggan baru; rasio = LTV dibagi CAC."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Periksa satuan: 500 juta dibagi 5 ribu adalah 100 ribu."
+        },
+        {
+          "lens": "logika",
+          "text": "CAC = 500.000.000 ÷ 5.000 = 100.000; LTV/CAC = 800.000 ÷ 100.000 = 8. Rasio ini definisi hitungan, ambang sehatnya bergantung konteks bisnis."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membalik rasio menjadi CAC dibagi LTV."
+        }
+      ],
+      "explain": "CAC dan LTV/CAC adalah hitungan definisi untuk menilai efisiensi akuisisi, bukan jaminan profitabilitas tanpa biaya lain. Jawaban A.",
+      "targetSec": 65,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-047",
+      "subtest": "metrik",
+      "topic": "metric-tradeoff-revenue",
+      "stem": "Per 1.000 pengunjung, konversi naik dari 20 menjadi 24 pembeli, tetapi nilai belanja rata-rata turun dari Rp100.000 menjadi Rp80.000. Pendapatan per 1.000 pengunjung ...",
+      "options": [
+        "Naik dari Rp2.000.000 menjadi Rp2.400.000",
+        "Turun dari Rp2.000.000 menjadi Rp1.920.000",
+        "Tetap Rp2.000.000",
+        "Naik menjadi Rp2.080.000",
+        "Turun menjadi Rp1.600.000"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalikan pembeli dengan nilai belanja di kedua keadaan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Konversi naik belum tentu pendapatan naik."
+        },
+        {
+          "lens": "logika",
+          "text": "Sebelum: 20 × 100.000 = 2.000.000. Sesudah: 24 × 80.000 = 1.920.000, turun 4%. Inilah alasan metrik keputusan harus menangkap hasil akhir, bukan satu tuas saja."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Merayakan kenaikan konversi tanpa memeriksa nilai transaksi."
+        }
+      ],
+      "explain": "Trade-off antar metrik adalah alasan OEC dan guardrail dipakai bersamaan dalam keputusan produk. Jawaban B.",
+      "targetSec": 65,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-048",
+      "subtest": "metrik",
+      "topic": "dashboard-anomali-cek-data",
+      "stem": "Dashboard menunjukkan konversi anjlok 30% dalam semalam tanpa rilis apa pun. Langkah pertama yang paling tepat adalah ...",
+      "options": [
+        "Langsung mengumumkan krisis produk ke semua tim",
+        "Menurunkan target kuartal agar terlihat tercapai",
+        "Periksa kesehatan data: logging, pipeline, dan perubahan instrumentasi sebelum menyimpulkan perilaku pengguna berubah",
+        "Menghapus data hari itu dari laporan",
+        "Menjalankan eksperimen baru untuk menutupi anomali"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Anomali mendadak tanpa sebab produk biasanya masalah pengukuran."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang reaksi yang mengutak-atik laporan atau target."
+        },
+        {
+          "lens": "logika",
+          "text": "Twyman's law berlaku juga di dashboard: perubahan mengejutkan kemungkinan besar kesalahan data; audit instrumentasi dulu."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menganggap setiap gerakan dashboard sebagai gerakan perilaku nyata."
+        }
+      ],
+      "explain": "Diagnosis anomali mulai dari pipa data dan definisi metrik, baru ke perilaku pengguna. Jawaban C.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-049",
+      "subtest": "metrik",
+      "topic": "atribusi-last-click",
+      "stem": "Model atribusi last-click memberikan seluruh kredit konversi kepada ...",
+      "options": [
+        "Sentuhan pertama yang memperkenalkan merek",
+        "Semua sentuhan secara merata",
+        "Sentuhan dengan biaya termahal",
+        "Sentuhan pemasaran terakhir sebelum konversi terjadi",
+        "Kanal yang paling sering muncul di laporan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Namanya harfiah: klik terakhir mengambil semua kredit."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang model lain: first-click, linear, dan berbasis biaya adalah model berbeda."
+        },
+        {
+          "lens": "logika",
+          "text": "Last-click sederhana tetapi bias ke kanal penutup seperti pencarian merek, dan mengecilkan peran kanal pembuka kesadaran. Ini definisi model, bukan kebenaran kausal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memperlakukan kredit atribusi sebagai bukti sebab-akibat."
+        }
+      ],
+      "explain": "Atribusi adalah aturan pembagian kredit; klaim kausal butuh eksperimen, bukan model atribusi. Jawaban D.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-050",
+      "subtest": "metrik",
+      "topic": "atribusi-eksperimen-kausal",
+      "stem": "Untuk membuktikan iklan benar-benar menyebabkan penjualan tambahan, bukti terkuat adalah ...",
+      "options": [
+        "Laporan atribusi last-click dari platform iklan",
+        "Kenaikan penjualan pada minggu iklan berjalan",
+        "Survei ingatan merek sesudah kampanye",
+        "Jumlah klik yang tercatat di dashboard",
+        "Eksperimen holdout: sebagian audiens sengaja tidak ditayangi iklan dan dibandingkan hasilnya"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kausalitas butuh kelompok pembanding yang tidak menerima perlakuan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang bukti korelasional: kenaikan bersamaan bukan sebab-akibat."
+        },
+        {
+          "lens": "logika",
+          "text": "Holdout randomization mengukur incrementalitas; atribusi dan tren waktu tidak bisa memisahkan efek iklan dari musim dan niat beli yang sudah ada."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menyamakan kredit atribusi dengan efek kausal."
+        }
+      ],
+      "explain": "Prinsip eksperimen terkontrol Kohavi dkk. berlaku penuh di pengukuran iklan: tanpa kontrol acak, klaim sebab-akibat lemah. Jawaban E.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-051",
+      "subtest": "metrik",
+      "topic": "oec-guardrail-keputusan",
+      "stem": "Eksperimen menaikkan OEC sebesar 1,2% (signifikan), tetapi guardrail keluhan pengguna memburuk 8% melewati ambang yang disepakati. Keputusan yang selaras kerangka Kohavi adalah ...",
+      "options": [
+        "Tahan rilis dan selidiki penyebab keluhan; kemenangan OEC tidak membatalkan pelanggaran guardrail",
+        "Rilis segera karena OEC adalah satu-satunya yang penting",
+        "Ganti guardrail dengan metrik lain yang terlihat bagus",
+        "Naikkan ambang guardrail sesudah melihat hasil",
+        "Ulangi eksperimen sampai guardrail terlihat bagus"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Guardrail yang dilanggar adalah rem keputusan, bukan hiasan laporan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menggeser aturan sesudah hasil keluar."
+        },
+        {
+          "lens": "logika",
+          "text": "Kerangka OEC plus guardrail dirancang agar keputusan tidak membeli satu metrik dengan kerusakan metrik lain; pelanggaran ambang memicu investigasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menggeser ambang atau mengganti metrik sesudah melihat hasil."
+        }
+      ],
+      "explain": "Keputusan ship yang disiplin menghormati pagar yang disepakati sebelum eksperimen berjalan. Jawaban A.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-052",
+      "subtest": "metrik",
+      "topic": "surrogate-index-konsep",
+      "stem": "Surrogate index dalam analitik produk adalah ...",
+      "options": [
+        "Metrik pengganti yang dipilih karena terlihat bagus",
+        "Metrik jangka pendek yang dipakai memprediksi hasil jangka panjang yang lambat teramati",
+        "Rata-rata semua metrik dashboard",
+        "Indeks harga saham perusahaan teknologi",
+        "Nama lain untuk nilai p"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya memprediksi hasil jangka panjang dari sinyal awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang asal memilih metrik bagus."
+        },
+        {
+          "lens": "logika",
+          "text": "Penelitian Netflix memakai perilaku awal untuk memperkirakan retensi jangka panjang; ini konsep yang masih berkembang, bukan hukum pasti."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memperlakukan surrogate seolah hasil jangka panjang itu sendiri."
+        }
+      ],
+      "explain": "Surrogate index menukar kecepatan keputusan dengan risiko prediksi; validasinya harus terus diperiksa terhadap hasil jangka panjang nyata. Jawaban B.",
+      "targetSec": 60,
+      "source": "Zhang et al. 2023, Surrogate Index at Netflix (preprint arXiv, konsep)"
+    },
+    {
+      "id": "ds-eks-053",
+      "subtest": "metrik",
+      "topic": "lead-day-bias",
+      "stem": "Di marketplace barang yang kedaluwarsa, diskon besar menaikkan pemesanan jangka pendek tetapi menurunkan hasil jangka panjang karena meminjam permintaan masa depan. Pola bias ini dikenal dari riset Airbnb sebagai ...",
+      "options": [
+        "Sample ratio mismatch",
+        "Novelty effect murni",
+        "Bias lead-day: hasil awal berlawanan arah dengan hasil akhir",
+        "False discovery rate",
+        "Interference jaringan sosial"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Permintaan ditarik maju, bukan diciptakan baru."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang istilah diagnosis data; ini soal horizon waktu hasil."
+        },
+        {
+          "lens": "logika",
+          "text": "Le dan Deng menunjukkan evaluasi jangka pendek di marketplace bisa menyesatkan karena pergeseran waktu pemesanan; horizon analisis harus cukup panjang."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menilai promosi hanya dari lonjakan hari-hari pertama."
+        }
+      ],
+      "explain": "Bias lead-day adalah contoh metrik jangka pendek yang berlawanan arah dengan nilai jangka panjang. Jawaban C.",
+      "targetSec": 60,
+      "source": "Le & Deng 2023, Removing A/B Test Bias in Marketplace (CIKM)"
+    },
+    {
+      "id": "ds-eks-054",
+      "subtest": "metrik",
+      "topic": "portofolio-eksperimen-konsep",
+      "stem": "Gagasan portofolio eksperimen dalam riset terbaru Netflix mempertanyakan kebiasaan ambang p 0,05 untuk semua tes karena ...",
+      "options": [
+        "Ambang 0,05 dilarang oleh hukum statistik",
+        "Semua eksperimen harus memakai ambang 0,5",
+        "Nilai p tidak pernah berguna dalam keputusan",
+        "Ambang optimal bergantung pada biaya, nilai keputusan, dan jumlah eksperimen yang dijalankan",
+        "Eksperimen kecil selalu lebih baik daripada eksperimen besar"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ini soal alokasi sumber daya dan nilai keputusan, bukan larangan angka."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang klaim mutlak; risetnya sendiri berstatus preprint konsep."
+        },
+        {
+          "lens": "logika",
+          "text": "Riset portofolio eksperimen memodelkan return program eksperimen secara keseluruhan; ambang dan ukuran tes optimal adalah soal ekonomi keputusan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Menerapkan satu ambang untuk semua keputusan tanpa memikirkan biaya salahnya."
+        }
+      ],
+      "explain": "Konsep ini masih berkembang; pelajaran amannya adalah menimbang biaya error tipe I dan II per konteks keputusan. Jawaban D.",
+      "targetSec": 60,
+      "source": "Sudijono et al. 2025, Optimizing Returns from Experimentation (preprint, konsep)"
+    },
+    {
+      "id": "ds-eks-055",
+      "subtest": "metrik",
+      "topic": "budaya-eksperimen-skala",
+      "stem": "Menurut Thomke, perusahaan seperti Booking.com menjalankan puluhan ribu eksperimen per tahun terutama karena ...",
+      "options": [
+        "Setiap eksperimennya pasti menghasilkan kenaikan pendapatan",
+        "Mereka tidak memakai metrik keputusan",
+        "Regulasi mewajibkan jumlah eksperimen minimum",
+        "Penggunanya tidak pernah menolak perubahan",
+        "Budaya dan infrastruktur yang membuat pengujian hipotesis murah, cepat, dan aman bagi banyak tim"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Skala lahir dari sistem dan budaya, bukan dari satu tes ajaib."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang jaminan hasil; kebanyakan eksperimen justru tidak menunjukkan efek."
+        },
+        {
+          "lens": "logika",
+          "text": "Experimentation Works menekankan kepemimpinan, infrastruktur, dan keberanian menerima hasil negatif sebagai mesin skala eksperimen."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengira menambah jumlah tes otomatis menambah nilai tanpa disiplin metrik."
+        }
+      ],
+      "explain": "Skala eksperimen yang sehat adalah gabungan budaya, platform, dan tata kelola metrik. Jawaban E.",
+      "targetSec": 60,
+      "source": "Thomke 2020, Experimentation Works (Harvard Business Review Press)"
+    },
+    {
+      "id": "ds-eks-056",
+      "subtest": "metrik",
+      "topic": "metrik-jangka-panjang-learning",
+      "stem": "Riset Google tentang iklan menunjukkan mengurangi beban iklan bisa terlihat buruk jangka pendek tetapi baik jangka panjang karena ...",
+      "options": [
+        "Pengguna belajar mengabaikan iklan (ads blindness) sehingga pengalaman dan kepercayaan membaik perlahan",
+        "Pengguna lupa cara memakai mesin pencari",
+        "Iklan yang lebih sedikit selalu menaikkan klik hari itu juga",
+        "Metrik jangka panjang tidak bisa diukur sama sekali",
+        "Kelompok kontrol berhenti memakai produk"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pembelajaran pengguna bekerja pelan dan tidak terlihat di jendela pendek."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang pilihan yang menyangkal pengukuran jangka panjang."
+        },
+        {
+          "lens": "logika",
+          "text": "Hohnhold dkk. menunjukkan user learning membuat evaluasi jangka pendek menyesatkan; desain post-period menangkap efek menetapnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengoptimalkan klik jangka pendek dengan mengorbankan kepercayaan."
+        }
+      ],
+      "explain": "Metrik jangka panjang butuh desain pengukuran yang sabar, bukan sekadar dashboard harian. Jawaban A.",
+      "targetSec": 60,
+      "source": "Hohnhold, O'Brien & Tang 2015 (KDD)"
+    },
+    {
+      "id": "ds-eks-057",
+      "subtest": "metrik",
+      "topic": "denominator-metrik",
+      "stem": "Metrik 'klik per sesi' naik, tetapi 'klik per pengguna' turun pada periode yang sama. Penjelasan yang masuk akal adalah ...",
+      "options": [
+        "Salah satu metrik pasti salah hitung",
+        "Jumlah sesi per pengguna berubah sehingga penyebut kedua metrik bergerak berbeda",
+        "Klik tidak bisa dihitung per pengguna",
+        "Sesi dan pengguna selalu berjumlah sama",
+        "Kenaikan satu metrik mewajibkan kenaikan metrik lain"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan penyebutnya: sesi dan pengguna adalah satuan berbeda."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang anggapan dua metrik berpenyebut beda harus searah."
+        },
+        {
+          "lens": "logika",
+          "text": "Bila pengguna membuka aplikasi lebih jarang tetapi lebih intens per sesi, kedua metrik bisa berlawanan arah; definisi penyebut menentukan cerita."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Membandingkan metrik berpenyebut berbeda seolah satuan yang sama."
+        }
+      ],
+      "explain": "Disiplin definisi metrik, termasuk penyebut dan unit analisis, adalah fondasi analitik yang jujur. Jawaban B.",
+      "targetSec": 60,
+      "source": "Kohavi, Tang & Xu 2020, Trustworthy Online Controlled Experiments"
+    },
+    {
+      "id": "ds-eks-058",
+      "subtest": "metrik",
+      "topic": "absolut-vs-relatif",
+      "stem": "Konversi naik dari 2,0% menjadi 2,2%. Pernyataan yang benar adalah ...",
+      "options": [
+        "Naik 0,2% relatif",
+        "Naik 2 poin persen",
+        "Naik 0,2 poin persen, setara kenaikan relatif 10%",
+        "Naik 20% relatif",
+        "Naik 0,02 poin persen"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Selisih persen disebut poin persen; relatifnya selisih dibagi nilai awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bedakan poin persen dari persen relatif."
+        },
+        {
+          "lens": "logika",
+          "text": "2,2 − 2,0 = 0,2 poin persen; 0,2 ÷ 2,0 = 10% relatif. Mencampur keduanya adalah sumber klaim yang menyesatkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melaporkan kenaikan relatif besar tanpa menyebut basisnya yang kecil."
+        }
+      ],
+      "explain": "Laporan eksperimen yang jujur menyebut perubahan absolut dan relatif sekaligus. Jawaban C.",
+      "targetSec": 60,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    },
+    {
+      "id": "ds-eks-059",
+      "subtest": "metrik",
+      "topic": "heterogenitas-efek-segmen",
+      "stem": "Efek rata-rata fitur baru nol, tetapi pengguna baru naik tajam dan pengguna lama turun tajam. Tindakan analisis yang tepat adalah ...",
+      "options": [
+        "Simpulkan fitur tidak berguna untuk siapa pun",
+        "Laporkan hanya segmen pengguna baru yang naik",
+        "Hapus pengguna lama dari data",
+        "Periksa heterogenitas efek per segmen yang ditetapkan masuk akal, dengan koreksi multiple testing",
+        "Naikkan alpha sampai rata-ratanya signifikan"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Rata-rata nol bisa menyembunyikan dua efek berlawanan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang cherry-picking segmen dan penghapusan data."
+        },
+        {
+          "lens": "logika",
+          "text": "Heterogenitas efek adalah tantangan yang diakui konsensus eksperimen; segmentasi harus direncanakan dan dikoreksi agar tidak jadi perburuan false positive."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengubur efek segmen di dalam rata-rata, atau sebaliknya memancing segmen sesudah melihat data."
+        }
+      ],
+      "explain": "Keputusan bisa berupa rilis terarah per segmen bila heterogenitasnya nyata dan terverifikasi. Jawaban D.",
+      "targetSec": 65,
+      "source": "Gupta, Kohavi, Tang, Xu et al. 2019, Top Challenges (SIGKDD Explorations)"
+    },
+    {
+      "id": "ds-eks-060",
+      "subtest": "metrik",
+      "topic": "vanity-vs-actionable-metric",
+      "stem": "Jumlah total unduhan aplikasi sejak diluncurkan selalu naik dan tidak pernah turun. Sebagai metrik keputusan mingguan, angka ini lemah karena ...",
+      "options": [
+        "Unduhan tidak bisa dihitung secara akurat",
+        "Angkanya terlalu besar untuk dashboard",
+        "Pengguna tidak peduli pada unduhan",
+        "Metrik kumulatif dilarang dalam analitik",
+        "Ia metrik vanity kumulatif: tidak bisa turun dan tidak menuntun tindakan perbaikan tertentu"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Metrik yang tidak mungkin turun tidak memberi sinyal peringatan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Buang alasan teknis; masalahnya daya guna untuk keputusan."
+        },
+        {
+          "lens": "logika",
+          "text": "Metrik actionable berubah mengikuti tindakan tim dan bisa memburuk sebagai alarm; total kumulatif hanya menyanjung. Ini pembedaan konsep praktik analitik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memajang angka kumulatif sebagai bukti kesehatan produk mingguan."
+        }
+      ],
+      "explain": "Pilih metrik laju per periode dan per kohort untuk keputusan; simpan angka kumulatif untuk konteks, bukan kemudi. Jawaban E.",
+      "targetSec": 55,
+      "source": "Konsep praktik analitik produk (definisi & hitungan, bukan klaim riset)"
+    }
+  ]
+}

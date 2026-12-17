@@ -1,0 +1,2137 @@
+{
+  "id": "ds-ml-engineering",
+  "name": "Data Science · ML Engineering & Data Engineering",
+  "family": "data",
+  "version": 1,
+  "updatedAt": "2026-12-17T00:00:00.000Z",
+  "note": "60 soal original ML engineering berbasis dokumentasi resmi dan paper ternama: PyTorch & training, data engineering (dbt, Airflow, Spark), dan MLOps/serving produksi.",
+  "source": "Soal original disusun dari sumber primer terverifikasi: dokumentasi resmi PyTorch, scikit-learn, Apache Spark, dbt, Apache Airflow, MLflow, Kubernetes, NVIDIA Triton; Rules of ML (Zinkevich, Google); Hidden Technical Debt in ML Systems (Sculley et al., NeurIPS 2015); Dive into Deep Learning. Bukan salinan soal ujian mana pun.",
+  "config": {
+    "durationMin": 75,
+    "subtests": [
+      {
+        "id": "pytorch",
+        "name": "PyTorch & Training",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 72
+      },
+      {
+        "id": "dataeng",
+        "name": "Data Engineering",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 54
+      },
+      {
+        "id": "mlops",
+        "name": "MLOps",
+        "scheme": "binary",
+        "perCorrect": 5,
+        "passMin": 54
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "ds-mle-001",
+      "subtest": "pytorch",
+      "topic": "autograd-reverse-mode",
+      "stem": "Di PyTorch, bagaimana autograd menghitung gradien loss terhadap semua parameter model?",
+      "options": [
+        "Dengan mencoba mengubah tiap parameter satu per satu dan mengukur perubahan loss",
+        "Dengan menelusuri graph komputasi dari loss mundur ke input memakai aturan rantai (chain rule)",
+        "Dengan menyelesaikan persamaan aljabar simbolik sebelum training dimulai",
+        "Dengan memperkirakan gradien dari selisih loss dua epoch berurutan",
+        "Dengan menyalin gradien dari layer terakhir ke semua layer sebelumnya"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ingat arahnya: mulai dari satu angka loss, mundur ke banyak parameter."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Cara coba-satu-satu akan sangat lambat untuk jutaan parameter; buang yang berbau tebakan numerik."
+        },
+        {
+          "lens": "logika",
+          "text": "Reverse-mode automatic differentiation menelusuri DAG operasi secara terbalik sambil mengalikan turunan lokal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan forward-mode yang cocok untuk input sedikit dan output banyak."
+        }
+      ],
+      "explain": "Autograd adalah reverse-mode automatic differentiation: operasi forward dicatat sebagai graph (DAG), lalu backward menelusurinya dari loss ke parameter dengan chain rule, sehingga semua gradien didapat dalam satu lintasan mundur. Jawaban B.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Autograd mechanics"
+    },
+    {
+      "id": "ds-mle-002",
+      "subtest": "pytorch",
+      "topic": "autograd-graph-dinamis",
+      "stem": "Kenapa di PyTorch kita bebas memakai if/else dan loop Python biasa di dalam forward model?",
+      "options": [
+        "Karena PyTorch mengompilasi seluruh model menjadi graph statis sebelum training",
+        "Karena kondisi Python diterjemahkan otomatis menjadi operasi tensor",
+        "Karena forward tidak pernah dijalankan saat training, hanya backward",
+        "Karena graph autograd dibangun ulang dari operasi yang benar-benar dieksekusi pada tiap iterasi",
+        "Karena semua cabang if selalu dieksekusi bersamaan lalu dipilih hasilnya"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya: define-by-run, graph mengikuti eksekusi nyata."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Graph statis yang dikompilasi di awal justru membatasi control flow bebas; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap iterasi, operasi yang dijalankan dicatat menjadi graph baru, jadi cabang yang tidak diambil tidak masuk graph."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kebebasan ini bukan berarti graph tidak ada; graph tetap ada, hanya umurnya satu iterasi."
+        }
+      ],
+      "explain": "PyTorch memakai define-by-run: graph autograd dibangun ulang setiap iterasi dari operasi yang benar-benar dieksekusi, sehingga control flow Python biasa sah dipakai di forward. Jawaban D.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Autograd mechanics"
+    },
+    {
+      "id": "ds-mle-003",
+      "subtest": "pytorch",
+      "topic": "saved-tensors-memori",
+      "stem": "Training model besar jauh lebih boros memori GPU daripada inference. Penyebab utamanya adalah...",
+      "options": [
+        "Bobot model digandakan untuk tiap sampel dalam batch",
+        "Optimizer menyimpan salinan dataset di GPU",
+        "Aktivasi antara (saved tensors) disimpan selama forward karena dibutuhkan saat backward",
+        "Loss dihitung dalam presisi ganda sehingga ukurannya berlipat",
+        "Gradien disimpan untuk seluruh epoch sebelum dipakai"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Pikirkan apa yang harus diingat forward agar backward bisa menghitung turunan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bobot tidak digandakan per sampel; yang membengkak mengikuti ukuran batch adalah aktivasi."
+        },
+        {
+          "lens": "logika",
+          "text": "Banyak operasi menyimpan tensor input/output-nya (saved tensors) sampai backward selesai, dan itu menumpuk per layer."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Borosnya bukan dari dataset atau loss, melainkan dari aktivasi yang ditahan."
+        }
+      ],
+      "explain": "Selama training, autograd menyimpan aktivasi antara (saved tensors) untuk kebutuhan backward. Makin besar batch dan model, makin besar tumpukan aktivasi ini; saat inference tidak ada yang perlu disimpan. Jawaban A.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Autograd mechanics & Performance Tuning Guide"
+    },
+    {
+      "id": "ds-mle-004",
+      "subtest": "pytorch",
+      "topic": "no-grad-inference",
+      "stem": "Saat mengevaluasi model (tanpa training), praktik yang dianjurkan dokumentasi PyTorch adalah...",
+      "options": [
+        "Memanggil model.eval() saja sudah cukup menghentikan pencatatan gradien",
+        "Menghapus optimizer sebelum evaluasi agar gradien tidak terbentuk",
+        "Menurunkan learning rate menjadi nol selama evaluasi",
+        "Membungkus evaluasi dengan torch.no_grad() atau inference_mode agar graph tidak dibangun",
+        "Mengosongkan cache GPU sebelum tiap batch evaluasi"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada dua hal terpisah: perilaku layer seperti dropout, dan pencatatan gradien."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "model.eval() mengatur dropout dan batch norm, tapi tidak menghentikan autograd; buang opsi yang mengklaim cukup."
+        },
+        {
+          "lens": "logika",
+          "text": "no_grad/inference_mode mematikan pencatatan graph sehingga evaluasi lebih hemat memori dan lebih cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Learning rate nol tidak menghentikan pembangunan graph; gradien tetap dihitung sia-sia."
+        }
+      ],
+      "explain": "model.eval() hanya mengubah perilaku layer seperti dropout dan batch norm. Untuk menghentikan pencatatan gradien gunakan torch.no_grad() atau inference_mode, sehingga graph tidak dibangun dan memori hemat. Jawaban D.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi PyTorch — Autograd mechanics & Performance Tuning Guide"
+    },
+    {
+      "id": "ds-mle-005",
+      "subtest": "pytorch",
+      "topic": "custom-dataset",
+      "stem": "Untuk membuat dataset kustom di PyTorch, tiga method yang wajib diimplementasikan pada subclass Dataset adalah...",
+      "options": [
+        "fit, predict, dan transform",
+        "__init__, __len__, dan __getitem__",
+        "forward, backward, dan step",
+        "load, shuffle, dan batch",
+        "__call__, __iter__, dan __next__ saja"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dataset menjawab dua pertanyaan: berapa banyak data, dan ambil data nomor sekian."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "fit/predict itu API scikit-learn, bukan Dataset PyTorch; buang."
+        },
+        {
+          "lens": "logika",
+          "text": "__len__ memberi jumlah sampel dan __getitem__ mengambil satu sampel berdasarkan indeks; DataLoader yang mengurus batch dan shuffle."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan iterator: Dataset gaya map-style diakses per indeks, bukan diiterasi sendiri."
+        }
+      ],
+      "explain": "Dataset map-style wajib punya __init__ (siapkan data), __len__ (jumlah sampel), dan __getitem__ (ambil satu sampel per indeks). Pengacakan dan pembentukan batch adalah tugas DataLoader. Jawaban B.",
+      "targetSec": 50,
+      "source": "Dokumentasi resmi PyTorch — Datasets & DataLoaders"
+    },
+    {
+      "id": "ds-mle-006",
+      "subtest": "pytorch",
+      "topic": "dataloader-workers",
+      "stem": "GPU sering menganggur menunggu data saat training gambar. Pengaturan DataLoader yang paling langsung membantu adalah...",
+      "options": [
+        "Menaikkan learning rate agar epoch lebih sedikit",
+        "Memperkecil ukuran model agar forward lebih cepat",
+        "Menaikkan num_workers agar loading dan augmentasi berjalan paralel di proses terpisah",
+        "Mematikan shuffle agar data dibaca berurutan dari disk",
+        "Menyimpan seluruh dataset di memori GPU sejak awal"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Masalahnya pasokan data, bukan kecepatan hitung GPU."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Learning rate dan ukuran model tidak memperbaiki antrean data; buang keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "num_workers menjalankan pengambilan dan augmentasi data di proses pekerja terpisah, sejajar dengan komputasi GPU."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mematikan shuffle merusak kualitas training dan tidak menyelesaikan bottleneck loading."
+        }
+      ],
+      "explain": "Bottleneck umum training adalah loading/augmentasi data di CPU. num_workers yang cukup membuat data disiapkan paralel di proses terpisah sehingga GPU tidak menunggu. Jawaban C.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi PyTorch — Performance Tuning Guide"
+    },
+    {
+      "id": "ds-mle-007",
+      "subtest": "pytorch",
+      "topic": "training-loop-urutan",
+      "stem": "Urutan langkah yang benar dalam satu iterasi training loop PyTorch adalah...",
+      "options": [
+        "backward, forward, hitung loss, zero_grad, step",
+        "step, zero_grad, forward, loss, backward",
+        "forward, step, loss, backward, zero_grad",
+        "zero_grad, step, backward, forward, loss",
+        "zero_grad, forward, hitung loss, backward, optimizer step"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Gradien lama harus dibersihkan sebelum gradien baru dihitung, dan bobot diubah paling akhir."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Step sebelum backward berarti mengubah bobot tanpa gradien baru; buang urutan seperti itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Alurnya: bersihkan gradien, prediksi, ukur kesalahan, hitung gradien, lalu perbarui bobot."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lupa zero_grad membuat gradien menumpuk antar-batch, kecuali memang sengaja akumulasi."
+        }
+      ],
+      "explain": "Urutan baku: optimizer.zero_grad() membersihkan gradien lama, forward menghasilkan prediksi, loss dihitung, loss.backward() mengisi gradien, lalu optimizer.step() memperbarui bobot. Jawaban E.",
+      "targetSec": 50,
+      "source": "Dokumentasi resmi PyTorch — Training with PyTorch"
+    },
+    {
+      "id": "ds-mle-008",
+      "subtest": "pytorch",
+      "topic": "amp-autocast",
+      "stem": "Pada Automatic Mixed Precision (AMP), apa yang dilakukan torch.autocast?",
+      "options": [
+        "Mengubah seluruh model dan data menjadi fp16 secara permanen",
+        "Menjalankan training dua kali, sekali fp16 dan sekali fp32, lalu merata-ratakan hasilnya",
+        "Mengganti optimizer dengan versi presisi campuran",
+        "Mengompres bobot model setelah training selesai agar file lebih kecil",
+        "Memilih dtype per operasi secara otomatis: operasi yang aman di fp16/bf16, yang sensitif tetap fp32"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Campuran berarti sebagian operasi presisi rendah, sebagian tetap penuh."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Autocast tidak mengubah bobot secara permanen; buang opsi permanen dan kompresi akhir."
+        },
+        {
+          "lens": "logika",
+          "text": "Operasi seperti matmul dan konvolusi aman di presisi rendah dan cepat, sedangkan operasi sensitif seperti softmax dan loss dijaga fp32."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Backward tidak boleh ditaruh di dalam blok autocast; cukup forward dan perhitungan loss."
+        }
+      ],
+      "explain": "autocast memilih dtype per operasi: matmul/konvolusi di fp16 atau bf16 yang cepat, operasi sensitif numerik tetap fp32. Bobot master tetap fp32 sehingga akurasi terjaga. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Automatic Mixed Precision recipe"
+    },
+    {
+      "id": "ds-mle-009",
+      "subtest": "pytorch",
+      "topic": "gradscaler",
+      "stem": "Untuk apa GradScaler dipakai bersama AMP fp16?",
+      "options": [
+        "Mengalikan loss dengan faktor skala besar agar gradien kecil tidak underflow menjadi nol di fp16, lalu membaginya kembali sebelum step",
+        "Mempercepat transfer data dari CPU ke GPU",
+        "Menormalisasi gradien agar norm-nya selalu satu",
+        "Menyimpan checkpoint gradien untuk resume training",
+        "Mengubah gradien menjadi bf16 agar hemat memori"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "fp16 punya rentang angka kecil; gradien mungil bisa hilang jadi nol."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Normalisasi norm itu tugas clipping, bukan scaler; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Loss diskalakan naik sebelum backward sehingga gradien ikut membesar dan tidak underflow; sebelum step, gradien di-unscale kembali."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Bila muncul inf atau NaN, scaler melewatkan step dan menurunkan skala secara adaptif."
+        }
+      ],
+      "explain": "GradScaler mengalikan loss dengan skala besar supaya gradien fp16 tidak underflow ke nol, lalu meng-unscale gradien sebelum optimizer step. Jika terdeteksi inf/NaN, step dilewati dan skala diturunkan. Jawaban A.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — Automatic Mixed Precision recipe"
+    },
+    {
+      "id": "ds-mle-010",
+      "subtest": "pytorch",
+      "topic": "gradient-accumulation-hitung",
+      "stem": "Memori GPU hanya muat batch 16, tetapi resep training meminta effective batch 64. Dengan gradient accumulation, berapa iterasi akumulasi yang dibutuhkan sebelum optimizer step?",
+      "options": [
+        "2 iterasi",
+        "8 iterasi",
+        "4 iterasi",
+        "16 iterasi",
+        "64 iterasi"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Effective batch sama dengan batch per iterasi dikali jumlah akumulasi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Hasil kali batch dan akumulasi harus mencapai 64; uji tiap pilihan dengan perkalian itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Akumulasi menjumlahkan gradien beberapa micro-batch sebelum satu kali step, meniru batch besar."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan lupa membagi loss dengan jumlah akumulasi agar skala gradien setara batch besar."
+        }
+      ],
+      "explain": "Effective batch = 16 × jumlah akumulasi. Agar mencapai 64 dibutuhkan 4 iterasi akumulasi sebelum optimizer step, dengan loss tiap micro-batch dibagi 4. Jawaban C.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi PyTorch — AMP examples (gradient accumulation)"
+    },
+    {
+      "id": "ds-mle-011",
+      "subtest": "pytorch",
+      "topic": "gradient-clipping-unscale",
+      "stem": "Saat memakai AMP dan gradient clipping, urutan yang benar menurut dokumentasi PyTorch adalah...",
+      "options": [
+        "Clip gradien dulu, baru unscale, lalu step",
+        "Step dulu, lalu clip gradien untuk iterasi berikutnya",
+        "Clip dan unscale boleh dalam urutan apa pun karena hasilnya sama",
+        "Panggil scaler.unscale_(optimizer) dulu, baru clip gradien, lalu scaler.step",
+        "Clipping tidak diperlukan bila sudah memakai GradScaler"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Clipping menilai norm gradien asli, bukan gradien yang sedang diskalakan naik."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Meng-clip gradien terskala akan memotong terlalu agresif; buang urutan clip-dulu."
+        },
+        {
+          "lens": "logika",
+          "text": "unscale_ mengembalikan gradien ke skala asli, sesudah itu clipping bermakna, lalu scaler.step memperbarui bobot."
+        },
+        {
+          "lens": "jebakan",
+          "text": "unscale_ hanya boleh dipanggil sekali per optimizer per step."
+        }
+      ],
+      "explain": "Gradien hasil AMP masih terskala naik. Dokumentasi mewajibkan scaler.unscale_(optimizer) sebelum clipping agar norm yang dinilai adalah norm asli, baru kemudian scaler.step. Jawaban D.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — AMP examples (gradient clipping)"
+    },
+    {
+      "id": "ds-mle-012",
+      "subtest": "pytorch",
+      "topic": "ddp-vs-dataparallel",
+      "stem": "Kenapa DistributedDataParallel (DDP) dianjurkan menggantikan DataParallel untuk training multi-GPU?",
+      "options": [
+        "Karena DDP hanya memakai satu GPU sehingga lebih hemat listrik",
+        "Karena DDP menjalankan satu proses per GPU dan menyinkronkan gradien dengan all-reduce, menghindari bottleneck satu proses DataParallel",
+        "Karena DataParallel tidak mendukung model dengan batch norm",
+        "Karena DDP otomatis memperbesar dataset dengan augmentasi",
+        "Karena DDP menghilangkan kebutuhan akan optimizer"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perbedaan intinya arsitektur proses: satu proses mengendalikan semua GPU, atau tiap GPU punya proses sendiri."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "DataParallel tetap mendukung batch norm; masalahnya performa dan ketidakseimbangan beban, bukan dukungan layer."
+        },
+        {
+          "lens": "logika",
+          "text": "DDP: satu proses per GPU, tiap proses memegang replika model, gradien dirata-ratakan lewat all-reduce yang efisien."
+        },
+        {
+          "lens": "jebakan",
+          "text": "DDP tidak mengubah data maupun optimizer; ia mengubah cara paralelisasi."
+        }
+      ],
+      "explain": "DataParallel memakai satu proses dengan banyak thread dan GPU utama menjadi bottleneck. DDP memakai satu proses per GPU dan menyinkronkan gradien via all-reduce, sehingga skalanya jauh lebih baik. Jawaban B.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — DistributedDataParallel"
+    },
+    {
+      "id": "ds-mle-013",
+      "subtest": "pytorch",
+      "topic": "distributed-sampler",
+      "stem": "Saat memakai DDP dengan 8 GPU, siapa yang memastikan tiap GPU menerima potongan data yang berbeda?",
+      "options": [
+        "DDP otomatis memotong input tensor ke semua GPU",
+        "Optimizer membagi batch ke proses-proses yang ada",
+        "DistributedSampler pada DataLoader yang membagi indeks dataset antar-proses",
+        "Backend NCCL yang mengacak urutan data",
+        "Tidak perlu dibagi; semua GPU boleh melatih data yang sama persis"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "DDP mengurus gradien, bukan pembagian data."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "DDP tidak memotong input; mengandalkan itu membuat semua GPU melihat data sama. Buang opsi tersebut."
+        },
+        {
+          "lens": "logika",
+          "text": "DistributedSampler memberi tiap proses subset indeks yang berbeda dan mengacaknya per epoch lewat set_epoch."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Melatih data identik di semua GPU membuang komputasi dan effective batch tidak bertambah."
+        }
+      ],
+      "explain": "DDP tidak memotong input. DistributedSampler-lah yang membagi indeks dataset ke tiap proses; jangan lupa memanggil set_epoch agar pengacakan berbeda tiap epoch. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — DistributedDataParallel"
+    },
+    {
+      "id": "ds-mle-014",
+      "subtest": "pytorch",
+      "topic": "nccl-batchnorm-broadcast",
+      "stem": "Pada DDP, buffer seperti running mean BatchNorm disinkronkan dari proses rank 0 ke proses lain sebelum forward. Tujuannya agar...",
+      "options": [
+        "Semua replika model memulai forward dengan statistik normalisasi yang sama",
+        "Gradien tidak perlu di-all-reduce lagi",
+        "Dataset terbagi rata antar-GPU",
+        "Learning rate sama di semua proses",
+        "Checkpoint hanya ditulis oleh satu proses"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Buffer bukan parameter; ia tidak ikut dirata-ratakan lewat gradien."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "All-reduce gradien tetap berjalan; broadcast buffer adalah mekanisme terpisah. Buang opsi yang meniadakannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Tanpa broadcast, tiap replika bisa punya running stats berbeda dan model berperilaku tidak konsisten antar-GPU."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pembagian dataset dan penulisan checkpoint adalah urusan sampler dan kode training, bukan broadcast buffer."
+        }
+      ],
+      "explain": "Buffer seperti running mean/var BatchNorm dibroadcast dari rank 0 sebelum forward supaya semua replika konsisten, karena buffer tidak disinkronkan lewat all-reduce gradien. Jawaban A.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — DistributedDataParallel"
+    },
+    {
+      "id": "ds-mle-015",
+      "subtest": "pytorch",
+      "topic": "torch-compile-graph-break",
+      "stem": "Apa itu graph break pada torch.compile dan dampaknya?",
+      "options": [
+        "Kerusakan file model yang membuat compile gagal total",
+        "Pemutusan koneksi antar-GPU saat training terdistribusi",
+        "Penghentian training karena loss menjadi NaN",
+        "Pembagian model menjadi dua graph untuk dua GPU",
+        "Titik di mana compiler menyerah menangkap sebagian kode sehingga bagian itu jalan sebagai Python biasa dan speedup berkurang"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Compiler ingin menangkap seluruh forward sebagai satu graph; ada kode yang tidak bisa ditangkap."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Graph break bukan error fatal; program tetap jalan. Buang opsi yang berbau kegagalan total."
+        },
+        {
+          "lens": "logika",
+          "text": "Operasi yang tidak didukung atau control flow yang bergantung data memecah graph; bagian di luar graph berjalan eager dan lebih lambat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Terlalu banyak graph break bisa menghapus keuntungan compile, jadi penempatan compile perlu dipilih."
+        }
+      ],
+      "explain": "Graph break terjadi saat torch.compile tidak bisa menangkap sebagian kode ke dalam graph; bagian itu dieksekusi eager seperti biasa. Program tetap benar, tetapi speedup menyusut. Jawaban E.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — torch.compile user guide"
+    },
+    {
+      "id": "ds-mle-016",
+      "subtest": "pytorch",
+      "topic": "reproducibility-seed",
+      "stem": "Agar hasil training PyTorch bisa direproduksi, seed apa saja yang perlu dikunci menurut dokumentasi resmi?",
+      "options": [
+        "Seed Python, NumPy, dan PyTorch (CPU dan CUDA), karena tiap library punya generator acak sendiri",
+        "Seed GPU saja karena semua komputasi terjadi di GPU",
+        "Tidak ada seed yang perlu dikunci bila memakai DataLoader",
+        "Seed tidak berpengaruh pada hasil akhir model",
+        "Cukup seed PyTorch saja, sumber acak lain mengikuti otomatis"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tiap library menarik angka acak dari generatornya masing-masing."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Mengunci satu library tidak mengunci library lain; buang opsi cukup-satu."
+        },
+        {
+          "lens": "logika",
+          "text": "Shuffle data, augmentasi, dan inisialisasi bobot bisa berasal dari Python, NumPy, atau PyTorch, jadi semuanya dikunci."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Worker DataLoader juga perlu seed turunan agar urutan data konsisten."
+        }
+      ],
+      "explain": "Dokumentasi reproducibility menganjurkan mengunci seed Python, NumPy, dan PyTorch termasuk CUDA, karena masing-masing punya generator acak sendiri yang memengaruhi data dan inisialisasi. Jawaban A.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Reproducibility"
+    },
+    {
+      "id": "ds-mle-017",
+      "subtest": "pytorch",
+      "topic": "deterministic-vs-cepat",
+      "stem": "Apa konsekuensi mengaktifkan algoritma deterministik penuh di PyTorch?",
+      "options": [
+        "Training selalu lebih cepat karena hasil mudah ditebak",
+        "Hasil dijamin identik lintas versi PyTorch, platform, dan CPU vs GPU",
+        "Model tidak lagi membutuhkan seed",
+        "Tidak ada konsekuensi apa pun",
+        "Hasil lebih konsisten antar-run pada setup yang sama, tetapi bisa lebih lambat dan tidak dijamin identik lintas rilis atau perangkat"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada harga kecepatan untuk kepastian hasil, dan jaminannya terbatas."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Dokumentasi secara eksplisit tidak menjamin hasil identik lintas rilis, platform, atau CPU-GPU; buang klaim jaminan penuh."
+        },
+        {
+          "lens": "logika",
+          "text": "Algoritma deterministik kadang memilih jalur komputasi yang lebih lambat, misalnya pada operasi atomik GPU."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Seed tetap diperlukan; deterministik dan seed adalah dua hal berbeda."
+        }
+      ],
+      "explain": "Mode deterministik membuat run berulang pada setup sama konsisten, dengan biaya performa, dan dokumentasi menegaskan tidak ada jaminan identik lintas versi PyTorch, platform, atau CPU vs GPU. Jawaban E.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — Reproducibility"
+    },
+    {
+      "id": "ds-mle-018",
+      "subtest": "pytorch",
+      "topic": "checkpoint-resume",
+      "stem": "Checkpoint untuk resume training yang benar harus menyimpan apa saja?",
+      "options": [
+        "Hanya bobot model, karena optimizer bisa dibuat ulang",
+        "Hanya bobot model dan nomor epoch",
+        "state_dict model, state_dict optimizer, dan bila memakai AMP juga state_dict GradScaler, plus posisi epoch",
+        "Seluruh dataset agar urutan data sama",
+        "Hanya gradien terakhir"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Optimizer seperti Adam menyimpan riwayat momentum yang ikut menentukan langkah berikutnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Memuat bobot saja membuat optimizer mulai dari nol dan lintasan training berubah; buang opsi bobot-saja."
+        },
+        {
+          "lens": "logika",
+          "text": "Resume yang setia membutuhkan state model, optimizer, scaler AMP, dan epoch agar training berlanjut seolah tidak putus."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dataset tidak perlu disimpan di checkpoint; cukup seed dan posisi epoch."
+        }
+      ],
+      "explain": "Checkpoint resume yang benar menyimpan state_dict model dan optimizer (momentum Adam ikut), state GradScaler bila memakai AMP, serta epoch. Bobot saja tidak cukup untuk melanjutkan training secara setia. Jawaban C.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi PyTorch — AMP recipe & Performance Tuning Guide"
+    },
+    {
+      "id": "ds-mle-019",
+      "subtest": "pytorch",
+      "topic": "lr-warmup-hitung",
+      "stem": "Scheduler linear warmup menaikkan learning rate dari 0 ke 0,1 selama 1.000 step pertama. Berapa learning rate pada step ke-500?",
+      "options": [
+        "0,1",
+        "0,01",
+        "0,5",
+        "0,05",
+        "0,001"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Warmup linear berarti learning rate sebanding dengan fraksi step yang sudah dilewati."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pada step ke-500 dari 1.000, fraksinya setengah; buang nilai yang bukan setengah dari 0,1."
+        },
+        {
+          "lens": "logika",
+          "text": "Learning rate sama dengan target dikali step dibagi total warmup."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Jangan tertukar dengan decay: di fase warmup learning rate justru naik."
+        }
+      ],
+      "explain": "Warmup linear: lr = 0,1 × 500/1.000 = 0,05. Warmup membantu training stabil di awal ketika bobot masih acak dan gradien besar. Jawaban D.",
+      "targetSec": 50,
+      "source": "Dive into Deep Learning — optimasi (Zhang et al.)"
+    },
+    {
+      "id": "ds-mle-020",
+      "subtest": "pytorch",
+      "topic": "dataloader-langkah-epoch",
+      "stem": "Dataset berisi 50.000 sampel, batch size 128, drop_last dimatikan. Berapa batch dalam satu epoch?",
+      "options": [
+        "390 batch",
+        "400 batch",
+        "512 batch",
+        "391 batch",
+        "128 batch"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bagi jumlah sampel dengan batch size, lalu pikirkan sisa sampelnya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "50.000 dibagi 128 sama dengan 390 sisa 80; sisa itu tetap menjadi batch terakhir karena drop_last mati."
+        },
+        {
+          "lens": "logika",
+          "text": "Jumlah batch adalah pembulatan ke atas dari hasil bagi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Bila drop_last menyala, jawabannya 390; perhatikan syarat di soal."
+        }
+      ],
+      "explain": "50.000 ÷ 128 = 390 batch penuh sisa 80 sampel. Dengan drop_last mati, sisa itu membentuk satu batch tambahan, jadi total 391 batch per epoch. Jawaban D.",
+      "targetSec": 50,
+      "source": "Dokumentasi resmi PyTorch — Datasets & DataLoaders"
+    },
+    {
+      "id": "ds-mle-021",
+      "subtest": "pytorch",
+      "topic": "amp-memori-bobot",
+      "stem": "Model 100 juta parameter disimpan fp32. Berapa memori bobotnya saja, dan berapa bila salinan fp16 dibuat?",
+      "options": [
+        "100 MB dan 50 MB",
+        "800 MB dan 400 MB",
+        "400 MB dan 200 MB",
+        "400 MB dan 100 MB",
+        "1.600 MB dan 800 MB"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu parameter fp32 memakai 4 byte, fp16 memakai 2 byte."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kalikan 100 juta dengan 4 byte lalu ubah ke MB; buang hasil yang tidak cocok."
+        },
+        {
+          "lens": "logika",
+          "text": "Memori bobot sama dengan jumlah parameter dikali byte per parameter."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ingat ini baru bobot; training masih menambah gradien dan state optimizer."
+        }
+      ],
+      "explain": "100 juta × 4 byte = 400 MB untuk fp32, dan 100 juta × 2 byte = 200 MB untuk fp16. Inilah salah satu sumber hemat memori presisi campuran. Jawaban C.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi PyTorch — Automatic Mixed Precision recipe"
+    },
+    {
+      "id": "ds-mle-022",
+      "subtest": "pytorch",
+      "topic": "adam-memori-training",
+      "stem": "Model 100 juta parameter dilatih fp32 dengan Adam. Perkiraan memori untuk bobot, gradien, dan dua state Adam (m dan v) adalah...",
+      "options": [
+        "400 MB",
+        "1.600 MB",
+        "800 MB",
+        "1.200 MB",
+        "3.200 MB"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ada empat salinan seukuran model: bobot, gradien, momentum pertama, momentum kedua."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Satu salinan fp32 adalah 400 MB; buang total yang bukan kelipatan empatnya."
+        },
+        {
+          "lens": "logika",
+          "text": "Adam menyimpan dua state per parameter di luar bobot dan gradien, jadi totalnya empat kali ukuran bobot."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Ini belum termasuk aktivasi; aktivasi sering menjadi bagian terbesar berikutnya."
+        }
+      ],
+      "explain": "Bobot 400 MB + gradien 400 MB + state m 400 MB + state v 400 MB = 1.600 MB, belum termasuk aktivasi. Inilah alasan training jauh lebih boros daripada inference. Jawaban B.",
+      "targetSec": 60,
+      "source": "Dive into Deep Learning — optimasi (Zhang et al.)"
+    },
+    {
+      "id": "ds-mle-023",
+      "subtest": "pytorch",
+      "topic": "performance-tuning-loader",
+      "stem": "Kombinasi pengaturan yang dianjurkan panduan tuning PyTorch untuk mempercepat aliran data ke GPU adalah...",
+      "options": [
+        "num_workers 0 dan pin_memory mati agar sederhana",
+        "Batch size sekecil mungkin agar transfer lebih sering",
+        "num_workers cukup, pin_memory menyala, dan transfer non_blocking",
+        "Menyimpan data di disk jaringan agar bisa dibagi banyak mesin",
+        "Mematikan augmentasi agar CPU ringan"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tujuannya CPU menyiapkan data sejajar dan transfer ke GPU secepat mungkin."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "num_workers 0 berarti proses utama yang memuat data dan GPU menunggu; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "pin_memory memakai memori terkunci (page-locked) sehingga transfer CPU ke GPU lebih cepat, apalagi dengan non_blocking."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mematikan augmentasi mengorbankan kualitas model; yang benar mempercepat pipelinenya."
+        }
+      ],
+      "explain": "Panduan tuning menganjurkan num_workers yang cukup untuk loading paralel, pin_memory untuk transfer cepat dari memori terkunci, dan non_blocking agar transfer tumpang tindih dengan komputasi. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi PyTorch — Performance Tuning Guide"
+    },
+    {
+      "id": "ds-mle-024",
+      "subtest": "pytorch",
+      "topic": "ddp-effective-batch",
+      "stem": "Training DDP memakai 8 GPU, tiap GPU batch 32. Effective batch globalnya adalah...",
+      "options": [
+        "256",
+        "32",
+        "40",
+        "64",
+        "512"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Effective batch global adalah batch per GPU dikali jumlah GPU."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kalikan batch per GPU dengan jumlah GPU; buang hasil yang tidak sama dengan perkalian itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap proses melatih potongan datanya, lalu gradien dirata-ratakan, setara satu batch gabungan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Effective batch besar sering perlu penyesuaian learning rate."
+        }
+      ],
+      "explain": "Effective batch = 32 × 8 = 256 sampel per step. Perubahan effective batch biasanya diikuti penyesuaian learning rate agar dinamika training tetap sehat. Jawaban A.",
+      "targetSec": 50,
+      "source": "Dokumentasi resmi PyTorch — DistributedDataParallel"
+    },
+    {
+      "id": "ds-mle-025",
+      "subtest": "dataeng",
+      "topic": "dbt-model-ref",
+      "stem": "Di dbt, kenapa model sebaiknya merujuk model lain dengan fungsi ref() dan bukan menulis nama tabel langsung?",
+      "options": [
+        "Karena ref() membuat query berjalan lebih cepat di warehouse",
+        "Karena nama tabel langsung dilarang oleh SQL",
+        "Karena ref() mengenkripsi nama tabel demi keamanan",
+        "Karena dbt jadi tahu dependensi antar-model sehingga bisa membangun DAG dan menjalankan model dalam urutan yang benar",
+        "Karena ref() otomatis membuat tabel menjadi incremental"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "dbt perlu peta hubungan antar-model untuk menentukan urutan bangun."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "ref() bukan soal kecepatan query atau enkripsi; buang opsi yang berbau itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Setiap ref() mencatat dependensi, membentuk DAG, dan dbt menjalankan model hulu sebelum hilir."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Incremental adalah konfigurasi terpisah, tidak otomatis dari ref()."
+        }
+      ],
+      "explain": "ref() memberi tahu dbt dependensi antar-model sehingga DAG terbentuk dan model dijalankan dalam urutan yang benar, sekaligus memungkinkan pemilihan model beserta keturunannya. Jawaban D.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi dbt — model dan ref()"
+    },
+    {
+      "id": "ds-mle-026",
+      "subtest": "dataeng",
+      "topic": "dbt-incremental",
+      "stem": "Model dbt incremental dengan unique_key dan strategi merge akan berperilaku bagaimana pada run berikutnya?",
+      "options": [
+        "Menghapus seluruh tabel lalu membangun ulang dari nol",
+        "Menambahkan semua baris sumber tanpa memeriksa duplikat",
+        "Hanya memproses baris yang berubah sejak run terakhir",
+        "Memproses baris baru/berubah lalu menggabungkannya ke tabel tujuan berdasarkan unique_key, memperbarui baris yang sudah ada",
+        "Membekukan tabel agar tidak berubah lagi"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Incremental berarti tidak membangun ulang semuanya, tapi juga tidak asal menumpuk."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menambah tanpa cek duplikat adalah strategi append; merge memakai kunci untuk memperbarui. Buang opsi append."
+        },
+        {
+          "lens": "logika",
+          "text": "is_incremental() menyaring data baru, lalu merge mencocokkan unique_key: yang cocok diperbarui, yang baru disisipkan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Syaratnya unique_key benar-benar unik, kalau tidak hasilnya bisa duplikat atau salah timpa."
+        }
+      ],
+      "explain": "Model incremental hanya memproses data baru atau berubah, lalu merge berdasarkan unique_key memperbarui baris lama dan menyisipkan baris baru, jauh lebih hemat daripada rebuild penuh. Jawaban D.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi dbt — Incremental models & CDC best practices"
+    },
+    {
+      "id": "ds-mle-027",
+      "subtest": "dataeng",
+      "topic": "dbt-snapshot-scd",
+      "stem": "Apa kegunaan snapshot di dbt?",
+      "options": [
+        "Memotret layar dashboard untuk laporan",
+        "Membackup seluruh warehouse setiap malam",
+        "Mengompres tabel agar hemat storage",
+        "Menjalankan model lebih cepat dengan cache",
+        "Merekam riwayat perubahan baris dari waktu ke waktu (SCD tipe 2) dengan kolom dbt_valid_from dan dbt_valid_to"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Snapshot menjawab pertanyaan: nilai kolom ini dulu apa, sebelum berubah?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Snapshot dbt bukan backup dan bukan cache; buang opsi berbau infrastruktur itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Tiap perubahan baris menutup masa berlaku baris lama dan membuka baris baru dengan rentang validitasnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Snapshot tidak bisa memulihkan perubahan antara yang tertimpa sebelum snapshot berikutnya berjalan."
+        }
+      ],
+      "explain": "Snapshot dbt merekam riwayat perubahan baris ala SCD tipe 2 memakai dbt_valid_from dan dbt_valid_to, sehingga keadaan data pada waktu lampau bisa ditelusuri. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi dbt — Snapshots & CDC best practices"
+    },
+    {
+      "id": "ds-mle-028",
+      "subtest": "dataeng",
+      "topic": "dbt-data-tests",
+      "stem": "Empat generic data test bawaan dbt adalah...",
+      "options": [
+        "cepat, lambat, besar, kecil",
+        "primary, foreign, unique, index",
+        "select, insert, update, delete",
+        "fresh, stale, late, missing",
+        "unique, not_null, accepted_values, dan relationships"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Generic test adalah assertion siap pakai untuk kolom dan tabel."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pilihan lain adalah istilah SQL umum, bukan nama test dbt; buang."
+        },
+        {
+          "lens": "logika",
+          "text": "Keempatnya memeriksa keunikan, ketiadaan NULL, nilai yang diizinkan, dan integritas referensial antar-tabel."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Test yang gagal membuat dbt test berhenti dengan status gagal, menjaga kualitas data di pipeline."
+        }
+      ],
+      "explain": "Generic test bawaan dbt: unique, not_null, accepted_values, dan relationships. Keempatnya adalah assertion deklaratif yang dijalankan dbt test untuk menjaga kualitas data. Jawaban E.",
+      "targetSec": 50,
+      "source": "Dokumentasi resmi dbt — Data tests"
+    },
+    {
+      "id": "ds-mle-029",
+      "subtest": "dataeng",
+      "topic": "dbt-relationships-test",
+      "stem": "Test relationships di dbt memeriksa bahwa...",
+      "options": [
+        "Dua model punya jumlah baris yang sama",
+        "Semua kolom bertipe data sama antar-tabel",
+        "Tabel anak selalu lebih besar dari tabel induk",
+        "Query join menghasilkan baris yang sama banyaknya",
+        "Setiap nilai kunci di tabel anak ada pasangannya di tabel induk (integritas referensial), dengan NULL dikecualikan"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Ini padanan foreign key di dunia warehouse yang tidak menegakkan constraint."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Jumlah baris dan tipe kolom bukan yang diperiksa; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Nilai di kolom anak yang tidak ditemukan di kolom induk membuat test gagal, kecuali NULL yang memang dikecualikan."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Test ini menangkap data yatim sebelum merusak laporan hilir."
+        }
+      ],
+      "explain": "Test relationships memastikan setiap nilai kunci di tabel anak memiliki pasangan di tabel induk, meniru integritas referensial foreign key, dan nilai NULL dikecualikan dari pemeriksaan. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi dbt — Data tests"
+    },
+    {
+      "id": "ds-mle-030",
+      "subtest": "dataeng",
+      "topic": "airflow-dag-dependencies",
+      "stem": "Di Apache Airflow, DAG mendefinisikan apa?",
+      "options": [
+        "Skema tabel yang akan dibuat pipeline",
+        "Urutan kolom dalam file CSV keluaran",
+        "Konfigurasi cluster tempat task berjalan",
+        "Kumpulan task beserta dependensinya dan jadwal menjalankannya, tanpa siklus",
+        "Daftar pengguna yang boleh menjalankan pipeline"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "DAG adalah singkatan directed acyclic graph: simpul task, panah dependensi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Skema dan konfigurasi cluster bukan isi DAG; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Task hanya berjalan setelah task hulunya berhasil, mengikuti arah panah dependensi dan jadwal DAG."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Acyclic berarti tidak boleh ada lingkaran dependensi yang membuat task saling menunggu selamanya."
+        }
+      ],
+      "explain": "DAG Airflow mendefinisikan task-task, dependensi antar-task, dan jadwalnya dalam graph berarah tanpa siklus, sehingga urutan eksekusi pipeline jelas dan aman. Jawaban E.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi Apache Airflow — DAGs"
+    },
+    {
+      "id": "ds-mle-031",
+      "subtest": "dataeng",
+      "topic": "airflow-data-interval",
+      "stem": "DAG Airflow terjadwal harian untuk data interval 1 Januari. Kapan DAG run-nya dibuat?",
+      "options": [
+        "Tepat tengah malam 1 Januari saat interval dimulai",
+        "Seminggu setelah interval berakhir",
+        "Hanya bila dijalankan manual",
+        "Setelah interval berakhir, yaitu pada 2 Januari, karena data satu hari penuh baru lengkap sesudah harinya selesai",
+        "Pada awal bulan berikutnya"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Airflow memproses data per interval yang sudah tuntas, bukan yang sedang berjalan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Run di awal interval akan memproses data yang belum lengkap; buang opsi tengah malam awal."
+        },
+        {
+          "lens": "logika",
+          "text": "Logical date menandai awal interval, tetapi run dibuat setelah interval berakhir agar data utuh."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Memahami ini penting agar tidak salah menafsir tanggal pada data hasil pipeline."
+        }
+      ],
+      "explain": "Airflow membuat DAG run setelah data interval berakhir. Run untuk interval 1 Januari dibuat pada 2 Januari, karena data sehari penuh baru lengkap setelah hari itu selesai. Jawaban D.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Apache Airflow — DAG Runs & data interval"
+    },
+    {
+      "id": "ds-mle-032",
+      "subtest": "dataeng",
+      "topic": "airflow-catchup-backfill",
+      "stem": "Perbedaan catchup dan backfill di Airflow adalah...",
+      "options": [
+        "Keduanya sama persis, hanya beda nama",
+        "Catchup menjalankan task masa depan, backfill menjalankan task masa lalu",
+        "Backfill hanya untuk DAG yang gagal, catchup hanya untuk DAG baru",
+        "Catchup menghapus run lama, backfill membuat run baru",
+        "Catchup otomatis membuat run untuk interval-interval lampau yang terlewat sejak start_date, sedangkan backfill adalah menjalankan ulang rentang historis tertentu secara sengaja"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu otomatis karena jadwal, satu disengaja untuk rentang pilihan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya memang menyentuh masa lalu, tetapi pemicunya berbeda; buang opsi yang menyamakannya."
+        },
+        {
+          "lens": "logika",
+          "text": "Catchup mengejar interval yang terlewat ketika DAG baru diaktifkan, backfill mengisi atau mengulang rentang tanggal yang dipilih operator."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Keduanya menuntut task idempotent agar pengulangan tidak menggandakan data."
+        }
+      ],
+      "explain": "Catchup membuat run otomatis untuk interval lampau yang terlewat sejak start_date, sedangkan backfill adalah menjalankan rentang historis tertentu secara sengaja, misalnya setelah perbaikan logika. Jawaban E.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Apache Airflow — Catchup & Backfill"
+    },
+    {
+      "id": "ds-mle-033",
+      "subtest": "dataeng",
+      "topic": "airflow-idempotency",
+      "stem": "Kenapa task pipeline data dituntut idempotent?",
+      "options": [
+        "Agar task berjalan lebih cepat setiap kali diulang",
+        "Agar menjalankan task yang sama berkali-kali menghasilkan keadaan akhir yang sama, sehingga retry dan backfill aman",
+        "Agar task tidak membutuhkan jadwal",
+        "Agar data tidak perlu disimpan di warehouse",
+        "Agar task bisa berjalan tanpa dependensi"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Idempotent berarti diulang berapa kali pun, hasil akhirnya tetap sama."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Kecepatan dan jadwal bukan inti idempotency; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Retry karena kegagalan dan backfill rentang lama akan mengulang task; tanpa idempotency data bisa dobel."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Contohnya menulis partisi tanggal tertentu dengan overwrite, bukan append membabi buta."
+        }
+      ],
+      "explain": "Task idempotent menghasilkan keadaan akhir yang sama walau dijalankan berulang, sehingga retry, catchup, dan backfill tidak menggandakan atau merusak data. Jawaban B.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Apache Airflow — DAG Runs & Backfill"
+    },
+    {
+      "id": "ds-mle-034",
+      "subtest": "dataeng",
+      "topic": "spark-lazy-evaluation",
+      "stem": "Di Apache Spark, transformasi seperti filter dan select bersifat lazy. Artinya...",
+      "options": [
+        "Transformasi berjalan lambat karena disengaja ditunda",
+        "Hasil transformasi disimpan otomatis ke disk",
+        "Transformasi hanya boleh dipakai sekali",
+        "Transformasi hanya dicatat sebagai rencana dan baru dieksekusi saat action seperti count atau write dipanggil",
+        "Transformasi berjalan di driver, bukan di executor"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Spark menyusun rencana dulu, mengeksekusi belakangan saat hasil benar-benar diminta."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Lazy bukan berarti lambat; justru memberi ruang optimasi. Buang tafsir lambat."
+        },
+        {
+          "lens": "logika",
+          "text": "Catalyst dapat mengoptimalkan seluruh rencana sebelum eksekusi, misalnya mendorong filter lebih awal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Action seperti count, collect, dan write yang memicu eksekusi nyata."
+        }
+      ],
+      "explain": "Transformasi Spark bersifat lazy: hanya dicatat dalam rencana logis dan dioptimalkan Catalyst, baru dieksekusi ketika action seperti count atau write dipanggil. Jawaban D.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Apache Spark — PySpark overview"
+    },
+    {
+      "id": "ds-mle-035",
+      "subtest": "dataeng",
+      "topic": "spark-shuffle-partisi",
+      "stem": "Operasi Spark yang paling mahal dan sering menjadi bottleneck adalah shuffle, karena...",
+      "options": [
+        "Shuffle mengunci seluruh cluster selama berjalan",
+        "Shuffle mengharuskan data berpindah antar-executor lewat jaringan dan disk untuk dikelompokkan ulang berdasarkan kunci",
+        "Shuffle hanya bisa berjalan di driver",
+        "Shuffle menghapus data yang tidak terpakai",
+        "Shuffle mengubah semua data menjadi teks"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Shuffle terjadi pada operasi seperti groupBy dan join yang mengelompokkan ulang data berdasarkan kunci."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Shuffle tidak mengunci cluster dan tidak berjalan di driver; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Data ditulis, dikirim lewat jaringan, dan dibaca ulang oleh executor lain, sehingga biaya jaringan dan disk mendominasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Mengurangi shuffle, misalnya dengan broadcast join atau pre-partitioning, adalah optimasi utama Spark."
+        }
+      ],
+      "explain": "Shuffle memindahkan data antar-executor lewat jaringan dan disk untuk pengelompokan ulang berdasarkan kunci, sehingga menjadi operasi termahal di Spark dan sasaran utama optimasi. Jawaban B.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Apache Spark — SQL Performance Tuning"
+    },
+    {
+      "id": "ds-mle-036",
+      "subtest": "dataeng",
+      "topic": "spark-aqe",
+      "stem": "Adaptive Query Execution (AQE) di Spark membantu dengan cara...",
+      "options": [
+        "Mengoptimalkan ulang rencana eksekusi di tengah jalan berdasarkan statistik runtime, misalnya menggabungkan partisi shuffle yang terlalu kecil",
+        "Menambah jumlah executor secara otomatis tanpa batas",
+        "Menulis ulang query SQL pengguna menjadi bahasa lain",
+        "Menyimpan hasil query ke cache selamanya",
+        "Menghapus partisi data yang jarang dipakai"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kata kuncinya adaptif: keputusan diambil dari data nyata saat runtime, bukan tebakan awal."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "AQE tidak menulis ulang bahasa query dan tidak menghapus data; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Berdasarkan ukuran shuffle sebenarnya, AQE bisa menggabungkan partisi kecil dan memilih strategi join yang lebih baik."
+        },
+        {
+          "lens": "jebakan",
+          "text": "AQE menyala secara default sejak Spark 3.2."
+        }
+      ],
+      "explain": "AQE mengoptimalkan ulang rencana di tengah eksekusi memakai statistik runtime, misalnya menggabungkan partisi shuffle kecil dan menyesuaikan strategi join. Fitur ini default sejak Spark 3.2. Jawaban A.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Apache Spark — SQL Performance Tuning"
+    },
+    {
+      "id": "ds-mle-037",
+      "subtest": "dataeng",
+      "topic": "spark-broadcast-join",
+      "stem": "Join tabel fakta besar dengan tabel dimensi kecil di Spark sebaiknya memakai broadcast join karena...",
+      "options": [
+        "Broadcast join mengurutkan kedua tabel terlebih dahulu",
+        "Broadcast join hanya berjalan di satu executor",
+        "Tabel kecil disiarkan ke semua executor sehingga join terjadi lokal tanpa shuffle tabel besar",
+        "Broadcast join menghapus duplikat secara otomatis",
+        "Broadcast join mengubah join menjadi union"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Kalau satu sisi cukup kecil untuk disalin ke mana-mana, tabel besar tidak perlu berpindah."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Broadcast bukan pengurutan dan bukan union; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Salinan tabel kecil dikirim ke tiap executor, lalu baris tabel besar dicocokkan secara lokal tanpa shuffle mahal."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Syaratnya tabel kecil benar-benar muat di memori executor."
+        }
+      ],
+      "explain": "Broadcast join menyiarkan tabel dimensi kecil ke semua executor sehingga pencocokan terjadi lokal dan shuffle tabel fakta besar terhindarkan, selama tabel kecil muat di memori. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Apache Spark — SQL Performance Tuning"
+    },
+    {
+      "id": "ds-mle-038",
+      "subtest": "dataeng",
+      "topic": "data-quality-contracts",
+      "stem": "Data contract antara tim produsen dan konsumen data terutama berguna untuk...",
+      "options": [
+        "Menentukan harga jual data antar-tim",
+        "Menggantikan seluruh dokumentasi pipeline",
+        "Memaksa semua tim memakai bahasa pemrograman yang sama",
+        "Menghapus kebutuhan data test",
+        "Menetapkan skema, semantik, dan jaminan kualitas yang disepakati sehingga perubahan yang merusak konsumen terdeteksi sejak awal"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Contract adalah kesepakatan eksplisit soal bentuk dan makna data."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Contract tidak menggantikan test; justru test menegakkannya. Buang opsi penghapus test."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan skema dan jaminan tertulis, perubahan kolom atau makna di sisi produsen ketahuan sebelum merusak laporan dan model hilir."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Contract yang baik juga menyebut pemilik data dan kebijakan perubahan versi."
+        }
+      ],
+      "explain": "Data contract menetapkan skema, semantik, dan jaminan kualitas antara produsen dan konsumen data, sehingga perubahan yang merusak pihak hilir terdeteksi dan dinegosiasikan sejak awal. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi dbt — Data tests (praktik kualitas data)"
+    },
+    {
+      "id": "ds-mle-039",
+      "subtest": "dataeng",
+      "topic": "elt-vs-etl",
+      "stem": "Perbedaan utama ELT dan ETL adalah...",
+      "options": [
+        "ELT memuat data mentah ke warehouse dulu baru mentransformasi di dalamnya, ETL mentransformasi sebelum memuat",
+        "ELT hanya untuk data kecil, ETL hanya untuk data besar",
+        "ETL tidak memakai warehouse sama sekali",
+        "ELT menghapus data mentah setelah transformasi",
+        "Keduanya identik, hanya urutan hurufnya berbeda"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perhatikan urutan hurufnya: Extract, Load, Transform melawan Extract, Transform, Load."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ukuran data bukan pembeda utamanya; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "ELT memanfaatkan kekuatan komputasi warehouse modern dan menyimpan data mentah untuk transformasi ulang, ETL membersihkan di staging terpisah sebelum masuk."
+        },
+        {
+          "lens": "jebakan",
+          "text": "dbt adalah contoh pola ELT karena transformasi berjalan di dalam warehouse."
+        }
+      ],
+      "explain": "ELT memuat data mentah ke warehouse lalu mentransformasi di dalamnya, sedangkan ETL mentransformasi di sistem staging sebelum memuat hasil bersih ke warehouse. Jawaban A.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi dbt — praktik ELT"
+    },
+    {
+      "id": "ds-mle-040",
+      "subtest": "dataeng",
+      "topic": "schema-evolution",
+      "stem": "Sumber data menambah kolom baru di tengah jalan. Penanganan schema evolution yang aman adalah...",
+      "options": [
+        "Menolak semua data sampai skema kembali seperti semula",
+        "Menerima kolom baru secara aditif dan memastikan konsumen lama tetap jalan, sambil menguji perubahan yang bersifat merusak",
+        "Menghapus kolom lama agar jumlah kolom tetap",
+        "Mengganti nama semua kolom mengikuti skema baru",
+        "Membiarkan pipeline gagal diam-diam"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Perubahan aditif biasanya aman, perubahan merusak yang berbahaya."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menolak semua data dan membiarkan gagal diam-diam sama-sama merugikan; buang keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Kolom baru diterima, konsumen lama mengabaikannya, dan perubahan seperti menghapus atau mengubah tipe kolom diperlakukan sebagai breaking change."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Format seperti Parquet dan lakehouse mendukung evolusi skema terkendali."
+        }
+      ],
+      "explain": "Schema evolution yang aman menerima penambahan kolom secara aditif tanpa mengganggu konsumen lama, dan memperlakukan penghapusan atau perubahan tipe kolom sebagai breaking change yang diuji. Jawaban B.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Apache Spark — SQL & data sources"
+    },
+    {
+      "id": "ds-mle-041",
+      "subtest": "dataeng",
+      "topic": "spark-caching",
+      "stem": "Kapan caching DataFrame di Spark benar-benar menguntungkan?",
+      "options": [
+        "Selalu, untuk semua DataFrame tanpa kecuali",
+        "Hanya untuk DataFrame yang dipakai sekali",
+        "Ketika data berasal dari file CSV",
+        "Ketika DataFrame yang sama dipakai berulang kali dalam beberapa action, sehingga hasil hitung ulang yang mahal terhindarkan",
+        "Ketika cluster kekurangan memori"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Cache membayar biaya memori untuk menghemat hitung ulang; hanya untung bila dipakai lagi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "DataFrame sekali pakai tidak mendapat manfaat cache; buang opsi selalu dan sekali pakai."
+        },
+        {
+          "lens": "logika",
+          "text": "Iterasi algoritma atau banyak action atas hasil transformasi yang sama adalah kasus klasik caching."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Cache berlebihan justru menekan memori dan bisa memperlambat."
+        }
+      ],
+      "explain": "Caching menguntungkan bila DataFrame yang sama dipakai berulang dalam beberapa action, karena hasil transformasi mahal tidak dihitung ulang. Untuk sekali pakai, cache hanya membuang memori. Jawaban D.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Apache Spark — SQL Performance Tuning"
+    },
+    {
+      "id": "ds-mle-042",
+      "subtest": "dataeng",
+      "topic": "streaming-exactly-once",
+      "stem": "Jaminan exactly-once pada Structured Streaming berarti...",
+      "options": [
+        "Streaming hanya berjalan satu kali lalu berhenti",
+        "Setiap event diproses tepat satu kali dalam hasil akhir, meski ada kegagalan dan pemrosesan ulang di tengah jalan",
+        "Data hanya boleh masuk dari satu sumber",
+        "Tidak ada checkpoint yang diperlukan",
+        "Event yang terlambat selalu dibuang"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Exactly-once soal hasil akhir yang tidak dobel dan tidak hilang."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Checkpoint justru kunci mekanismenya; buang opsi tanpa checkpoint."
+        },
+        {
+          "lens": "logika",
+          "text": "Dengan checkpoint dan sink yang idempotent atau transaksional, kegagalan bisa dipulihkan tanpa menggandakan hasil."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Exactly-once lebih mahal daripada at-least-once, jadi dipilih bila duplikasi benar-benar merugikan."
+        }
+      ],
+      "explain": "Exactly-once menjamin tiap event tercermin tepat satu kali pada hasil akhir walau terjadi kegagalan, berkat checkpoint dan sink idempotent atau transaksional. Jawaban B.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Apache Spark — Structured Streaming"
+    },
+    {
+      "id": "ds-mle-043",
+      "subtest": "mlops",
+      "topic": "mlflow-tracking",
+      "stem": "MLflow Tracking mencatat apa saja dari setiap run eksperimen?",
+      "options": [
+        "Hanya nama model dan tanggal run",
+        "Hanya metrik akhir tanpa parameter",
+        "Parameter, metrik, artefak, dan versi kode yang dipakai, sehingga run bisa dibandingkan dan ditelusuri",
+        "Seluruh isi dataset training",
+        "Hanya log error bila run gagal"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Tracking menjawab: model ini dihasilkan dari konfigurasi dan kode yang mana?"
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Mencatat metrik tanpa parameter membuat run tidak bisa direproduksi; buang opsi separuh itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Parameter, metrik per langkah, artefak seperti model dan plot, serta git hash kode tercatat dalam satu run."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Dataset penuh tidak disalin ke tracking; cukup referensi atau versi datanya."
+        }
+      ],
+      "explain": "MLflow Tracking mencatat parameter, metrik, artefak, dan versi kode tiap run, sehingga eksperimen bisa dibandingkan secara adil dan hasilnya ditelusuri kembali. Jawaban C.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi MLflow — Tracking"
+    },
+    {
+      "id": "ds-mle-044",
+      "subtest": "mlops",
+      "topic": "mlflow-backend-artifact",
+      "stem": "Perbedaan backend store dan artifact store di MLflow adalah...",
+      "options": [
+        "Keduanya nama lain untuk database yang sama",
+        "Backend store menyimpan model, artifact store menyimpan metrik",
+        "Backend store menyimpan metadata run dan registry di database, artifact store menyimpan file besar seperti model dan plot",
+        "Artifact store hanya untuk log teks",
+        "Backend store berada di laptop, artifact store di cloud"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu menyimpan catatan terstruktur, satu menyimpan file."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya bukan hal yang sama; buang opsi penyamaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Metadata seperti parameter dan metrik masuk database backend store, sedangkan file model dan artefak besar masuk artifact store seperti object storage."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Model registry membutuhkan backend store berbasis database agar bisa bekerja."
+        }
+      ],
+      "explain": "Backend store MLflow menyimpan metadata run dan registry dalam database, sedangkan artifact store menyimpan file besar seperti model, plot, dan berkas keluaran. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi MLflow — Tracking & Model Registry"
+    },
+    {
+      "id": "ds-mle-045",
+      "subtest": "mlops",
+      "topic": "mlflow-registry-alias",
+      "stem": "Di MLflow Model Registry, alias seperti champion pada models:/MyModel@champion berguna untuk...",
+      "options": [
+        "Mengenkripsi model agar tidak bisa diunduh",
+        "Menandai model yang paling besar ukurannya",
+        "Menghapus versi model lama secara otomatis",
+        "Memberi nama panggilan pada dataset training",
+        "Menunjuk versi model yang sedang dipakai produksi tanpa mengubah kode pemanggil saat versi berganti"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Alias adalah label yang bisa dipindah antar-versi model."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Alias bukan enkripsi dan bukan penghapus versi; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Kode produksi memuat alias champion; mempromosikan versi baru cukup dengan memindahkan alias, tanpa deploy ulang kode."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Lineage tiap versi tetap tercatat sehingga rollback mudah dilakukan."
+        }
+      ],
+      "explain": "Alias registry seperti champion menunjuk versi model aktif produksi. Promosi versi baru cukup memindahkan alias, sehingga kode pemanggil tidak berubah dan rollback mudah. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi MLflow — Model Registry"
+    },
+    {
+      "id": "ds-mle-046",
+      "subtest": "mlops",
+      "topic": "feature-store-online-offline",
+      "stem": "Perbedaan offline store dan online store pada feature store adalah...",
+      "options": [
+        "Offline store untuk model lama, online store untuk model baru",
+        "Keduanya menyimpan data yang sama persis dengan cara sama",
+        "Offline store menyimpan fitur historis untuk training, online store menyimpan nilai fitur terbaru per entity untuk serving latensi rendah",
+        "Online store hanya bisa diakses lewat internet publik",
+        "Offline store tidak boleh dipakai untuk training"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu untuk belajar dari sejarah, satu untuk menjawab saat ini juga."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Keduanya bukan salinan identik; buang opsi penyamaan."
+        },
+        {
+          "lens": "logika",
+          "text": "Training butuh riwayat fitur dalam jumlah besar dari offline store, sedangkan prediksi real-time butuh nilai terbaru per entity dari online store yang cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Materialisasi memindahkan nilai fitur terbaru dari offline ke online store."
+        }
+      ],
+      "explain": "Offline store menyimpan fitur historis untuk membangun dataset training, sedangkan online store menyimpan nilai fitur terbaru per entity agar serving bisa mengambilnya dengan latensi rendah. Jawaban C.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi Feast — feature store (konsep offline/online store)"
+    },
+    {
+      "id": "ds-mle-047",
+      "subtest": "mlops",
+      "topic": "point-in-time-correctness",
+      "stem": "Point-in-time correct join saat membangun dataset training mencegah kebocoran data dengan cara...",
+      "options": [
+        "Mengacak urutan baris dataset",
+        "Memastikan nilai fitur yang dipakai adalah nilai yang benar-benar tersedia pada waktu kejadian label, bukan nilai dari masa depan",
+        "Menghapus semua fitur berbasis waktu",
+        "Menyalin fitur terbaru ke seluruh baris historis",
+        "Memakai label sebagai fitur tambahan"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Bocor terjadi bila model belajar dari informasi yang belum ada saat prediksi harus dibuat."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menyalin nilai terbaru ke masa lalu justru sumber kebocoran; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Join point-in-time mencocokkan tiap label dengan nilai fitur terakhir sebelum waktu label itu, meniru keadaan saat serving."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Tanpa ini, metrik offline terlihat hebat tetapi model runtuh di produksi."
+        }
+      ],
+      "explain": "Point-in-time correct join memastikan fitur training adalah nilai yang tersedia pada waktu kejadian, bukan nilai masa depan, sehingga tidak ada kebocoran informasi dari masa depan. Jawaban B.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Feast — point-in-time joins (konsep)"
+    },
+    {
+      "id": "ds-mle-048",
+      "subtest": "mlops",
+      "topic": "triton-dynamic-batching",
+      "stem": "Dynamic batching pada NVIDIA Triton Inference Server bekerja dengan cara...",
+      "options": [
+        "Mengumpulkan permintaan yang datang dalam jendela waktu singkat menjadi satu batch agar GPU bekerja lebih efisien",
+        "Menolak permintaan saat server sibuk",
+        "Menyalin model ke banyak server sekaligus",
+        "Mengompres permintaan agar ukurannya kecil",
+        "Mengirim permintaan satu per satu agar latensi selalu minimal"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "GPU senang memproses banyak sekaligus; permintaan datang satu-satu dan acak."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Mengirim satu per satu membuang efisiensi GPU; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Permintaan ditahan sangat singkat lalu digabung menjadi batch, menukar sedikit latensi antre dengan throughput jauh lebih tinggi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Pengaturan preferred batch size dan max queue delay mengendalikan tukar-menukar ini."
+        }
+      ],
+      "explain": "Dynamic batching mengumpulkan permintaan dalam jendela singkat menjadi satu batch untuk dieksekusi GPU bersama, menaikkan throughput dengan tambahan latensi antre yang terkendali. Jawaban A.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi NVIDIA Triton — Dynamic Batcher"
+    },
+    {
+      "id": "ds-mle-049",
+      "subtest": "mlops",
+      "topic": "triton-queue-delay",
+      "stem": "Sebuah layanan inferensi memproses batch dalam 20 ms. Dengan dynamic batching, antrean menunggu maksimal 5 ms. Perkiraan latensi terburuk satu permintaan dan dampaknya adalah...",
+      "options": [
+        "5 ms, dan throughput turun",
+        "20 ms, tanpa tambahan latensi sama sekali",
+        "100 ms, karena batch memperlambat semua permintaan",
+        "15 ms, karena batching mempercepat eksekusi tunggal",
+        "Sekitar 25 ms, tambahan antre kecil ditukar throughput yang jauh lebih tinggi"
+      ],
+      "key": 4,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Latensi total adalah waktu antre ditambah waktu eksekusi batch."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menjumlahkan 5 dan 20 memberi perkiraan terburuknya; buang angka yang tidak cocok."
+        },
+        {
+          "lens": "logika",
+          "text": "Tambahan antre maksimal 5 ms membuat GPU menerima batch lebih besar dan throughput naik berkali lipat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Bila batas latensi sangat ketat, max queue delay diperkecil atau batching dimatikan."
+        }
+      ],
+      "explain": "Latensi terburuk sekitar 5 ms antre + 20 ms eksekusi = 25 ms. Tambahan kecil ini ditukar throughput GPU yang jauh lebih tinggi berkat batch yang lebih besar. Jawaban E.",
+      "targetSec": 60,
+      "source": "Dokumentasi resmi NVIDIA Triton — Dynamic Batcher"
+    },
+    {
+      "id": "ds-mle-050",
+      "subtest": "mlops",
+      "topic": "shadow-deployment",
+      "stem": "Pada shadow deployment, model baru dievaluasi dengan cara...",
+      "options": [
+        "Langsung menggantikan model lama untuk semua pengguna",
+        "Menerima salinan trafik produksi nyata dan prediksinya dicatat untuk dibandingkan, tanpa memengaruhi jawaban ke pengguna",
+        "Hanya diuji dengan data sintetis di laboratorium",
+        "Dijalankan pada malam hari saat tidak ada pengguna",
+        "Diberikan ke pengguna yang tidak penting"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model baru membayangi model lama: melihat trafik sama, tidak menentukan jawaban."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Menggantikan semua pengguna sekaligus adalah rilis penuh, bukan shadow; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Prediksi model baru dibandingkan dengan model lama pada trafik nyata, sehingga kualitas dan latensinya terukur tanpa risiko ke pengguna."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Shadow tidak mengukur dampak bisnis langsung karena jawabannya tidak dipakai."
+        }
+      ],
+      "explain": "Shadow deployment mengirim salinan trafik produksi ke model baru dan mencatat prediksinya untuk dibandingkan, tanpa memengaruhi jawaban pengguna, sehingga risiko evaluasi nol. Jawaban B.",
+      "targetSec": 60,
+      "source": "Full Stack Deep Learning — deployment & continual learning (konsep)"
+    },
+    {
+      "id": "ds-mle-051",
+      "subtest": "mlops",
+      "topic": "canary-deployment",
+      "stem": "Canary deployment untuk model ML berarti...",
+      "options": [
+        "Model baru dirilis bertahap ke sebagian kecil trafik dulu, dipantau metriknya, lalu diperluas bila sehat",
+        "Model baru dirilis ke seluruh pengguna pada jam sibuk",
+        "Model lama dan baru digabung menjadi satu model",
+        "Model baru hanya dipakai untuk data lama",
+        "Model diuji hanya oleh tim internal selamanya"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Seperti burung kenari di tambang: kelompok kecil dulu yang merasakan perubahan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Rilis ke semua pengguna sekaligus meniadakan perlindungan canary; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Sebagian kecil trafik menerima model baru; bila metrik dan error sehat, porsi diperbesar bertahap, bila buruk rollback cepat."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Canary mengukur dampak nyata termasuk metrik bisnis, berbeda dari shadow."
+        }
+      ],
+      "explain": "Canary deployment merilis model baru ke sebagian kecil trafik, memantau metriknya, lalu memperluas bertahap bila sehat atau rollback bila bermasalah. Jawaban A.",
+      "targetSec": 55,
+      "source": "Full Stack Deep Learning — deployment (konsep)"
+    },
+    {
+      "id": "ds-mle-052",
+      "subtest": "mlops",
+      "topic": "drift-monitoring",
+      "stem": "Model yang dulu akurat perlahan menurun performanya di produksi padahal kodenya tidak berubah. Penyebab khas dan penanganannya adalah...",
+      "options": [
+        "Model menjadi lelah dan perlu diistirahatkan",
+        "Server kekurangan memori sehingga prediksi memburuk",
+        "Pengguna sengaja memberi data yang salah",
+        "Distribusi data dunia nyata bergeser (data/concept drift), sehingga perlu monitoring drift dan retraining berkala dengan data segar",
+        "Bobot model berubah sendiri setiap malam"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Dunia berubah: perilaku pengguna, musim, dan produk baru menggeser data."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Bobot tidak berubah sendiri dan model tidak lelah; buang penjelasan mistis itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Monitoring membandingkan distribusi fitur dan performa terhadap masa training; pergeseran memicu investigasi dan retraining."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Rules of ML menekankan freshness: fitur dan model harus cukup segar mengikuti dunia."
+        }
+      ],
+      "explain": "Penurunan performa tanpa perubahan kode khas disebabkan drift distribusi data atau hubungan fitur-label. Monitoring drift dan retraining dengan data segar adalah penanganannya. Jawaban D.",
+      "targetSec": 65,
+      "source": "Rules of ML, Zinkevich (Google) — freshness & monitoring"
+    },
+    {
+      "id": "ds-mle-053",
+      "subtest": "mlops",
+      "topic": "hidden-technical-debt-entanglement",
+      "stem": "Paper Hidden Technical Debt menyebut entanglement atau prinsip CACE. Maksudnya adalah...",
+      "options": [
+        "Mengubah satu fitur atau pengaturan bisa memengaruhi perilaku seluruh model secara tak terduga karena semuanya saling terkait",
+        "Model yang besar pasti lebih baik daripada model kecil",
+        "Kode ML selalu kusut dan sulit dibaca",
+        "Data training harus selalu dienkripsi",
+        "Dua model tidak boleh berjalan bersamaan"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "CACE singkatan changing anything changes everything."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Entanglement bukan soal kerapian kode semata; buang tafsir itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Karena parameter dipelajari bersama, mengubah satu fitur menggeser bobot fitur lain, sehingga perubahan kecil berdampak luas dan sulit diprediksi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Inilah alasan perubahan model perlu pengujian menyeluruh, bukan hanya cek satu metrik."
+        }
+      ],
+      "explain": "Entanglement (CACE: changing anything changes everything) berarti mengubah satu fitur atau pengaturan dapat menggeser perilaku seluruh model, karena semua parameter dipelajari bersama. Jawaban A.",
+      "targetSec": 65,
+      "source": "Sculley et al. 2015, Hidden Technical Debt in ML Systems (NeurIPS)"
+    },
+    {
+      "id": "ds-mle-054",
+      "subtest": "mlops",
+      "topic": "hidden-feedback-loop",
+      "stem": "Hidden feedback loop dalam sistem ML terjadi ketika...",
+      "options": [
+        "Model dilatih ulang setiap hari secara otomatis",
+        "Pengguna memberi umpan balik lewat formulir kepuasan",
+        "Prediksi model memengaruhi data yang kelak menjadi data training berikutnya, sehingga model memperkuat biasnya sendiri tanpa disadari",
+        "Dua tim memakai model yang sama",
+        "Log prediksi disimpan terlalu lama"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Model ikut membentuk dunia yang datanya ia pelajari lagi."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Umpan balik formulir adalah feedback eksplisit, bukan yang tersembunyi; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Contohnya rekomendasi yang hanya menampilkan item tertentu membuat data klik berikutnya bias ke item itu, dan model makin yakin secara keliru."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Paper Sculley et al. menandai ini sebagai utang teknis tersembunyi yang sulit dideteksi."
+        }
+      ],
+      "explain": "Hidden feedback loop terjadi bila prediksi model memengaruhi perilaku pengguna dan data berikutnya, sehingga model belajar dari akibat keputusannya sendiri dan memperkuat biasnya. Jawaban C.",
+      "targetSec": 65,
+      "source": "Sculley et al. 2015, Hidden Technical Debt in ML Systems (NeurIPS)"
+    },
+    {
+      "id": "ds-mle-055",
+      "subtest": "mlops",
+      "topic": "rules-of-ml-pipeline",
+      "stem": "Rules of ML dari Google menyarankan langkah pertama membangun produk ML adalah...",
+      "options": [
+        "Langsung memakai model deep learning terbesar yang tersedia",
+        "Membangun pipeline end-to-end yang solid dengan model sederhana dulu, sambil memastikan infrastruktur dan metriknya benar",
+        "Mengumpulkan data sebanyak-banyaknya sebelum menulis kode apa pun",
+        "Menunggu sampai data sempurna baru mulai",
+        "Menyalin arsitektur perusahaan lain persis sama"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Aturan awal Rules of ML menekankan sistem yang jalan dulu, kecanggihan belakangan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Model terbesar di awal menyembunyikan masalah pipeline; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Pipeline sederhana yang utuh membuktikan data mengalir, metrik terukur, dan serving bekerja; model bisa ditingkatkan sesudahnya."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Heuristik sederhana bahkan bisa menjadi fitur atau baseline awal yang kuat."
+        }
+      ],
+      "explain": "Rules of ML menyarankan pipeline end-to-end yang solid dengan model sederhana terlebih dahulu, lengkap dengan metrik dan infrastruktur yang benar, sebelum mengejar model canggih. Jawaban B.",
+      "targetSec": 60,
+      "source": "Rules of ML, Zinkevich (Google)"
+    },
+    {
+      "id": "ds-mle-056",
+      "subtest": "mlops",
+      "topic": "training-serving-skew",
+      "stem": "Training-serving skew adalah masalah ketika...",
+      "options": [
+        "Fitur dihitung dengan cara berbeda saat training dan saat serving, sehingga model menerima masukan yang tidak seperti yang dipelajarinya",
+        "Server serving lebih lambat daripada mesin training",
+        "Tim training dan tim serving berbeda pendapat",
+        "Jumlah data training tidak sama dengan data serving",
+        "Model training lebih besar daripada model serving"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Skew berarti ketidakselarasan cara fitur dibuat di dua dunia."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Ukuran model dan kecepatan server bukan skew; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Perbedaan logika preprocessing, nilai default, atau kesegaran data membuat distribusi fitur serving menyimpang dari training."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Feature store dan pipeline fitur bersama adalah cara umum mencegahnya."
+        }
+      ],
+      "explain": "Training-serving skew terjadi bila fitur dihitung berbeda antara training dan serving, misalnya logika preprocessing atau kesegaran data tidak sama, sehingga performa produksi jatuh. Jawaban A.",
+      "targetSec": 65,
+      "source": "Rules of ML, Zinkevich (Google) — training-serving skew"
+    },
+    {
+      "id": "ds-mle-057",
+      "subtest": "mlops",
+      "topic": "cicd-ml",
+      "stem": "CI/CD untuk ML berbeda dari CI/CD perangkat lunak biasa karena selain kode, yang harus diuji dan berversi adalah...",
+      "options": [
+        "Nama tim pengembang",
+        "Warna antarmuka aplikasi",
+        "Data, fitur, dan model beserta metrik kualitasnya sebelum dipromosikan ke produksi",
+        "Jadwal rapat mingguan",
+        "Lisensi perangkat lunak saja"
+      ],
+      "key": 2,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Di ML, perilaku sistem ditentukan data dan model, bukan hanya kode."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Antarmuka dan jadwal rapat bukan artefak yang diuji pipeline ML; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Pipeline CI/CD ML memvalidasi data, melatih model, menguji metrik terhadap ambang, lalu mempromosikan model yang lolos."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Kegagalan kualitas data harus bisa menggagalkan rilis sama seperti kegagalan test kode."
+        }
+      ],
+      "explain": "CI/CD ML menguji dan memversikan data, fitur, dan model beserta metrik kualitasnya, bukan hanya kode, sebelum model dipromosikan ke produksi. Jawaban C.",
+      "targetSec": 60,
+      "source": "Full Stack Deep Learning — deployment & experiment management (konsep)"
+    },
+    {
+      "id": "ds-mle-058",
+      "subtest": "mlops",
+      "topic": "kubernetes-workload-ml",
+      "stem": "Di Kubernetes, workload yang tepat untuk training batch berkala dan untuk serving model stateless berturut-turut adalah...",
+      "options": [
+        "Deployment untuk keduanya",
+        "CronJob atau Job untuk training berkala, Deployment untuk serving stateless",
+        "StatefulSet untuk keduanya",
+        "DaemonSet untuk training, Job untuk serving",
+        "Pod manual tanpa controller untuk keduanya"
+      ],
+      "key": 1,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Training berkala adalah pekerjaan yang selesai, serving adalah layanan yang harus selalu hidup."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Pod manual tanpa controller tidak akan dipulihkan saat gagal; buang opsi itu."
+        },
+        {
+          "lens": "logika",
+          "text": "Job/CronJob menjalankan tugas sampai selesai sesuai jadwal, Deployment menjaga sejumlah replika serving tetap hidup sesuai desired state."
+        },
+        {
+          "lens": "jebakan",
+          "text": "StatefulSet untuk layanan beridentitas dan storage persisten, bukan kebutuhan umum serving model stateless."
+        }
+      ],
+      "explain": "Training berkala cocok memakai Job atau CronJob yang berjalan sampai selesai, sedangkan serving stateless memakai Deployment yang menjaga replika tetap hidup sesuai desired state. Jawaban B.",
+      "targetSec": 65,
+      "source": "Dokumentasi resmi Kubernetes — Workloads"
+    },
+    {
+      "id": "ds-mle-059",
+      "subtest": "mlops",
+      "topic": "docker-run-cmd",
+      "stem": "Perbedaan instruksi RUN dan CMD dalam Dockerfile adalah...",
+      "options": [
+        "RUN untuk Windows, CMD untuk Linux",
+        "Keduanya identik dan bisa saling menggantikan",
+        "CMD dijalankan saat image dibangun, RUN saat container mulai",
+        "RUN dijalankan saat image dibangun untuk menyiapkan isi image, CMD adalah perintah default saat container dijalankan",
+        "RUN hanya untuk menginstal Python"
+      ],
+      "key": 3,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Satu terjadi di waktu build, satu di waktu container hidup."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Urutan yang terbalik adalah jebakan klasik; perhatikan mana yang build-time."
+        },
+        {
+          "lens": "logika",
+          "text": "RUN mengeksekusi perintah dan menyimpan hasilnya sebagai layer image, CMD menentukan proses utama saat container start."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Image adalah cetakan beku, container adalah instance yang berjalan darinya."
+        }
+      ],
+      "explain": "RUN dieksekusi saat image dibangun dan hasilnya menjadi layer image, sedangkan CMD adalah perintah default yang dijalankan ketika container dimulai. Jawaban D.",
+      "targetSec": 55,
+      "source": "Dokumentasi resmi Docker — Write your first Dockerfile"
+    },
+    {
+      "id": "ds-mle-060",
+      "subtest": "mlops",
+      "topic": "retraining-monitoring-bisnis",
+      "stem": "Keputusan frekuensi retraining model produksi sebaiknya didasarkan pada...",
+      "options": [
+        "Seberapa cepat dunia dan data berubah serta dampak bisnis penurunan performa, dipantau lewat monitoring, bukan jadwal asal tetap",
+        "Selalu setiap jam agar model paling segar",
+        "Tidak pernah, model yang baik tidak perlu dilatih ulang",
+        "Hanya saat ada anggota tim baru",
+        "Setiap kali ada model arsitektur baru dirilis"
+      ],
+      "key": 0,
+      "hints": [
+        {
+          "lens": "kilat",
+          "text": "Retraining adalah keputusan biaya-manfaat yang dipicu bukti perubahan."
+        },
+        {
+          "lens": "eliminasi",
+          "text": "Retraining tiap jam membuang komputasi dan berisiko; tidak pernah juga keliru. Buang keduanya."
+        },
+        {
+          "lens": "logika",
+          "text": "Monitoring drift dan metrik bisnis menunjukkan kapan performa menurun cukup berarti untuk membayar biaya retraining dan validasi."
+        },
+        {
+          "lens": "jebakan",
+          "text": "Desain sistem ML memperlakukan retraining sebagai bagian iterasi produk, bukan ritual kalender semata."
+        }
+      ],
+      "explain": "Frekuensi retraining ditentukan kecepatan perubahan data dan dampak bisnis penurunan performa yang terlihat dari monitoring, menyeimbangkan kesegaran model dengan biaya dan risiko rilis. Jawaban A.",
+      "targetSec": 65,
+      "source": "Designing Machine Learning Systems, Chip Huyen (O'Reilly 2022) — ringkasan topik"
+    }
+  ]
+}

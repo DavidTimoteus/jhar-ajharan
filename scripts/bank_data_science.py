@@ -25,6 +25,9 @@ DS_PACK_IDS = [
     "ds-deep-learning-cv",
     "ds-big-data-spark-cloud",
     "ds-spesialisasi-causal-mlops",
+    "ds-llm-genai",
+    "ds-ml-engineering",
+    "ds-eksperimentasi-analitik",
 ]
 
 

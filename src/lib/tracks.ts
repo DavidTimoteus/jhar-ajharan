@@ -161,6 +161,12 @@ export const TRACK_REGISTRY: TrackConfig[] = [
       mlops: 'MLOps',
       bi: 'BI & Visualisasi Data',
       health: 'ML Healthcare',
+      llm: 'LLM & Transformer',
+      genai: 'Generative AI Terapan',
+      pytorch: 'PyTorch & Training',
+      dataeng: 'Data Engineering',
+      eksperimen: 'Eksperimentasi & A/B Testing',
+      metrik: 'Metrik & Analitik Produk',
     },
     specs: [
       { code: 'Fondasi', name: 'Python & Statistika', detail: 'NumPy · pandas · Bayes · Inferensi' },
